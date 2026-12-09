@@ -348,10 +348,10 @@ VARRO = ('Varro Goldhand the Bandit King, a smirking human man with a neat black
          'a gold-hilted rapier and a wide hat with a black raven feather')
 HRIM = ('Hrimgar the Frost Bear, an enormous ancient white bear (about twice the height of a man on all fours) with frost-blue fur tipped with small icicles, '
         'glowing pale-blue eyes and freezing mist pouring from its jaws')
-NOG = "New raid: The Ogre's Larder (a huge cave stocked like a pantry, hanging hams, sacks of grain, warm firelight)"
+NOG = "New raid: The Ogre's Larder (a huge firelit cave stocked like a pantry)"
 NOGT = "New raid treasure: The Ogre's Larder (warm firelight, rough hill-country craft)"
 NSP = 'New raid: The Broodmaw Caverns (old silver-mine tunnels choked with thick white webs, a dim violet glow)'
-NSPT = 'New raid treasure: The Broodmaw Caverns (silver-mine tunnels, silk webs, a dim violet glow)'
+NSPT = 'New raid treasure: The Broodmaw Caverns (old silver-mine tunnels, a dim violet glow)'
 NBK = 'New dungeon: Ravenhold Keep (an old stone keep held by bandits, torchlight, stolen gold)'
 NFD = 'New dungeon: The Frostfang Den (a snowy mountain pass, caves of blue ice, blowing snow)'
 S.update({
@@ -388,23 +388,23 @@ S.update({
 'og_pot': (NOGT, 'a round black iron stewpot hanging over a small fire, bubbling with a golden stew that glows softly, steam curling up'),
 'og_pip': (NOGT, 'a small skinny goblin in an oversized apron sneaking away with a stolen silver ladle tucked under his arm, grinning over his shoulder' + _SIDES),
 'og_hillboar': (NOGT, 'a shaggy brown hill boar with curved tusks charging down a grassy hillside' + _SIDES),
-'og_mog': (NOGT, 'a gentle friendly ogre (much taller than a man) with grey-green skin, a clean white apron and a kind smile, holding a big wooden spoon and a shield made from a pot lid, standing guard in front of a small adventurer' + _SIDES),
-'og_toss': (NOGT, 'a powerful warrior heaving a large boulder over his head, about to throw it down a rocky slope' + _SIDES),
-'og_feast': (NOGT, 'a long wooden table piled high with roast meats, bread, cheese and fruit, adventurers raising cups and cheering around it in warm firelight'),
-'og_raid': (NOGT, 'two sneaky adventurers creeping through a cave larder stuffing sacks with hams, cheese wheels and loaves of bread, a sleeping giant foot in the background'),
+'og_mog': (NOGT, 'a gentle friendly ogre with grey-green skin, a clean white apron and a kind smile, holding a big wooden spoon in his right hand and a pot lid as a shield in his left, standing guard; a normal-sized human adventurer, who only reaches the belt of the ogre, stands safely behind him' + _SIDES),
+'og_toss': (NOGT, 'a powerful human warrior holding a boulder about as big as his own chest above his head with both hands, about to throw it down a rocky slope' + _SIDES),
+'og_feast': (NOGT, 'a long wooden table piled high with roast meats, bread, cheese and fruit in warm firelight, three adventurers sitting at it and raising wooden cups to cheer'),
+'og_raid': (NOGT, 'two sneaky adventurers creeping through a cave larder stuffing sacks with hams, cheese wheels and loaves of bread; behind them, the huge bare foot of a sleeping ogre sticks out from behind a pile of grain sacks'),
 'og_hills': (NOGT, 'rolling green hills with big round boulders perched on the slopes and a dark cave mouth in the hillside, under a bright sky'),
-'og_tooth': (NOGT, 'a charm made from one huge yellowed ogre tusk on a leather cord, with little carved runes, lying on a rough table'),
-'og_stomach': (NOGT, 'a stout dwarf warrior patting his round belly and laughing as a thrown rock bounces harmlessly off it' + _SIDES),
-'my_gutbuster': (NOGT, 'a massive two-handed war hammer with a head of black iron shaped like a cauldron and glowing amber runes, resting on a pile of gold and bones'),
+'og_tooth': (NOGT, 'a charm made from one huge yellowed ogre tusk on a leather cord, carved with swirling patterns (no letters), lying in the middle of a rough wooden table'),
+'og_stomach': (NOGT, 'a stout dwarf warrior with his fists on his hips, chest and round belly pushed out, laughing; a fist-sized rock that just hit his belly is bouncing away in mid-air with a small puff of dust' + _SIDES),
+'my_gutbuster': (NOGT, 'a massive two-handed war hammer with a head of black iron shaped like a cauldron and glowing amber carved patterns, resting on a pile of gold and bones'),
 'my_bonecrusher': (NOGT, 'a gigantic ogre warrior (much taller than a man) in patchwork iron plate armour with a bone-studded club and a scarred face, standing guard at a cave mouth' + _SIDES),
 'my_cauldron': (NOGT, 'a great bronze cauldron on clawed feet, overflowing with glowing golden healing broth, warm light spilling out over the cave'),
 'my_girth': (NOGT, 'an enormous iron breastplate shaped to fit a huge round belly, decorated with an engraved boar head (an original design) and polished bronze trim, on an armour stand'),
-'my_rockslide': (NOGT, 'a roaring rockslide pouring down a mountainside, huge boulders bouncing and crashing toward a group of fleeing monsters below'),
+'my_rockslide': (NOGT, 'a roaring rockslide pouring down a mountainside, huge boulders bouncing and crashing toward three small goblins fleeing at the bottom of the slope'),
 'my_stomach': (NOGT, 'a glowing amber potion flask shaped like a round belly, with a cork stopper and a leather strap, glowing on a rough wooden table'),
 'my_smokehouse': (NOGT, 'a small wooden smokehouse built against a hillside, sausages and hams hanging inside, smoke curling from the roof, a warm glow from the door'),
 # ---- The Broodmaw Caverns: boss, minions, boss cards, omens ----
 'boss_vexxara': (NSP, VEX + ', rearing up in the middle of a great web-filled cavern and facing the viewer, front legs raised, egg sacs hanging from the webs around her. Seen from a low angle so she towers over the picture, her whole body in view' + _SIDES),
-'sp_spiderling': (NSP, 'a single young spider about the size of a dog, black with violet markings and glowing violet eyes, crouched to spring on a strand of web'),
+'sp_spiderling': (NSP, 'a single young spider about the size of a dog, black with violet markings and glowing violet eyes, crouched to spring on a web-covered rock'),
 'sp_venomfang': (NSP, 'a lean black hunting spider the size of a pony with long hairy legs and huge dripping fangs, stalking forward out of the shadows'),
 'sp_webspinner': (NSP, 'a fat pale spider the size of a pony hanging upside down from its thread, spinning glowing silver silk from its back legs'),
 'sp_eggsac': (NSP, 'a large pale silken egg sac the size of a barrel, stuck to the cave wall with webs, small dark shapes moving inside it, a faint violet glow'),
@@ -431,21 +431,21 @@ S.update({
 'sp_silkbow': (NSPT, 'an elegant pale wooden longbow strung with a glowing silver silk bowstring, hanging on a web-covered wall'),
 'sp_silkrobe': (NSPT, 'a flowing robe woven from shimmering pale silver spider silk with violet embroidery, on a mannequin'),
 'sp_chitin': (NSPT, 'a helmet made from glossy black spider shell with a violet crest and silver rivets, on a stone ledge'),
-'sp_venomvial': (NSPT, 'a small glass vial of glowing pale green venom with a silver stopper shaped like a spider, on a mine-cart rail'),
+'sp_venomvial': (NSPT, 'a small glass vial of glowing pale green venom with a silver stopper shaped like a spider, standing on a rocky ledge in a mine tunnel'),
 'sp_charm': (NSPT, 'a small charm made of a tiny silk cocoon wrapped around a silver bead, hanging from a thread and glowing softly'),
-'sp_tamed': (NSPT, 'a friendly cave spider the size of a large dog wearing a little leather harness, sitting beside an adventurer who scratches its head' + _SIDES),
+'sp_tamed': (NSPT, 'a friendly cave spider about as tall as the waist of a man, wearing a little leather harness, sitting beside a kneeling adventurer who gently pats its head with one hand' + _SIDES),
 'sp_hermit': (NSPT, 'an old hermit in a patched grey robe sitting at a spinning wheel, spinning glowing spider silk into a protective shawl, in a small cave home'),
-'sp_webcutter': (NSPT, 'a lean elf ranger with a short curved blade slicing through thick webs, firing an arrow down a tunnel at spiders' + _SIDES),
+'sp_webcutter': (NSPT, 'a lean elf ranger standing in a tunnel full of cut, hanging webs, drawing a longbow and aiming an arrow down the tunnel, a short curved blade in a sheath at her hip' + _SIDES),
 'sp_silkthorn': (NSPT, 'a confident elven huntress in dark green leather armour with a spear and a shield of black spider shell, standing in a web-filled tunnel' + _SIDES),
-'sp_torch': (NSPT, 'adventurers sweeping flaming torches across a cave full of webs, the silk catching fire in a roaring wave of flame' + _SIDES),
-'sp_antivenom': (NSPT, 'a healer pouring a glowing blue antivenom potion into a small cup for a wounded warrior lying on a bedroll'),
+'sp_torch': (NSPT, 'two adventurers sweeping flaming torches across a cave full of webs, the silk catching fire in a roaring wave of flame in front of them' + _SIDES),
+'sp_antivenom': (NSPT, 'a kneeling healer holding a small vial of glowing blue antivenom to the lips of a wounded warrior who lies on a bedroll'),
 'sp_nest': (NSPT, 'an adventurer throwing a burning torch into a nest of pale spider egg sacs, the flames spreading through the cave' + _SIDES),
 'sp_gallery': (NSPT, 'a vast mine gallery with old wooden beams and mine carts, every beam draped in curtains of shimmering silk web, violet light far below'),
 'my_broodfang': (NSPT, 'a long wicked dagger with a blade carved from a huge glossy black spider fang dripping pale venom, a hilt wrapped in silver silk and set with eight violet gems'),
 'my_ysra': (NSPT, 'a mysterious elven woman in a gown of pale silver silk, two small friendly spiders perched on her shoulders, standing in a glowing webbed grotto' + _SIDES),
 'my_mantle': (NSPT, 'a regal mantle of shimmering black and violet spider silk with a high collar, draped over a throne of webbed stone'),
 'my_gland': (NSPT, 'a glowing glass orb full of swirling violet venom, held in a silver claw setting on a stone plinth'),
-'my_cocoon': (NSPT, 'a warrior safely wrapped in a glowing protective cocoon of silver silk as arrows and claws bounce off it' + _SIDES),
+'my_cocoon': (NSPT, 'a warrior standing safely inside a glowing protective cocoon of silver silk, arrows bouncing off its outside and falling to the ground' + _SIDES),
 'my_webfire': (NSPT, 'a huge spider web strung across a cavern bursting into violet and orange flame from the centre outward'),
 'my_queenseye': (NSPT, 'a large faceted violet gem shaped like a spider\'s eye, glowing from within, set in a silver brooch on dark velvet'),
 # ---- Ravenhold Keep ----
@@ -454,7 +454,7 @@ S.update({
 'ub_sable': (NBK, 'Sable the bandit lieutenant, a sly woman with short black hair in a dark hooded leather coat with a bandolier of throwing knives, a lit smoke bomb in one hand, in a great hall with long tables' + _SIDES),
 'd_cutthroat': (NBK, 'a lean bandit cutthroat in a dark hood and a cloth mask over his face, crouching with two long knives' + _SIDES),
 'd_archer': (NBK, 'a bandit archer standing on the battlements of a stone keep, drawing a longbow, a ragged black-and-red cloak' + _SIDES),
-'d_hound': (NBK, 'a big snarling grey guard hound in a spiked iron collar straining at a broken chain in a castle courtyard' + _SIDES),
+'d_hound': (NBK, 'a big snarling grey guard hound in a spiked iron collar, a broken chain dangling from it, charging across a castle courtyard' + _SIDES),
 'd_hired': (NBK, 'a huge bald hired brute with a broken nose in studded leather, carrying a heavy spiked club over one shoulder' + _SIDES),
 'bk_mail': (NBK, 'a shirt of fine chainmail with a merchant guild\'s badge torn off it, draped over a sack of loot in a bandit hideout'),
 'bk_crossbow': (NBK, 'a heavy steel crossbow with a crank and a quiver of iron bolts, resting on a table in a guard tower'),
@@ -499,8 +499,8 @@ MYC = 'Mycelia the Mother Mushroom, a towering glowing mushroom as big as a hous
 MAE = ('Queen Maelis of the Twilight Court, a tall elegant fey queen with pale lavender skin, long silver hair, translucent moth-like wings, '
        'a gown of dusk violet and silver and a crown of thorny roses')
 SSO = 'Ssolune the Serpent Sun, a gigantic golden serpent with jade scales along its back and a crest of gold spines that fans out like the rays of the sun'
-NPL = 'New raid: Greywater, the Quarantine City (a walled river city under plague, narrow streets, sickly green fog, plague-masked figures)'
-NPLT = 'New raid treasure: Greywater, the Quarantine City (plague doctors and city watch, grey stone streets, candlelight)'
+NPL = 'New raid: Greywater, the Quarantine City (a walled river city under plague, narrow cobbled streets, sickly green fog)'
+NPLT = 'New raid treasure: Greywater, the Quarantine City (a grey stone river city, candlelight)'
 NAE = 'New dungeon: Stormcrag Aerie (mountain peaks above the clouds, storm clouds, lightning, wind)'
 NGG = 'New dungeon: Glimmercap Grotto (an underground cave forest of giant glowing teal and gold mushrooms, drifting spores)'
 NTC = 'New dungeon: The Twilight Court (a silver fey palace frozen at dusk, violet sky, roses and mirrors)'
@@ -511,7 +511,7 @@ S.update({
 'pl_rat': (NPL, 'a large mangy plague rat with sickly green eyes and yellow teeth, scuttling across wet cobblestones' + _SIDES),
 'pl_penitent': (NPL, 'a shambling grey-skinned penitent in a torn sackcloth robe and hood, chains around its wrists, green mist seeping from it, walking down a foggy alley' + _SIDES),
 'pl_bloat': (NPL, 'a horribly swollen, bloated corpse in rags slumped against a wall, its skin tight and greenish, sickly gas around it, not gory' + _SIDES),
-'pl_knight': (NPL, 'a tall undead knight in rusted, moss-stained plate armour with a tattered grey tabard, green light in its visor, holding a pitted greatsword' + _SIDES),
+'pl_knight': (NPL, 'a tall undead knight in rusted, moss-stained plate armour with a plain tattered grey tabard, green light in its visor, holding a pitted greatsword' + _SIDES),
 'pl_cart': (NPL, 'a creaking wooden corpse cart pulled through a foggy street by a hooded figure, covered with a grey sheet, a lantern swinging, crows on the cart' + _SIDES),
 'pl_miasma': (NPL, 'a thick rolling cloud of green miasma pouring down a narrow street toward adventurers who cover their mouths with cloth' + _SIDES),
 'pl_touch': (NPL, 'side view like a stage: ' + ROT + ' on the left gently laying her hand on the cheek of a kneeling knight on the right, green sickness spreading from her fingers across his face' + _SIDES),
@@ -534,17 +534,17 @@ S.update({
 'pl_o_herbs': (NPL, 'bundles of herbs burning in iron braziers along a street, clean white smoke pushing back the green fog, people breathing easier'),
 'pl_mask': (NPLT, 'a plague doctor\'s mask with a long leather beak, round glass eye lenses and a strap, lying on a table beside bundles of dried herbs'),
 'pl_lancet': (NPLT, 'a slender silver physician\'s lancet dagger with a bone handle, laid on a folded white cloth beside small glass vials'),
-'pl_censer': (NPLT, 'a brass censer mace on a chain, swinging and trailing clean white herbal smoke in a dark stone corridor'),
-'pl_halberd': (NPLT, 'a tall city watch halberd with a polished steel blade and a grey-and-blue pennant, leaning against the city gate'),
+'pl_censer': (NPLT, 'a flail with a wooden handle, a short chain and a round brass censer for a head, swinging and trailing clean white herbal smoke in a dark stone corridor'),
+'pl_halberd': (NPLT, 'a tall city watch halberd with a polished steel blade and a plain grey-and-blue pennant (no emblem), leaning against a heavy wooden city gate'),
 'pl_coat': (NPLT, 'a long black waxed leather plague coat with a high collar and buckles, hanging on a wooden stand by a candle'),
 'pl_gauntlets': (NPLT, 'a pair of steel gauntlets with leather cuffs and small herb pouches strapped to the wrists, on a stone ledge'),
 'pl_herbs': (NPLT, 'a bundle of fresh green healing herbs tied with twine, glowing faintly with soft healing light, on a healer\'s table'),
 'pl_purge': (NPLT, 'a priest raising a torch as a wave of pure white-gold fire sweeps down a street, burning away the green fog and plague rats' + _SIDES),
-'pl_hesk': (NPLT, 'Doctor Hesk, a weary middle-aged physician with spectacles, a grey beard and rolled-up sleeves, holding a glowing potion and a satchel of tools in a candlelit sickroom' + _SIDES),
+'pl_hesk': (NPLT, 'Doctor Hesk, a weary middle-aged physician with spectacles, a grey beard and rolled-up sleeves, a leather satchel of tools over his shoulder, holding up a glowing green-blue potion in one hand, in a candlelit sickroom' + _SIDES),
 'pl_ratcatcher': (NPLT, 'a cheerful scruffy ratcatcher with a long pole, a terrier at his heels and a cage full of rats on his back, in a cobbled street' + _SIDES),
-'pl_sergeant': (NPLT, 'a stern, broad-shouldered city watch sergeant in a steel helmet and blue-and-grey tabard with a big round shield, guarding a barricade' + _SIDES),
+'pl_sergeant': (NPLT, 'a stern, broad-shouldered city watch sergeant in a steel helmet and a plain blue-and-grey tabard, holding a big plain round shield and a short spear, guarding a barricade of carts and barrels' + _SIDES),
 'pl_pits': (NPLT, 'adventurers with torches setting fire to a stack of plague-ridden straw and rags at the edge of the city, bright clean flames' + _SIDES),
-'pl_lazaret': (NPLT, 'a long stone hospital hall lined with clean beds, healers in white tending patients by candlelight, sunlight through high windows'),
+'pl_lazaret': (NPLT, 'a long stone hospital hall lined with clean beds, two healers in white tending patients by candlelight, sunlight through high windows'),
 'pl_water': (NPLT, 'a clear glass flask of sparkling clean water with a cork stopper, catching the light on a windowsill'),
 'my_saintstaff': (NPLT, 'a tall white staff of polished bone with a cracked golden halo-shaped head, small silver bells and a green crystal glowing at its heart'),
 'my_warden': (NPLT, 'a towering silent warden in black plate armour and a long-beaked plague mask, holding a huge shield and a lantern, guarding a city gate in fog' + _SIDES),
@@ -552,7 +552,7 @@ S.update({
 'my_pyreplate': (NPLT, 'a steel breastplate with glowing orange-hot edges and soot marks, engraved with flame patterns, on an armour stand before a fire'),
 'my_cleanse': (NPLT, 'a pillar of pure white-gold flame bursting up from a city square, burning away green fog and plague creatures in every direction'),
 'my_quarantine': (NPLT, 'a shimmering dome of soft blue protective light around a single adventurer as green plague fog swirls around it' + _SIDES),
-'my_gate': (NPLT, 'the great city gate of Greywater burning in the night, flames roaring up its towers, soldiers silhouetted outside'),
+'my_gate': (NPLT, 'a great stone city gate with two towers burning in the night, flames roaring up the towers, the dark shapes of soldiers with spears watching from outside'),
 # ---- Stormcrag Aerie ----
 'boss_vorrak': (NAE, VOR + ', perched on a huge nest of bones on the highest mountain peak, wings spread wide, facing the viewer, lightning striking around it. Seen from a low angle, its whole body in view' + _SIDES),
 'ub_kessa': (NAE, 'Kessa the Harpy Matriarch, a fierce harpy with grey-feathered wings for arms, eagle talons, wild white hair and a necklace of bones, shrieking from a cliff ledge' + _SIDES),
@@ -589,7 +589,7 @@ S.update({
 'boss_maelis': (NTC, MAE + ', standing in a silver ballroom full of mirrors and roses at dusk, facing the viewer, three shimmering reflections of her around her. Her whole body in view' + _SIDES),
 'ub_pipwhistle': (NTC, 'Pipwhistle the Trickster, a tiny grinning pixie with dragonfly wings, a jester\'s hat with bells and a pan flute, surrounded by mirror copies of himself' + _SIDES),
 'ub_bramblewyn': (NTC, 'Ser Bramblewyn the Thorn Knight, a tall knight whose armour is made of woven thorny vines and dark bark, roses blooming on his shoulders, holding a thorned lance' + _SIDES),
-'d_mirror': (NTC, 'a shimmering silvery mirror image of a fey queen, translucent and glassy, with tiny cracks of light running across it'),
+'d_mirror': (NTC, 'a shimmering, translucent glass copy of ' + MAE + ', silvery and see-through, with tiny cracks of light running across it, standing in a ballroom of mirrors'),
 'd_pixie': (NTC, 'a mischievous pixie with glittering wings and a wicked grin, darting through the air trailing sparkles'),
 'd_thornguard': (NTC, 'a tall sentinel made of living thorny vines and silver leaves holding a spear, standing at a palace door' + _SIDES),
 'd_satyr': (NTC, 'a grinning dusk satyr with curled horns and goat legs, dancing and playing a reed pipe in a violet-lit garden' + _SIDES),

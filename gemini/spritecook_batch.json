@@ -1,0 +1,602 @@
+[
+ {
+  "id": "og_scullion",
+  "kind": "minion",
+  "set": "The Ogre's Larder",
+  "prompt": "a scrawny little goblin cook in a stained apron and a crooked paper-white cook's cap, stirring a pot almost as big as himself with a long wooden spoon, steam rising, with some empty ground at the far left and far right edges. Setting: a huge firelit cave stocked like a pantry. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_boar",
+  "kind": "minion",
+  "set": "The Ogre's Larder",
+  "prompt": "a bristly brown war boar with big curved tusks, iron studs on a leather harness and small angry red eyes, charging forward and kicking up dust, with some empty ground at the far left and far right edges. Setting: a huge firelit cave stocked like a pantry. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_brute",
+  "kind": "minion",
+  "set": "The Ogre's Larder",
+  "prompt": "a big hill ogre brute (much taller than a man) with grey-green skin, a fur loincloth and a spiked iron club, snarling, standing among sacks of stolen grain, with some empty ground at the far left and far right edges. Setting: a huge firelit cave stocked like a pantry. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_mauler",
+  "kind": "minion",
+  "set": "The Ogre's Larder",
+  "prompt": "a hulking hill ogre mauler (much taller than a man) with grey-green skin and a crude iron helmet, swinging a huge stone maul that is cracking the cave floor, with some empty ground at the far left and far right edges. Setting: a huge firelit cave stocked like a pantry. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_cleaver",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a huge heavy iron meat cleaver with a chipped edge and a leather-wrapped bone handle, stuck into a big wooden chopping block. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_club",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a crude club made from a giant thigh bone banded with iron, leaning against a rough stone wall. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_belt",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a wide, heavy leather belt with a huge iron buckle and pouches, hung on a peg in a cave. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_hide",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a vest of thick grey-green hide stitched with leather cords and riveted iron rings, on a wooden stand. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_pot",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a round black iron stewpot hanging over a small fire, bubbling with a golden stew that glows softly, steam curling up. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_pip",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a small skinny goblin in an oversized apron sneaking away with a stolen silver ladle tucked under his arm, grinning over his shoulder, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_hillboar",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a shaggy brown hill boar with curved tusks charging down a grassy hillside, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_mog",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a gentle friendly ogre with grey-green skin, a clean white apron and a kind smile, holding a big wooden spoon in his right hand and a pot lid as a shield in his left, standing guard; a normal-sized human adventurer, who only reaches the belt of the ogre, stands safely behind him, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_toss",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a powerful human warrior holding a boulder about as big as his own chest above his head with both hands, about to throw it down a rocky slope, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_feast",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a long wooden table piled high with roast meats, bread, cheese and fruit in warm firelight, three adventurers sitting at it and raising wooden cups to cheer. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_raid",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "two sneaky adventurers creeping through a cave larder stuffing sacks with hams, cheese wheels and loaves of bread; behind them, the huge bare foot of a sleeping ogre sticks out from behind a pile of grain sacks. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_hills",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "rolling green hills with big round boulders perched on the slopes and a dark cave mouth in the hillside, under a bright sky. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_tooth",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a charm made from one huge yellowed ogre tusk on a leather cord, carved with swirling patterns (no letters), lying in the middle of a rough wooden table. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "og_stomach",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a stout dwarf warrior with his fists on his hips, chest and round belly pushed out, laughing; a fist-sized rock that just hit his belly is bouncing away in mid-air with a small puff of dust, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_gutbuster",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a massive two-handed war hammer with a head of black iron shaped like a cauldron and glowing amber carved patterns, resting on a pile of gold and bones. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_bonecrusher",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a gigantic ogre warrior (much taller than a man) in patchwork iron plate armour with a bone-studded club and a scarred face, standing guard at a cave mouth, with some empty ground at the far left and far right edges. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_cauldron",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a great bronze cauldron on clawed feet, overflowing with glowing golden healing broth, warm light spilling out over the cave. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_girth",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "an enormous iron breastplate shaped to fit a huge round belly, decorated with an engraved boar head (an original design) and polished bronze trim, on an armour stand. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_rockslide",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a roaring rockslide pouring down a mountainside, huge boulders bouncing and crashing toward three small goblins fleeing at the bottom of the slope. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_stomach",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a glowing amber potion flask shaped like a round belly, with a cork stopper and a leather strap, glowing on a rough wooden table. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_smokehouse",
+  "kind": "card",
+  "set": "The Ogre's Larder",
+  "prompt": "a small wooden smokehouse built against a hillside, sausages and hams hanging inside, smoke curling from the roof, a warm glow from the door. Setting: warm firelight, rough hill-country craft. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_spiderling",
+  "kind": "minion",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a single young spider about the size of a dog, black with violet markings and glowing violet eyes, crouched to spring on a web-covered rock. Setting: old silver-mine tunnels choked with thick white webs, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_venomfang",
+  "kind": "minion",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a lean black hunting spider the size of a pony with long hairy legs and huge dripping fangs, stalking forward out of the shadows. Setting: old silver-mine tunnels choked with thick white webs, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_webspinner",
+  "kind": "minion",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a fat pale spider the size of a pony hanging upside down from its thread, spinning glowing silver silk from its back legs. Setting: old silver-mine tunnels choked with thick white webs, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_eggsac",
+  "kind": "minion",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a large pale silken egg sac the size of a barrel, stuck to the cave wall with webs, small dark shapes moving inside it, a faint violet glow. Setting: old silver-mine tunnels choked with thick white webs, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_guardian",
+  "kind": "minion",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a huge armoured spider with a thick black shell like plate armour and heavy pincer-like fangs, standing guard in front of a tunnel full of webs. Setting: old silver-mine tunnels choked with thick white webs, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_fangdagger",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a curved dagger made from a single glossy black spider fang, a silver-wrapped hilt and a violet gem, lying on silk. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_silkbow",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "an elegant pale wooden longbow strung with a glowing silver silk bowstring, hanging on a web-covered wall. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_silkrobe",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a flowing robe woven from shimmering pale silver spider silk with violet embroidery, on a mannequin. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_chitin",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a helmet made from glossy black spider shell with a violet crest and silver rivets, on a stone ledge. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_venomvial",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a small glass vial of glowing pale green venom with a silver stopper shaped like a spider, standing on a rocky ledge in a mine tunnel. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_charm",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a small charm made of a tiny silk cocoon wrapped around a silver bead, hanging from a thread and glowing softly. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_tamed",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a friendly cave spider about as tall as the waist of a man, wearing a little leather harness, sitting beside a kneeling adventurer who gently pats its head with one hand, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_hermit",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "an old hermit in a patched grey robe sitting at a spinning wheel, spinning glowing spider silk into a protective shawl, in a small cave home. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_webcutter",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a lean elf ranger standing in a tunnel full of cut, hanging webs, drawing a longbow and aiming an arrow down the tunnel, a short curved blade in a sheath at her hip, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_silkthorn",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a confident elven huntress in dark green leather armour with a spear and a shield of black spider shell, standing in a web-filled tunnel, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_torch",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "two adventurers sweeping flaming torches across a cave full of webs, the silk catching fire in a roaring wave of flame in front of them, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_antivenom",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a kneeling healer holding a small vial of glowing blue antivenom to the lips of a wounded warrior who lies on a bedroll. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_nest",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "an adventurer throwing a burning torch into a nest of pale spider egg sacs, the flames spreading through the cave, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "sp_gallery",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a vast mine gallery with old wooden beams and mine carts, every beam draped in curtains of shimmering silk web, violet light far below. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_broodfang",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a long wicked dagger with a blade carved from a huge glossy black spider fang dripping pale venom, a hilt wrapped in silver silk and set with eight violet gems. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_ysra",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a mysterious elven woman in a gown of pale silver silk, two small friendly spiders perched on her shoulders, standing in a glowing webbed grotto, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_mantle",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a regal mantle of shimmering black and violet spider silk with a high collar, draped over a throne of webbed stone. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_gland",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a glowing glass orb full of swirling violet venom, held in a silver claw setting on a stone plinth. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_cocoon",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a warrior standing safely inside a glowing protective cocoon of silver silk, arrows bouncing off its outside and falling to the ground, with some empty ground at the far left and far right edges. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_webfire",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a huge spider web strung across a cavern bursting into violet and orange flame from the centre outward. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_queenseye",
+  "kind": "card",
+  "set": "The Broodmaw Caverns",
+  "prompt": "a large faceted violet gem shaped like a spider's eye, glowing from within, set in a silver brooch on dark velvet. Setting: old silver-mine tunnels, a dim violet glow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_cutthroat",
+  "kind": "minion",
+  "set": "Ravenhold Keep",
+  "prompt": "a lean bandit cutthroat in a dark hood and a cloth mask over his face, crouching with two long knives, with some empty ground at the far left and far right edges. Setting: an old stone keep held by bandits, torchlight, stolen gold. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_archer",
+  "kind": "minion",
+  "set": "Ravenhold Keep",
+  "prompt": "a bandit archer standing on the battlements of a stone keep, drawing a longbow, a ragged black-and-red cloak, with some empty ground at the far left and far right edges. Setting: an old stone keep held by bandits, torchlight, stolen gold. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_hound",
+  "kind": "minion",
+  "set": "Ravenhold Keep",
+  "prompt": "a big snarling grey guard hound in a spiked iron collar, a broken chain dangling from it, charging across a castle courtyard, with some empty ground at the far left and far right edges. Setting: an old stone keep held by bandits, torchlight, stolen gold. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_hired",
+  "kind": "minion",
+  "set": "Ravenhold Keep",
+  "prompt": "a huge bald hired brute with a broken nose in studded leather, carrying a heavy spiked club over one shoulder, with some empty ground at the far left and far right edges. Setting: an old stone keep held by bandits, torchlight, stolen gold. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_frostwolf",
+  "kind": "minion",
+  "set": "The Frostfang Den",
+  "prompt": "a lean grey-white wolf with frost on its fur and icy blue eyes, running through deep snow, with some empty ground at the far left and far right edges. Setting: a snowy mountain pass, caves of blue ice, blowing snow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_wisp",
+  "kind": "minion",
+  "set": "The Frostfang Den",
+  "prompt": "a small floating spirit of glowing blue ice crystals with a faint face, drifting through a snowy cave. Setting: a snowy mountain pass, caves of blue ice, blowing snow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_rime",
+  "kind": "minion",
+  "set": "The Frostfang Den",
+  "prompt": "a tall elemental made of jagged blue ice and packed snow with a glowing core, lumbering forward through a blizzard, with some empty ground at the far left and far right edges. Setting: a snowy mountain pass, caves of blue ice, blowing snow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_cub",
+  "kind": "minion",
+  "set": "The Frostfang Den",
+  "prompt": "two fluffy white bear cubs with frosty blue-tipped fur growling playfully and swiping their paws in the snow, with some empty ground at the far left and far right edges. Setting: a snowy mountain pass, caves of blue ice, blowing snow. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_rat",
+  "kind": "minion",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a large mangy plague rat with sickly green eyes and yellow teeth, scuttling across wet cobblestones, with some empty ground at the far left and far right edges. Setting: a walled river city under plague, narrow cobbled streets, sickly green fog. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_penitent",
+  "kind": "minion",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a shambling grey-skinned penitent in a torn sackcloth robe and hood, chains around its wrists, green mist seeping from it, walking down a foggy alley, with some empty ground at the far left and far right edges. Setting: a walled river city under plague, narrow cobbled streets, sickly green fog. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_bloat",
+  "kind": "minion",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a horribly swollen, bloated corpse in rags slumped against a wall, its skin tight and greenish, sickly gas around it, not gory, with some empty ground at the far left and far right edges. Setting: a walled river city under plague, narrow cobbled streets, sickly green fog. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_knight",
+  "kind": "minion",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a tall undead knight in rusted, moss-stained plate armour with a plain tattered grey tabard, green light in its visor, holding a pitted greatsword, with some empty ground at the far left and far right edges. Setting: a walled river city under plague, narrow cobbled streets, sickly green fog. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_mask",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a plague doctor's mask with a long leather beak, round glass eye lenses and a strap, lying on a table beside bundles of dried herbs. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_lancet",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a slender silver physician's lancet dagger with a bone handle, laid on a folded white cloth beside small glass vials. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_censer",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a flail with a wooden handle, a short chain and a round brass censer for a head, swinging and trailing clean white herbal smoke in a dark stone corridor. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_halberd",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a tall city watch halberd with a polished steel blade and a plain grey-and-blue pennant (no emblem), leaning against a heavy wooden city gate. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_coat",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a long black waxed leather plague coat with a high collar and buckles, hanging on a wooden stand by a candle. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_gauntlets",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a pair of steel gauntlets with leather cuffs and small herb pouches strapped to the wrists, on a stone ledge. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_herbs",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a bundle of fresh green healing herbs tied with twine, glowing faintly with soft healing light, on a healer's table. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_purge",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a priest raising a torch as a wave of pure white-gold fire sweeps down a street, burning away the green fog and plague rats, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_hesk",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "Doctor Hesk, a weary middle-aged physician with spectacles, a grey beard and rolled-up sleeves, a leather satchel of tools over his shoulder, holding up a glowing green-blue potion in one hand, in a candlelit sickroom, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_ratcatcher",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a cheerful scruffy ratcatcher with a long pole, a terrier at his heels and a cage full of rats on his back, in a cobbled street, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_sergeant",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a stern, broad-shouldered city watch sergeant in a steel helmet and a plain blue-and-grey tabard, holding a big plain round shield and a short spear, guarding a barricade of carts and barrels, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_pits",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "adventurers with torches setting fire to a stack of plague-ridden straw and rags at the edge of the city, bright clean flames, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_lazaret",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a long stone hospital hall lined with clean beds, two healers in white tending patients by candlelight, sunlight through high windows. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "pl_water",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a clear glass flask of sparkling clean water with a cork stopper, catching the light on a windowsill. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_saintstaff",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a tall white staff of polished bone with a cracked golden halo-shaped head, small silver bells and a green crystal glowing at its heart. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_warden",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a towering silent warden in black plate armour and a long-beaked plague mask, holding a huge shield and a lantern, guarding a city gate in fog, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_panacea",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "an ornate golden bottle of glowing rainbow-white liquid, beams of clean light spilling out over a dark apothecary table. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_pyreplate",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a steel breastplate with glowing orange-hot edges and soot marks, engraved with flame patterns, on an armour stand before a fire. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_cleanse",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a pillar of pure white-gold flame bursting up from a city square, burning away green fog and plague creatures in every direction. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_quarantine",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a shimmering dome of soft blue protective light around a single adventurer as green plague fog swirls around it, with some empty ground at the far left and far right edges. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "my_gate",
+  "kind": "card",
+  "set": "Greywater, the Quarantine City",
+  "prompt": "a great stone city gate with two towers burning in the night, flames roaring up the towers, the dark shapes of soldiers with spears watching from outside. Setting: a grey stone river city, candlelight. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_harpy",
+  "kind": "minion",
+  "set": "Stormcrag Aerie",
+  "prompt": "a snarling harpy with grey feathered wings and sharp talons, swooping off a rocky ledge, with some empty ground at the far left and far right edges. Setting: mountain peaks above the clouds, storm clouds, lightning, wind. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_eagle",
+  "kind": "minion",
+  "set": "Stormcrag Aerie",
+  "prompt": "a huge storm eagle with dark blue feathers and lightning flickering in its eyes, gliding through storm clouds. Setting: mountain peaks above the clouds, storm clouds, lightning, wind. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_wyvern",
+  "kind": "minion",
+  "set": "Stormcrag Aerie",
+  "prompt": "a grey-green cliff wyvern with leathery wings clinging to a crag and hissing, rain whipping past, with some empty ground at the far left and far right edges. Setting: mountain peaks above the clouds, storm clouds, lightning, wind. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_windspirit",
+  "kind": "minion",
+  "set": "Stormcrag Aerie",
+  "prompt": "a translucent spirit made of swirling wind and clouds with a faint face, drifting over a mountain peak. Setting: mountain peaks above the clouds, storm clouds, lightning, wind. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_sprout",
+  "kind": "minion",
+  "set": "Glimmercap Grotto",
+  "prompt": "a small walking mushroom creature with a round teal cap and stubby legs, glowing softly, with some empty ground at the far left and far right edges. Setting: an underground cave forest of giant glowing teal and gold mushrooms, drifting spores. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_sporebat",
+  "kind": "minion",
+  "set": "Glimmercap Grotto",
+  "prompt": "a bat with glowing teal wings dusted in spores, flying through a dark mushroom cave. Setting: an underground cave forest of giant glowing teal and gold mushrooms, drifting spores. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_lurker",
+  "kind": "minion",
+  "set": "Glimmercap Grotto",
+  "prompt": "a pale eyeless cave creature with long claws lurking among giant glowing mushrooms, ready to pounce, with some empty ground at the far left and far right edges. Setting: an underground cave forest of giant glowing teal and gold mushrooms, drifting spores. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_puffball",
+  "kind": "minion",
+  "set": "Glimmercap Grotto",
+  "prompt": "a fat round puffball mushroom on the cave floor, swollen and about to burst, a faint golden cloud leaking from its top. Setting: an underground cave forest of giant glowing teal and gold mushrooms, drifting spores. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_mirror",
+  "kind": "minion",
+  "set": "The Twilight Court",
+  "prompt": "a shimmering, translucent glass copy of Queen Maelis of the Twilight Court, a tall elegant fey queen with pale lavender skin, long silver hair, translucent moth-like wings, a gown of dusk violet and silver and a crown of thorny roses, silvery and see-through, with tiny cracks of light running across it, standing in a ballroom of mirrors. Setting: a silver fey palace frozen at dusk, violet sky, roses and mirrors. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_pixie",
+  "kind": "minion",
+  "set": "The Twilight Court",
+  "prompt": "a mischievous pixie with glittering wings and a wicked grin, darting through the air trailing sparkles. Setting: a silver fey palace frozen at dusk, violet sky, roses and mirrors. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_thornguard",
+  "kind": "minion",
+  "set": "The Twilight Court",
+  "prompt": "a tall sentinel made of living thorny vines and silver leaves holding a spear, standing at a palace door, with some empty ground at the far left and far right edges. Setting: a silver fey palace frozen at dusk, violet sky, roses and mirrors. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_satyr",
+  "kind": "minion",
+  "set": "The Twilight Court",
+  "prompt": "a grinning dusk satyr with curled horns and goat legs, dancing and playing a reed pipe in a violet-lit garden, with some empty ground at the far left and far right edges. Setting: a silver fey palace frozen at dusk, violet sky, roses and mirrors. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_cultist",
+  "kind": "minion",
+  "set": "The Serpent Sun Temple",
+  "prompt": "a masked serpent cultist in green and gold robes with a curved dagger, standing among temple ruins, with some empty ground at the far left and far right edges. Setting: a crumbling gold and jade temple in a steaming jungle, vines, sunbeams through cracks. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_viper",
+  "kind": "minion",
+  "set": "The Serpent Sun Temple",
+  "prompt": "a bright green temple viper with gold markings rearing up to strike on a mossy stone step. Setting: a crumbling gold and jade temple in a steaming jungle, vines, sunbeams through cracks. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_jade",
+  "kind": "minion",
+  "set": "The Serpent Sun Temple",
+  "prompt": "a stone guardian statue carved from green jade come to life, with a spear and a serpent helmet, cracking free of its pedestal, with some empty ground at the far left and far right edges. Setting: a crumbling gold and jade temple in a steaming jungle, vines, sunbeams through cracks. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ },
+ {
+  "id": "d_croc",
+  "kind": "minion",
+  "set": "The Serpent Sun Temple",
+  "prompt": "a huge river crocodile bursting out of a flooded temple courtyard with its jaws open, with some empty ground at the far left and far right edges. Setting: a crumbling gold and jade temple in a steaming jungle, vines, sunbeams through cracks. No text, no letters, no logo, no border, no frame. Keep the main subject in the middle, away from the left and right edges."
+ }
+]
