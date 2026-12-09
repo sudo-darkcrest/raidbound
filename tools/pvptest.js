@@ -1,7 +1,7 @@
 // Player vs player (1v1, 2v2) and the boss race (2v2 vs a raid boss): rules checks plus all-AI games.
 // node tools/pvptest.js [games per setup]
 globalThis.RB = {};
-for (const f of ['art_core', 'art_fig', 'art_obj', 'art_hero', 'data', 'engine', 'ai', 'cardpower', 'frontier', 'packs', 'expansion', 'treasure', 'armory', 'wildbloom', 'sunscorch', 'grandcore', 'skins', 'masters', 'dungeons', 'raids2']) require('../src/' + f + '.js');
+for (const f of ['art_core', 'art_fig', 'art_obj', 'art_hero', 'data', 'engine', 'ai', 'cardpower', 'frontier', 'packs', 'expansion', 'treasure', 'armory', 'wildbloom', 'sunscorch', 'grandcore', 'skins', 'masters', 'dungeons', 'raids2', 'raids3']) require('../src/' + f + '.js');
 const RB = globalThis.RB, C = RB.CARDS;
 const N = +process.argv[2] || 30;
 let fails = 0, uidn = 5000;

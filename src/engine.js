@@ -288,6 +288,9 @@
       { const hp = (src && src.p) || ((g.phase === 'main' || g.phase === 'start') && (target.t === 'hero' || target.t === 'ally') ? g.players[g.turn] : null); if (hp && amount > 0) amount += itemSum(hp, 'healPlus'); }
       // #PvP Dampening (as in arena fights): healing in a duel is halved, rounded up, so fights can't stall on heals
       if (DUEL && amount > 0) amount = Math.ceil(amount * (RB.PVP_DAMPEN != null ? RB.PVP_DAMPEN : 0.5));
+      // #164 Disease: healing a diseased hero or ally spends 1 point of the healing to cure a stack first
+      { const o = target.t === 'hero' ? target.p.hero : target.t === 'ally' ? target.a : null;
+        if (o && o.disease > 0 && amount > 0) { o.disease--; amount--; log(`${nameOf(target)} is cured of 1 Disease${o.disease ? ` (${o.disease} left)` : ''}.`, 'def'); H.update(); if (amount <= 0) return 0; } }
       let cur = target.t === 'boss' ? g.boss.damage : target.t === 'minion' ? target.m.damage : target.t === 'hero' ? target.p.hero.damage : target.a.damage;
       const h = Math.min(cur, amount);
       if (h <= 0) return 0;
@@ -399,7 +402,7 @@
       // the next boss takes over at once, so a death effect set off below can't skip a boss
       B.advancing = true;
       for (const e of B.equipStats || []) { B.strikeBonus -= e.strike; B.retalBonus = (B.retalBonus || 0) - e.retal; }
-      B.equip = []; B.equipStats = []; B.stunned = false;
+      B.equip = []; B.equipStats = []; B.stunned = false; B.flying = false; B.ground = 0; B.flyTurns = 0; // #164: a flying under-boss leaves the sky with it
       enterStage(B.stage + 1);
       log(`${old.short} is defeated!`, 'win');
       await H.anim('banner', { text: `${old.short} is defeated!`, kind: 'win' });
@@ -812,6 +815,9 @@
       await draw(p, g.drawPerTurn);
       // Arena fatigue goes straight past wards and armor (otherwise a well-armored hero could hold out forever)
       if (DUEL && g.round >= RB.PVP_FATIGUE && !p.hero.dead) { const k = (g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2); p.hero.damage += k; log(`Arena fatigue: ${pdef(p).name} loses ${k} health (${Math.max(0, heroHp(p))} left).`, 'boss'); await H.anim('dmg', { ref: 'hero' + p.idx, amount: k, kind: 'effect' }); H.update(); await checkDeath(T.hero(p), {}); if (g.over) return; if (p.hero.dead) return endHeroTurn(); }
+      // #164 Disease: each stack deals 1 damage at the start of its owner's turn
+      if (p.hero.disease > 0 && !p.hero.dead) { log(`Disease: ${pdef(p).name} takes ${p.hero.disease} damage.`, 'boss'); await dmg(T.hero(p), p.hero.disease, { kind: 'effect', disease: true }); if (g.over) return; }
+      for (const a of [...p.allies]) if (a.disease > 0 && p.allies.includes(a)) { await dmg(T.ally(p, a), a.disease, { kind: 'effect', disease: true }); if (g.over) return; }
       if (p.hero.petRes) { p.tempRes += p.hero.petRes; log(`${petName(p)} brings a tailwind: +${p.hero.petRes} resource this turn.`, 'def'); p.hero.petRes = 0; H.update(); }
       { const q = perkIs(p, 'trickle'); if (q && p.hero.petN < q.n && p.hero.damage > 0) { p.hero.petN++; await heal(T.hero(p), 1); } }
       if (p.hero.master && C[p.hero.master].mstart) await C[p.hero.master].mstart(api, p);
@@ -974,6 +980,7 @@
         if (B.counter >= raid.counter.max) { B.counter = 0; await raid.counter.onMax(api); counterReset(); H.update(); if (g.over) return; }
       }
       { const st = stageNow(); if (st && st.rule && st.rule.bossTurn) { await st.rule.bossTurn(api); H.update(); if (g.over) return; } }
+      if (raid.bossTurn) { await raid.bossTurn(api); H.update(); if (g.over) return; } // #164: raid- or dungeon-wide effect every boss turn (fire, wind, traps)
       if (B.flying && raid.flight && raid.flight.strafe) {
         log(`${raid.short} strafes the party from the air!`, 'boss'); await H.anim('banner', { text: 'Strafing run', kind: 'boss' });
         for (const h of alive()) await dmg(T.hero(h), raid.flight.strafe, { kind: 'boss' });
@@ -1158,6 +1165,7 @@
       if (!target) return;
       m.ex = true;
       await resolveEnemyAttack(d.name, minAtk(m), target, m, false, d);
+      if (d.onHit && !g.over && isAlive(target)) await d.onHit(api, target); // #164 e.g. a Plague Rat's bite spreads Disease
       H.update();
     }
     async function bossStrike() {
@@ -1172,6 +1180,7 @@
         if (v != null && pool[v]) target = pool[v];
       }
       await resolveEnemyAttack(raid.short, raid.strike + B.strikeBonus + (B.tempStrike || 0), T.hero(target), 'boss', true, null);
+      if (raid.onStrike && !g.over && !target.hero.dead) await raid.onStrike(api, T.hero(target)); // #164
     }
 
     /* ---------- helpers exposed to card effects ---------- */
@@ -1217,11 +1226,18 @@
         const keep = new Set([...boss, ...mins.slice().sort((a, b) => score(b) - score(a)).slice(0, Math.max(0, CAP - boss.length))]);
         return list.filter(t => keep.has(t));
       },
-      takeOff, canBail: p => !!(raid.bail && isActive(p) && g.boss.counter > 0 && !p.bailed && available(p) >= raid.bail.cost),
+      takeOff,
+      // #164 Disease stacks on heroes and allies
+      diseaseOf: t => t ? (t.t === 'hero' ? t.p.hero.disease || 0 : t.t === 'ally' ? t.a.disease || 0 : 0) : 0,
+      disease: (t, k) => { if (!t || !isAlive(t) || !(k > 0)) return; const o = t.t === 'hero' ? t.p.hero : t.t === 'ally' ? t.a : null; if (!o) return;
+        o.disease = Math.min(RB.DISEASE_CAP || 6, (o.disease || 0) + k); log(`${nameOf(t)} catches Disease: ${o.disease} stack${o.disease > 1 ? 's' : ''}.`, 'boss'); H.update(); },
+      cure: (t, k) => { const o = t && (t.t === 'hero' ? t.p.hero : t.t === 'ally' ? t.a : null); if (!o || !(o.disease > 0)) return 0; const n = Math.min(o.disease, k || 1); o.disease -= n; log(`${nameOf(t)} is cured of ${n} Disease${o.disease ? ` (${o.disease} left)` : ''}.`, 'def'); H.update(); return n; },
+      canBail: p => !!(raid.bail && isActive(p) && !p.bailed && available(p) >= raid.bail.cost && (raid.bail.can ? raid.bail.can(api, p) : g.boss.counter > 0)),
       bail: async p => {
-        if (!api.canBail(p)) return { ok: false, why: raid.bail ? (p.bailed ? 'You have already bailed water this turn.' : g.boss.counter <= 0 ? 'The water is already low.' : `Bailing costs ${raid.bail.cost} resource.`) : 'Nothing to bail here.' };
+        if (!api.canBail(p)) return { ok: false, why: raid.bail ? (p.bailed ? `You have already done that this turn.` : !raid.bail.can && g.boss.counter <= 0 ? `The ${raid.counter.name} is already at 0.` : raid.bail.can ? (raid.bail.cant || 'Nothing to do.') : `Bailing costs ${raid.bail.cost} resource.`) : 'Nothing to bail here.' };
+        if (raid.bail.run) { pay(p, raid.bail.cost); p.bailed = true; await raid.bail.run(api, p); H.update(); return { ok: true }; }
         pay(p, raid.bail.cost); p.bailed = true; g.boss.counter--;
-        log(`${pdef(p).name} bails water: the ${raid.counter.name} falls to ${g.boss.counter}.`, 'def');
+        log(`${pdef(p).name} ${raid.bail.verb || 'bails water'}: the ${raid.counter.name} falls to ${g.boss.counter}.`, 'def');
         H.update(); await H.anim('counter', { value: g.boss.counter, max: raid.counter.max, delta: -1 }); return { ok: true };
       },
       // #101 Soak: a fixed total split between the heroes who step into the circle; if no one does, it hits everyone in full

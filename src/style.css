@@ -1545,3 +1545,8 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
 .filters .seg.pvpseg { margin-left: .5rem; }
 .filters .seg.pvpseg button { color: #ffd8b0; }
 .revealrow.top { margin: .2rem 0 1rem; }
+/* #164 Disease stacks */
+.unit .udis { position: absolute; left: -.35rem; top: -.35rem; padding: 0 .3rem; border-radius: 999px; background: radial-gradient(#b8e04a, #4a6a10); color: #0e1804; font: 900 .72rem/1.35 var(--f-display); border: 1px solid #1a2a06; box-shadow: 0 1px 3px rgba(0,0,0,.6); z-index: 3; }
+.herocard .hdis { position: absolute; right: -.6rem; top: 4.4rem; padding: .1rem .45rem; border-radius: 3px; background: linear-gradient(#d8f07a, #5a7a14); color: #101a04; font-family: var(--f-display); font-weight: 900; font-size: .95rem; border: 1px solid #f0ffc0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.rmeta .rdis { color: #c8ec6a; font-weight: 800; }
+@media (max-width: 760px) { .herocard .hdis { top: 3.3rem; font-size: .75rem; } }

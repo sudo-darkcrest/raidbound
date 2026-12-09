@@ -266,10 +266,11 @@
     }
     // #102 bail water before a Tidal Surge
     if (E.canBail && E.canBail(p)) {
-      const B = E.g.boss, mx = E.raid.counter.max;
+      const B = E.g.boss, mx = E.raid.counter ? E.raid.counter.max : 1;
+      if (E.raid.bail.aiScore) { const s = E.raid.bail.aiScore(E, p, reserve); if (s > 0) acts.push({ s, go: () => E.bail(p) }); } else {
       // urgent when the Surge is one tick away; otherwise bail with whatever is left at the end of the turn (it refreshes anyway)
       const s = B.counter >= mx - 1 ? 9 : B.counter >= mx - 2 && E.available(p) >= 3 ? 3 : B.counter >= 1 && E.available(p) - E.raid.bail.cost >= reserve ? 0.5 : -1;
-      if (s > 0) acts.push({ s, go: () => E.bail(p) });
+      if (s > 0) acts.push({ s, go: () => E.bail(p) }); }
     }
     // items
     for (const e of p.items) {
@@ -582,12 +583,13 @@
     tide: { ally: -1.5, aoe: 2, aoeMinion: 2, dmg: 1.2, draw: 1, stun: 1 },
     ogre: { heal: 1, shield: 0.5, dmg: 0.5 },
     spider: { aoe: 2.5, aoeMinion: 3, ally: -0.5, heal: 0.5 },
+    plague: { heal: 2, healAll: 1.5, aoeMinion: 1.5, shield: 0.5 },
   };
   // fix-sim: measured power (src/cardpower.js) replaces the hand-tuned guess, which barely matched real results
   RB.cardPower = function (d, raidId) {
     const P = RB.CARD_POWER && RB.CARD_POWER[d.id];
     if (!P) return null;
-    const ri = { crypt: 1, molten: 2, tide: 3, ogre: 4, spider: 5 }[raidId];
+    const ri = { crypt: 1, molten: 2, tide: 3, ogre: 4, spider: 5, plague: 6 }[raidId];
     return ri && P[ri] != null ? (P[0] + P[ri]) / 2 : P[0];
   };
   RB.cardScore = function (d, raidId) {

@@ -210,6 +210,9 @@
     } else if (who === 'spider') { // Vexxara: a dry hiss and chittering legs
       noise(t, { flt: ['highpass', 3800, 3000, 0, 1.0], a: 0.05, hold: 0.5, d: 0.8, vol: 0.3, verb: 0.35 });
       for (let i = 0; i < 18; i++) noise(t + 0.1 + i * 0.045 + rnd(0, 0.02), { flt: ['bandpass', rnd(2200, 4200), 0, 6, 0.04], a: 0.001, d: 0.03, vol: 0.18, pan: rnd(-0.6, 0.6) });
+    } else if (who === 'plague') { // Rotweald: a cracked bell and a choir of coughing sighs
+      tone(t, { type: 'triangle', f: 196, a: 0.005, d: 2.4, vol: 0.18, verb: 0.7 }); tone(t, { type: 'triangle', f: 277, a: 0.005, d: 2.0, vol: 0.08, verb: 0.7 });
+      [0, 5, 9].forEach((det, i) => tone(t + 0.2 + i * 0.07, { f: 260 + det, f2: 180 + det, glide: 1.4, a: 0.3, hold: 0.2, d: 1.2, vol: 0.07, vib: [4 + i, 10], verb: 0.7, pan: (i - 1) * 0.5 }));
     } else if (who === 'tide') { // Nethys: abyssal growl, bubbles, surge
       tone(t, { type: 'sawtooth', f: 46, f2: 38, a: 0.25, hold: 0.6, d: 1.2, vol: 0.28, vib: [9, 7], flt: ['lowpass', 380, 220, 3, 1.5], shape: 1, verb: 0.45 });
       for (let i = 0; i < 16; i++) { const f = rnd(280, 900); tone(t + rnd(0, 1.6), { f, f2: f * 1.8, glide: 0.06, a: 0.002, d: 0.06, vol: 0.05, verb: 0.35, pan: rnd(-0.7, 0.7) }); }
@@ -277,6 +280,11 @@
     spider: { bpm: 62, key: 46, prog: [[0, 'm'], [1, 'M'], [0, 'm'], [-1, 'd']], pads: 1, drone: 1, drops: 1, amb: 'wind', scale: [0, 1, 3, 5, 6, 8, 10] },
     banditkeep: { bpm: 100, key: 45, prog: [[0, 'm'], [-2, 'M'], [-4, 'M'], [-5, 'M']], harp: 1, drum: 'pulse', bass: 1, ostinato: 1, amb: 'wind', scale: [0, 2, 3, 5, 7, 8, 10] },
     frostden: { bpm: 60, key: 44, prog: [[0, 'm'], [-4, 'M'], [-2, 's'], [0, 'm']], pads: 1, harp: 1, bellEvery: 4, drone: 1, amb: 'wind', scale: [0, 2, 3, 5, 7, 8, 10] },
+    plague: { bpm: 56, key: 42, prog: [[0, 'm'], [1, 'M'], [-2, 'm'], [0, 'm']], choir: 1, bellEvery: 2, drone: 1, amb: 'wind', scale: [0, 1, 3, 5, 7, 8, 10] },
+    aerie: { bpm: 92, key: 50, prog: [[0, 'm'], [-2, 'M'], [-4, 'M'], [-2, 'M']], horns: 1, harp: 1, drum: 'pulse', ostinato: 1, amb: 'wind', scale: [0, 2, 3, 5, 7, 9, 10] },
+    grotto: { bpm: 60, key: 45, prog: [[0, 'm'], [3, 'M'], [1, 'M'], [0, 'm']], pads: 1, drops: 1, harp: 1, drone: 1, amb: 'water', scale: [0, 2, 3, 6, 7, 8, 11] },
+    court: { bpm: 76, key: 52, prog: [[0, 'm'], [-4, 'M'], [-2, 'M'], [-7, 's']], harp: 1, pads: 1, melody: 1, bellEvery: 4, amb: 'wind', scale: [0, 2, 3, 5, 7, 8, 11] },
+    temple: { bpm: 98, key: 43, prog: [[0, 'm'], [-2, 'M'], [-4, 'M'], [-5, 'M']], drum: 'war', bass: 1, ostinato: 1, amb: 'wind', scale: [0, 1, 4, 5, 7, 8, 10] },
     victory: { bpm: 92, key: 48, prog: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], harp: 1, bass: 1, drum: 'pulse', melody: 1, scale: [0, 2, 4, 5, 7, 9, 11] },
   };
   const triad = (r, q) => q === 'M' ? [r, r + 4, r + 7] : q === 's' ? [r, r + 5, r + 7] : q === 'd' ? [r, r + 3, r + 6] : [r, r + 3, r + 7];
