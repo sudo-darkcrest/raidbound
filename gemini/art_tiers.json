@@ -1,8 +1,6 @@
 {
  "2_credit": [],
  "8_credit": [
-  "og_o_gut",
-  "og_o_rocks",
   "sp_o_collapse",
   "sp_o_bonds",
   "sp_o_hunger",
@@ -43,8 +41,6 @@
   "st_sunbeam",
   "st_venom",
   "st_shed",
-  "og_toss",
-  "og_stomach",
   "sp_webcutter",
   "sp_torch",
   "sp_nest",
@@ -57,18 +53,12 @@
  ],
  "8_credit_after_portrait": [],
  "gemini_page": [
-  "og_clubsmash",
-  "og_snack",
-  "og_grease",
   "sp_bite",
   "sp_cocoon",
   "pl_touch",
   "pl_pyre",
   "fd_maul",
   "bk_gold",
-  "og_mog",
-  "og_feast",
-  "og_raid",
   "sp_tamed",
   "sp_hermit",
   "sp_antivenom",
@@ -79,7 +69,6 @@
   "tc_dance",
   "gg_madness",
   "gg_engulf",
-  "st_coil",
-  "fd_claws"
+  "st_coil"
  ]
 }
