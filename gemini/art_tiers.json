@@ -97,27 +97,7 @@
   "cos_back_temple",
   "cos_back_masterdelver"
  ],
- "8_credit_after_portrait": [
-  "og_bellyflop",
-  "og_boulder",
-  "og_stew",
-  "og_bellow",
-  "og_stomp",
-  "og_meat",
-  "og_gnaw",
-  "og_breath",
-  "og_stewpot",
-  "og_seconds",
-  "og_o_hangry",
-  "og_o_pantry",
-  "og_o_nap",
-  "sp_venom",
-  "sp_feed",
-  "sp_molt",
-  "pl_blessing",
-  "fd_roar",
-  "fd_hibernate"
- ],
+ "8_credit_after_portrait": [],
  "gemini_page": [
   "og_clubsmash",
   "og_snack",
