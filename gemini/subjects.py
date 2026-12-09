@@ -339,6 +339,7 @@ DBOSS_PROMPT = {
 
 # Dec 9, 2026 (#163): two new raids (The Ogre's Larder, The Broodmaw Caverns) and two new dungeons (Ravenhold Keep, The Frostfang Den).
 # Each picture borrows an existing painting in the game until its file is ingested. Sides are left clear because the card crop cuts them.
+# Dec 9: the 8-credit SpriteCook model (Nano Banana 2 Lite) turns this line into glued-on side panels; for that model say 'one single continuous wide painting, no panels' instead.
 _SIDES = ', with some empty ground at the far left and far right edges'
 GRUB = ('Grubnak the Gorger, a huge fat hill ogre (about three times as tall as a man) with grey-green warty skin, a bald head with one greasy tuft of hair, two short tusks, '
         'a small gold ring in one ear, a stained leather apron over his bulging belly and a big wooden club studded with iron')
