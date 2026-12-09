@@ -81,20 +81,7 @@
   "pl_pits",
   "pl_lazaret",
   "d_archer",
-  "pl_purge",
-  "cos_back_grubnak",
-  "cos_back_brood",
-  "cos_back_silk",
-  "cos_back_banditkeep",
-  "cos_back_frostden",
-  "cos_back_deepdelver",
-  "cos_back_plague",
-  "cos_back_plaguesaint",
-  "cos_back_aerie",
-  "cos_back_grotto",
-  "cos_back_court",
-  "cos_back_temple",
-  "cos_back_masterdelver"
+  "pl_purge"
  ],
  "8_credit_after_portrait": [],
  "gemini_page": [
