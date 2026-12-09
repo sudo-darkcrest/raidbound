@@ -336,3 +336,157 @@ DBOSS_PROMPT = {
                 "heavy spiked iron shoulder pauldrons, a necklace of big wolf fangs, red war paint across his face, braided black hair, a torn red cloak. Red war banners, tents and campfires behind him under a smoky dusk sky. "
                 "Seen from a low angle so he towers over the picture, his whole body in view from head to boots, with some empty ground at the left and right edges",
 }
+
+# Dec 9, 2026 (#163): two new raids (The Ogre's Larder, The Broodmaw Caverns) and two new dungeons (Ravenhold Keep, The Frostfang Den).
+# Each picture borrows an existing painting in the game until its file is ingested. Sides are left clear because the card crop cuts them.
+_SIDES = ', with some empty ground at the far left and far right edges'
+GRUB = ('Grubnak the Gorger, a huge fat hill ogre (about three times as tall as a man) with grey-green warty skin, a bald head with one greasy tuft of hair, two short tusks, '
+        'a small gold ring in one ear, a stained leather apron over his bulging belly and a big wooden club studded with iron')
+VEX = ('Vexxara the Brood Queen, a giant black spider as big as a house, a glossy black armoured shell with violet markings like cracked amethyst, '
+       'eight glowing violet eyes and long curved fangs dripping pale venom')
+VARRO = ('Varro Goldhand the Bandit King, a smirking human man with a neat black beard, a long crimson coat over black leather, gold rings on every finger, '
+         'a gold-hilted rapier and a wide hat with a black raven feather')
+HRIM = ('Hrimgar the Frost Bear, an enormous ancient white bear (about twice the height of a man on all fours) with frost-blue fur tipped with small icicles, '
+        'glowing pale-blue eyes and freezing mist pouring from its jaws')
+NOG = "New raid: The Ogre's Larder (a huge cave stocked like a pantry, hanging hams, sacks of grain, warm firelight)"
+NOGT = "New raid treasure: The Ogre's Larder (warm firelight, rough hill-country craft)"
+NSP = 'New raid: The Broodmaw Caverns (old silver-mine tunnels choked with thick white webs, a dim violet glow)'
+NSPT = 'New raid treasure: The Broodmaw Caverns (silver-mine tunnels, silk webs, a dim violet glow)'
+NBK = 'New dungeon: Ravenhold Keep (an old stone keep held by bandits, torchlight, stolen gold)'
+NFD = 'New dungeon: The Frostfang Den (a snowy mountain pass, caves of blue ice, blowing snow)'
+S.update({
+# ---- The Ogre's Larder: boss, minions, boss cards, omens ----
+'boss_grubnak': (NOG, GRUB + ', standing in the middle of his cave larder and facing the viewer, club over one shoulder, chewing on a whole roast leg of meat. Seen from a low angle so he towers over the picture, his whole body in view from head to feet' + _SIDES),
+'og_scullion': (NOG, 'a scrawny little goblin cook in a stained apron and a crooked paper-white cook\'s cap, stirring a pot almost as big as himself with a long wooden spoon, steam rising' + _SIDES),
+'og_boar': (NOG, 'a bristly brown war boar with big curved tusks, iron studs on a leather harness and small angry red eyes, charging forward and kicking up dust' + _SIDES),
+'og_brute': (NOG, 'a big hill ogre brute (much taller than a man) with grey-green skin, a fur loincloth and a spiked iron club, snarling, standing among sacks of stolen grain' + _SIDES),
+'og_mauler': (NOG, 'a hulking hill ogre mauler (much taller than a man) with grey-green skin and a crude iron helmet, swinging a huge stone maul that is cracking the cave floor' + _SIDES),
+'og_clubsmash': (NOG, 'side view like a stage: ' + GRUB + ' on the left brings his club down from above onto a knight on the right, who is a normal-sized man and holds his shield up over his head; the club smashes onto the shield, dust bursts up' + _SIDES),
+'og_bellyflop': (NOG, GRUB + ' in mid-air falling belly-first onto a group of small armoured soldiers below, who scatter and dive aside, a shockwave of dust rippling out' + _SIDES),
+'og_boulder': (NOG, GRUB + ' standing at the cave mouth, lifting a huge round boulder over his head with both hands, about to hurl it down the hillside at tiny adventurers far below' + _SIDES),
+'og_stew': (NOG, GRUB + ' sitting on the floor beside a giant iron stewpot over a fire, slurping stew from a ladle the size of a shovel, glowing with warm contentment, steam everywhere'),
+'og_bellow': (NOG, 'close view of ' + GRUB + ' throwing his head back and bellowing with hunger, his mouth wide open, a shockwave of sound blowing loose papers, playing cards and scrolls out of the hands of adventurers in front of him'),
+'og_snack': (NOG, GRUB + ' grabbing a small armoured goblin soldier off the ground with one huge hand and lifting him up toward his open mouth, the goblin kicking and terrified, comic rather than gory' + _SIDES),
+'og_stomp': (NOG, GRUB + ' stamping one huge bare foot on the cave floor, a ring of cracks and dust spreading out and knocking a line of small soldiers off their feet' + _SIDES),
+'og_meat': (NOG, GRUB + ' tossing big roast drumsticks and bones over his shoulder to a pack of war boars and goblin cooks who leap to catch them' + _SIDES),
+'og_gnaw': (NOG, 'close view of ' + GRUB + ' gnawing hungrily on a huge bone, tusks bared, his small eyes fixed on the viewer'),
+'og_breath': (NOG, GRUB + ' breathing out a thick green-yellow cloud of onion breath across the cave, small adventurers in front of him coughing, eyes watering and pinching their noses' + _SIDES),
+'og_stewpot': (NOG, GRUB + ' flinging a giant iron stewpot by its handle, a great arc of hot brown stew and vegetables flying through the air toward small adventurers' + _SIDES),
+'og_grease': (NOG, 'a cave floor slick with spilled grease and stew, two small armoured adventurers slipping and falling over with their arms flailing, a dropped torch, ' + GRUB + ' laughing in the background' + _SIDES),
+'og_seconds': (NOG, GRUB + ' holding out an empty wooden bowl the size of a bathtub while a tiny goblin cook staggers up a ladder to refill it from a giant stewpot'),
+'og_o_rumble': (NOG, 'the inside of the cave larder shaking as a deep rumble rolls through it, dust and pebbles falling from the ceiling, a glowing amber circle marked on the floor where the rocks are about to land'),
+'og_o_gut': (NOG, 'close view of the huge bulging belly of a grey-green ogre under a stained leather apron, a faint wavy rumble drawn in the air around it, crumbs on the apron'),
+'og_o_hangry': (NOG, GRUB + ' red-faced with hunger and rage, steam blowing from his ears, smashing an empty table in two with his club'),
+'og_o_rocks': (NOG, 'chunks of rock breaking off the cave ceiling and crashing down onto small soldiers who hold their shields over their heads' + _SIDES),
+'og_o_pantry': (NOG, GRUB + ' stuffing his face with cheese wheels, apples and a whole ham from the shelves of his larder, food tumbling everywhere'),
+'og_o_nap': (NOG, GRUB + ' fast asleep and snoring against a pile of grain sacks, a bubble at his nose, while small adventurers tiptoe past and bandage their wounds' + _SIDES),
+# ---- The Ogre's Larder: treasure and Mythic ----
+'og_cleaver': (NOGT, 'a huge heavy iron meat cleaver with a chipped edge and a leather-wrapped bone handle, stuck into a big wooden chopping block'),
+'og_club': (NOGT, 'a crude club made from a giant thigh bone banded with iron, leaning against a rough stone wall'),
+'og_belt': (NOGT, 'a wide, heavy leather belt with a huge iron buckle and pouches, hung on a peg in a cave'),
+'og_hide': (NOGT, 'a vest of thick grey-green hide stitched with leather cords and riveted iron rings, on a wooden stand'),
+'og_pot': (NOGT, 'a round black iron stewpot hanging over a small fire, bubbling with a golden stew that glows softly, steam curling up'),
+'og_pip': (NOGT, 'a small skinny goblin in an oversized apron sneaking away with a stolen silver ladle tucked under his arm, grinning over his shoulder' + _SIDES),
+'og_hillboar': (NOGT, 'a shaggy brown hill boar with curved tusks charging down a grassy hillside' + _SIDES),
+'og_mog': (NOGT, 'a gentle friendly ogre (much taller than a man) with grey-green skin, a clean white apron and a kind smile, holding a big wooden spoon and a shield made from a pot lid, standing guard in front of a small adventurer' + _SIDES),
+'og_toss': (NOGT, 'a powerful warrior heaving a large boulder over his head, about to throw it down a rocky slope' + _SIDES),
+'og_feast': (NOGT, 'a long wooden table piled high with roast meats, bread, cheese and fruit, adventurers raising cups and cheering around it in warm firelight'),
+'og_raid': (NOGT, 'two sneaky adventurers creeping through a cave larder stuffing sacks with hams, cheese wheels and loaves of bread, a sleeping giant foot in the background'),
+'og_hills': (NOGT, 'rolling green hills with big round boulders perched on the slopes and a dark cave mouth in the hillside, under a bright sky'),
+'og_tooth': (NOGT, 'a charm made from one huge yellowed ogre tusk on a leather cord, with little carved runes, lying on a rough table'),
+'og_stomach': (NOGT, 'a stout dwarf warrior patting his round belly and laughing as a thrown rock bounces harmlessly off it' + _SIDES),
+'my_gutbuster': (NOGT, 'a massive two-handed war hammer with a head of black iron shaped like a cauldron and glowing amber runes, resting on a pile of gold and bones'),
+'my_bonecrusher': (NOGT, 'a gigantic ogre warrior (much taller than a man) in patchwork iron plate armour with a bone-studded club and a scarred face, standing guard at a cave mouth' + _SIDES),
+'my_cauldron': (NOGT, 'a great bronze cauldron on clawed feet, overflowing with glowing golden healing broth, warm light spilling out over the cave'),
+'my_girth': (NOGT, 'an enormous iron breastplate shaped to fit a huge round belly, decorated with an engraved boar head (an original design) and polished bronze trim, on an armour stand'),
+'my_rockslide': (NOGT, 'a roaring rockslide pouring down a mountainside, huge boulders bouncing and crashing toward a group of fleeing monsters below'),
+'my_stomach': (NOGT, 'a glowing amber potion flask shaped like a round belly, with a cork stopper and a leather strap, glowing on a rough wooden table'),
+'my_smokehouse': (NOGT, 'a small wooden smokehouse built against a hillside, sausages and hams hanging inside, smoke curling from the roof, a warm glow from the door'),
+# ---- The Broodmaw Caverns: boss, minions, boss cards, omens ----
+'boss_vexxara': (NSP, VEX + ', rearing up in the middle of a great web-filled cavern and facing the viewer, front legs raised, egg sacs hanging from the webs around her. Seen from a low angle so she towers over the picture, her whole body in view' + _SIDES),
+'sp_spiderling': (NSP, 'a single young spider about the size of a dog, black with violet markings and glowing violet eyes, crouched to spring on a strand of web'),
+'sp_venomfang': (NSP, 'a lean black hunting spider the size of a pony with long hairy legs and huge dripping fangs, stalking forward out of the shadows'),
+'sp_webspinner': (NSP, 'a fat pale spider the size of a pony hanging upside down from its thread, spinning glowing silver silk from its back legs'),
+'sp_eggsac': (NSP, 'a large pale silken egg sac the size of a barrel, stuck to the cave wall with webs, small dark shapes moving inside it, a faint violet glow'),
+'sp_guardian': (NSP, 'a huge armoured spider with a thick black shell like plate armour and heavy pincer-like fangs, standing guard in front of a tunnel full of webs'),
+'sp_web': (NSP, 'side view like a stage: a knight caught fast in a thick sticky web strung between two cave pillars, struggling, a giant spider\'s legs at the top edge of the picture' + _SIDES),
+'sp_cocoon': (NSP, 'a human-sized silk cocoon hanging from the cave ceiling by a thick thread, a worried face visible through a gap, ' + VEX + ' looming above it'),
+'sp_venom': (NSP, VEX + ' spraying a fine pale green mist of venom across a tunnel at small adventurers who raise their cloaks over their faces' + _SIDES),
+'sp_bite': (NSP, 'side view like a stage: ' + VEX + ' on the left lunging with her fangs at a knight on the right, a normal-sized man who blocks with his shield; the fangs strike the shield with a spark' + _SIDES),
+'sp_fangs': (NSP, 'dozens of small black spiders raining down from the cave ceiling on threads of silk onto adventurers below' + _SIDES),
+'sp_feed': (NSP, VEX + ' in her web dropping wrapped prey to a crowd of young spiders who swarm toward it'),
+'sp_drop': (NSP, 'a giant black spider dropping from the cave ceiling on a thread right behind an unaware adventurer carrying a torch' + _SIDES),
+'sp_wrap': (NSP, 'several adventurers bound tightly in glowing silver silk, their arms pinned to their sides, standing helpless in a webbed tunnel' + _SIDES),
+'sp_paralyze': (NSP, 'close view of a warrior\'s arm with two small puncture marks, pale green venom spreading under the skin like frost, his sword slipping from his fingers'),
+'sp_swarm': (NSP, 'a flood of hundreds of small black spiders pouring out of a cave tunnel toward the viewer, violet eyes glinting'),
+'sp_molt': (NSP, VEX + ' climbing out of her old cracked shell, her new shell glossy and gleaming violet, the empty husk behind her'),
+'sp_acid': (NSP, 'a giant spider spitting a glob of hissing green acid onto a knight\'s shield and breastplate, the metal melting and smoking' + _SIDES),
+'sp_o_collapse': (NSP, 'a huge sagging web full of rocks and debris tearing loose from the cave ceiling, a glowing violet circle marked on the floor below where it will fall'),
+'sp_o_mist': (NSP, 'a cave tunnel filling with a low drifting pale green mist of venom, a dropped torch glowing in it'),
+'sp_o_bonds': (NSP, 'a warrior\'s sword arm and blade wrapped in shining silver spider silk, pulled back by taut threads into the darkness'),
+'sp_o_hunger': (NSP, 'a crowd of young spiders on a web, their violet eyes glowing brighter, fangs bared, all turned toward the viewer'),
+'sp_o_still': (NSP, 'a quiet moment in a webbed cave, dew drops glittering on the silk in a beam of pale light, adventurers resting and bandaging wounds' + _SIDES),
+# ---- The Broodmaw Caverns: treasure and Mythic ----
+'sp_fangdagger': (NSPT, 'a curved dagger made from a single glossy black spider fang, a silver-wrapped hilt and a violet gem, lying on silk'),
+'sp_silkbow': (NSPT, 'an elegant pale wooden longbow strung with a glowing silver silk bowstring, hanging on a web-covered wall'),
+'sp_silkrobe': (NSPT, 'a flowing robe woven from shimmering pale silver spider silk with violet embroidery, on a mannequin'),
+'sp_chitin': (NSPT, 'a helmet made from glossy black spider shell with a violet crest and silver rivets, on a stone ledge'),
+'sp_venomvial': (NSPT, 'a small glass vial of glowing pale green venom with a silver stopper shaped like a spider, on a mine-cart rail'),
+'sp_charm': (NSPT, 'a small charm made of a tiny silk cocoon wrapped around a silver bead, hanging from a thread and glowing softly'),
+'sp_tamed': (NSPT, 'a friendly cave spider the size of a large dog wearing a little leather harness, sitting beside an adventurer who scratches its head' + _SIDES),
+'sp_hermit': (NSPT, 'an old hermit in a patched grey robe sitting at a spinning wheel, spinning glowing spider silk into a protective shawl, in a small cave home'),
+'sp_webcutter': (NSPT, 'a lean elf ranger with a short curved blade slicing through thick webs, firing an arrow down a tunnel at spiders' + _SIDES),
+'sp_silkthorn': (NSPT, 'a confident elven huntress in dark green leather armour with a spear and a shield of black spider shell, standing in a web-filled tunnel' + _SIDES),
+'sp_torch': (NSPT, 'adventurers sweeping flaming torches across a cave full of webs, the silk catching fire in a roaring wave of flame' + _SIDES),
+'sp_antivenom': (NSPT, 'a healer pouring a glowing blue antivenom potion into a small cup for a wounded warrior lying on a bedroll'),
+'sp_nest': (NSPT, 'an adventurer throwing a burning torch into a nest of pale spider egg sacs, the flames spreading through the cave' + _SIDES),
+'sp_gallery': (NSPT, 'a vast mine gallery with old wooden beams and mine carts, every beam draped in curtains of shimmering silk web, violet light far below'),
+'my_broodfang': (NSPT, 'a long wicked dagger with a blade carved from a huge glossy black spider fang dripping pale venom, a hilt wrapped in silver silk and set with eight violet gems'),
+'my_ysra': (NSPT, 'a mysterious elven woman in a gown of pale silver silk, two small friendly spiders perched on her shoulders, standing in a glowing webbed grotto' + _SIDES),
+'my_mantle': (NSPT, 'a regal mantle of shimmering black and violet spider silk with a high collar, draped over a throne of webbed stone'),
+'my_gland': (NSPT, 'a glowing glass orb full of swirling violet venom, held in a silver claw setting on a stone plinth'),
+'my_cocoon': (NSPT, 'a warrior safely wrapped in a glowing protective cocoon of silver silk as arrows and claws bounce off it' + _SIDES),
+'my_webfire': (NSPT, 'a huge spider web strung across a cavern bursting into violet and orange flame from the centre outward'),
+'my_queenseye': (NSPT, 'a large faceted violet gem shaped like a spider\'s eye, glowing from within, set in a silver brooch on dark velvet'),
+# ---- Ravenhold Keep ----
+'boss_varro': (NBK, VARRO + ', standing on a heap of stolen gold coins and treasure chests in a torchlit stone vault and facing the viewer, rapier in one hand and a fistful of gold coins in the other. Seen from a low angle, his whole body in view from hat to boots' + _SIDES),
+'ub_brask': (NBK, 'Captain Brask, a grizzled scarred bandit gate captain in a dented steel helm and a black-and-red tabard, holding a loaded crossbow, standing in front of the keep gate with archers on the walls above him' + _SIDES),
+'ub_sable': (NBK, 'Sable the bandit lieutenant, a sly woman with short black hair in a dark hooded leather coat with a bandolier of throwing knives, a lit smoke bomb in one hand, in a great hall with long tables' + _SIDES),
+'d_cutthroat': (NBK, 'a lean bandit cutthroat in a dark hood and a cloth mask over his face, crouching with two long knives' + _SIDES),
+'d_archer': (NBK, 'a bandit archer standing on the battlements of a stone keep, drawing a longbow, a ragged black-and-red cloak' + _SIDES),
+'d_hound': (NBK, 'a big snarling grey guard hound in a spiked iron collar straining at a broken chain in a castle courtyard' + _SIDES),
+'d_hired': (NBK, 'a huge bald hired brute with a broken nose in studded leather, carrying a heavy spiked club over one shoulder' + _SIDES),
+'bk_mail': (NBK, 'a shirt of fine chainmail with a merchant guild\'s badge torn off it, draped over a sack of loot in a bandit hideout'),
+'bk_crossbow': (NBK, 'a heavy steel crossbow with a crank and a quiver of iron bolts, resting on a table in a guard tower'),
+'bk_gold': (NBK, VARRO + ' laughing as he hurls a fistful of heavy gold coins like bullets at an adventurer who ducks behind a shield' + _SIDES),
+'bk_snare': (NBK, 'a rope snare trap springing shut around a warrior\'s ankle and yanking him upside down off his feet in a stone corridor' + _SIDES),
+'bk_pit': (NBK, 'the stone floor of a corridor dropping away into a spike pit as an adventurer falls toward the spikes, a trapdoor swinging open' + _SIDES),
+'bk_volley': (NBK, 'a volley of arrows raining down from the keep walls onto adventurers who hold their shields up over their heads' + _SIDES),
+'bk_caltrops': (NBK, 'iron caltrops scattered across a torchlit stone floor, one stuck in an adventurer\'s boot as he hops in pain'),
+'bk_shakedown': (NBK, 'grinning bandits shaking an upside-down adventurer by the ankles, coins, scrolls and potions falling out of his pockets' + _SIDES),
+# ---- The Frostfang Den ----
+'boss_hrimgar': (NFD, HRIM + ', rearing up on its hind legs in its den of blue ice and roaring at the viewer, a blizzard swirling around it. Seen from a low angle so it towers over the picture, its whole body in view' + _SIDES),
+'ub_skarl': (NFD, 'Skarl the Pack Leader, a huge white wolf with a scarred muzzle and icy blue eyes howling on a snowy mountain pass, his pack behind him' + _SIDES),
+'ub_grimjaw': (NFD, 'Grimjaw the Ice Troll, a hulking blue-skinned troll with long tusks, a beard of icicles and a club made of ice, standing at the mouth of a frozen cave' + _SIDES),
+'d_frostwolf': (NFD, 'a lean grey-white wolf with frost on its fur and icy blue eyes, running through deep snow' + _SIDES),
+'d_wisp': (NFD, 'a small floating spirit of glowing blue ice crystals with a faint face, drifting through a snowy cave'),
+'d_rime': (NFD, 'a tall elemental made of jagged blue ice and packed snow with a glowing core, lumbering forward through a blizzard' + _SIDES),
+'d_cub': (NFD, 'two fluffy white bear cubs with frosty blue-tipped fur growling playfully and swiping their paws in the snow' + _SIDES),
+'fd_hide': (NFD, 'a thick white bear hide crusted with ice and frost, draped over a rock in an ice cave'),
+'fd_claws': (NFD, 'a huge white bear paw with long claws made of sharp blue ice, pressed into the snow'),
+'fd_blizzard': (NFD, 'a howling blizzard sweeping through a mountain pass, adventurers bent against the wind with snow piling on their shields' + _SIDES),
+'fd_freeze': (NFD, 'a warrior and his wolf companion frozen solid in blocks of clear blue ice mid-stride, frost spreading over the ground' + _SIDES),
+'fd_maul': (NFD, 'side view like a stage: ' + HRIM + ' on the left swiping a huge icy paw at a knight on the right, a normal-sized man who blocks with his shield; ice shatters off the shield' + _SIDES),
+'fd_roar': (NFD, 'close view of ' + HRIM + ' roaring, a wave of freezing mist blasting out of its jaws, frost forming in the air'),
+'fd_hibernate': (NFD, HRIM + ' curled up asleep in its den of blue ice, snow drifting over it, its wounds closing over with frost'),
+'fd_whiteout': (NFD, 'a total whiteout on a snowy mountainside, the shapes of adventurers barely visible through the driving snow, their torches tiny points of light'),
+})
+COS.update({
+    'back_grubnak':    ('back',  "Ogre's Cleaver",      'a huge iron meat cleaver crossed over a bubbling black stewpot, on warm brown tooled leather with a rough iron border'),
+    'back_larder':     ('back',  "Gorger's Feast",      'a gold platter piled with a roast feast at the centre of a carved grey hill-stone frame, warm firelight'),
+    'back_brood':      ('back',  'Broodmaw',            'a silver spider web stretched across deep violet, a small gold spider at its centre, black silk border'),
+    'back_silk':       ('back',  "Queen's Silk",        'shimmering pale silk threads woven into an elegant crown shape on black, violet gems at the points'),
+    'back_banditkeep': ('back',  'Ravenhold',           'a black raven with spread wings over a spill of gold coins on a dark red field, iron border'),
+    'back_frostden':   ('back',  'Frostfang',           "a white bear's paw print pressed in frost on glacier blue, ringed with icicles, silver border"),
+    'back_deepdelver': ('back',  'Deep Delver',         'a small glowing lantern at the bottom of a long spiral stair of old mossy stone, seen from above, bronze border'),
+})

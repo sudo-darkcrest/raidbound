@@ -94,7 +94,7 @@
     if (tab === 'treasure') {
       const P = RB.TREASURE_PRICE;
       body = `<p class="lede">Buy an extra treasure pack from a raid you have already beaten. Same as the pack you win: a guaranteed treasure card from that raid as a holofoil, plus rares and a chance of a loot card. Treasure is precious, so these cost a lot more than booster packs.</p>
-      <div class="packrow">${Object.values(RB.RAIDS).map(raid => { const won = (save.wins[raid.id] || 0) > 0, hw = (save.heroicWins[raid.id] || 0) > 0, theme = raid.id === 'crypt' ? 'void' : raid.id === 'tide' ? 'frost' : 'ember';
+      <div class="packrow">${Object.values(RB.RAIDS).map(raid => { const won = (save.wins[raid.id] || 0) > 0, hw = (save.heroicWins[raid.id] || 0) > 0, theme = raid.packTheme || 'ember';
         return `<div class="packpick setpick treasurepick ${won ? '' : 'locked'}" style="--sc:${raid.theme || '#d8a84a'}">${U.packHTML({ theme, img: U.art(raid.art, 'raid:' + raid.id), wide: true, act: won ? 'tbuy' : '', data: `data-raid="${raid.id}" data-h="0"`, cls: 'treasure', title: 'Raid Treasure', set: raid.name, count: '5 cards', label: `Buy a ${raid.name} treasure pack` })}
           <div class="pname">${esc(raid.short)}</div><div class="ptheme">${esc(raid.name)}</div>
           ${won ? `<button class="btn small ${save.gold >= P.normal ? 'primary' : ''}" data-act="tbuy" data-raid="${raid.id}" data-h="0" ${save.gold >= P.normal ? '' : 'disabled'}>Treasure pack — ${P.normal} gold</button>

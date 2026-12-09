@@ -580,13 +580,15 @@
     crypt: { ally: -1.2, aoe: 2.5, aoeMinion: 2.5, heal: 1, stunAll: 1, shield: 0.5 },
     molten: { armor: -1.5, heal: 1.5, shield: 1.5, dmg: 1, aoe: 1.5, aoeMinion: 1 },
     tide: { ally: -1.5, aoe: 2, aoeMinion: 2, dmg: 1.2, draw: 1, stun: 1 },
+    ogre: { heal: 1, shield: 0.5, dmg: 0.5 },
+    spider: { aoe: 2.5, aoeMinion: 3, ally: -0.5, heal: 0.5 },
   };
   // fix-sim: measured power (src/cardpower.js) replaces the hand-tuned guess, which barely matched real results
   RB.cardPower = function (d, raidId) {
     const P = RB.CARD_POWER && RB.CARD_POWER[d.id];
     if (!P) return null;
-    const ri = { crypt: 1, molten: 2, tide: 3 }[raidId];
-    return ri ? (P[0] + P[ri]) / 2 : P[0];
+    const ri = { crypt: 1, molten: 2, tide: 3, ogre: 4, spider: 5 }[raidId];
+    return ri && P[ri] != null ? (P[0] + P[ri]) / 2 : P[0];
   };
   RB.cardScore = function (d, raidId) {
     if (d.type !== 'master') { const P = RB.cardPower(d, raidId); if (P != null) return 8 + 0.45 * P; }
