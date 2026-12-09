@@ -399,7 +399,7 @@ S.update({
 'my_bonecrusher': (NOGT, 'a gigantic ogre warrior (much taller than a man) in patchwork iron plate armour with a bone-studded club and a scarred face, standing guard at a cave mouth' + _SIDES),
 'my_cauldron': (NOGT, 'a great bronze cauldron on clawed feet, overflowing with glowing golden healing broth, warm light spilling out over the cave'),
 'my_girth': (NOGT, 'an enormous iron breastplate shaped to fit a huge round belly, decorated with an engraved boar head (an original design) and polished bronze trim, on an armour stand'),
-'my_rockslide': (NOGT, 'a roaring rockslide pouring down a mountainside, huge boulders bouncing and crashing toward three small goblins fleeing at the bottom of the slope'),
+'my_rockslide': (NOGT, 'side view of a steep rocky slope running from the top left down to the bottom right, five big grey boulders rolling and bouncing down along the ground trailing dust, a dust cloud at the top; at the bottom right three small goblins run away to the right, looking back in panic. The boulders stay on the slope, never floating in the sky'),
 'my_stomach': (NOGT, 'a glowing amber potion flask shaped like a round belly, with a cork stopper and a leather strap, glowing on a rough wooden table'),
 'my_smokehouse': (NOGT, 'a small wooden smokehouse built against a hillside, sausages and hams hanging inside, smoke curling from the roof, a warm glow from the door'),
 # ---- The Broodmaw Caverns: boss, minions, boss cards, omens ----
