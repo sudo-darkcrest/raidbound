@@ -283,7 +283,7 @@ COS = {
 # #97 redo (Nov 8, 2026): the user asked to redo Root Crush, Firebomb Barrage and the Vault cards so they fit together.
 # The Vault set is anchored on a repainted Iron Sentinel (the old painting has the real word "AEGIS" on its chest).
 # #98 done Nov 9, 2026: all 11 repainted (thw_crush, bfw_firebombs, sentinel and the 8 vis_ cards). Put ids back here to ask for another redo.
-REDO = []  # heroicstrike repainted Nov 10 (#120, Gemini edit) · vis_lockdown redone Nov 9 (ChatGPT painting, colours matched to the Vault set)
+REDO = ['fd_claws']  # heroicstrike repainted Nov 10 (#120, Gemini edit) · vis_lockdown redone Nov 9 (ChatGPT painting, colours matched to the Vault set)
 # #120 (Nov 10, 2026): Valiant Blow's glowing arc is a big crescent in front of the knight that doesn't come from his sword
 # (the blade is still raised). An edit of the current painting: drop the arc, make the blade itself glow.
 REDO_EDIT = {
@@ -474,7 +474,7 @@ S.update({
 'd_rime': (NFD, 'a tall elemental made of jagged blue ice and packed snow with a glowing core, lumbering forward through a blizzard' + _SIDES),
 'd_cub': (NFD, 'two fluffy white bear cubs with frosty blue-tipped fur growling playfully and swiping their paws in the snow' + _SIDES),
 'fd_hide': (NFD, 'a thick white bear hide crusted with ice and frost, draped over a rock in an ice cave'),
-'fd_claws': (NFD, 'a huge white bear paw with long claws made of sharp blue ice, pressed into the snow'),
+'fd_claws': (NFD, 'Hrimgar the Frost Bear (the same bear as the attached reference picture: an enormous ancient white bear with frost-blue fur tipped with small icicles and glowing pale-blue eyes), seen from the side and a little in front, lunging forward on all four legs through blowing snow in a cave of blue ice, jaws open in a roar; his near front paw is slammed down in the foreground, big and clear, and on that paw all five claws are long, curved, matching spikes of clear glowing blue ice, frost spraying off them; his far front paw is hidden behind his body. Exactly four legs'),
 'fd_blizzard': (NFD, 'a howling blizzard sweeping through a mountain pass, adventurers bent against the wind with snow piling on their shields' + _SIDES),
 'fd_freeze': (NFD, 'a warrior and his wolf companion frozen solid in blocks of clear blue ice mid-stride, frost spreading over the ground' + _SIDES),
 'fd_maul': (NFD, 'side view like a stage: ' + HRIM + ' on the left swiping a huge icy paw at a knight on the right, a normal-sized man who blocks with his shield; ice shatters off the shield' + _SIDES),

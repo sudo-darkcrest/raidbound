@@ -15,6 +15,7 @@ hero_th = {h: thumb(refs / f'hero_{h}.png', 120) for h in HEROES}
 hero_th['ref_sentinel'] = thumb(refs / 'ref_sentinel.png', 120)
 hero_th['ref_gnarlroot'] = thumb(root / 'gen/raw/thw_crush.jpg', 120)
 hero_th['ref_gorrash'] = thumb(root / 'gen/raw/bfw_cleave.jpg', 120)
+hero_th['ref_hrimgar'] = thumb(root / 'gen/raw/boss_hrimgar.jpg', 120)
 for k in REDO_EDIT: hero_th['ref_' + k] = thumb(root / f'gen/raw/{k}.jpg', 120)
 REDO_SEC = 'Redo (do these first, top to bottom)'
 PREFIX = 'Painted digital fantasy card art for a high-fantasy collectible card game, matching the style of the attached reference images: rich painterly colour, dark ink outlines, dramatic lighting, lots of detail. '
@@ -36,6 +37,7 @@ for k, (grp, subj) in S.items():
     if k in REDO:  # #97: stays in the game until the new picture replaces it
         it.update(sec=REDO_SEC, have=False, redo=True)
         if k.startswith('vis_'): it['refnote'] = 'your new <b>sentinel.png</b> (in the refs folder), plus the 4 style pictures'
+        if k == 'fd_claws': it.update(refimg='ref_hrimgar', refnote='<b>ref_hrimgar.png</b> (the Hrimgar boss picture, in your refs folder, shown here) first, plus the 4 style pictures')
         if k in REDO_EDIT:  # #120: an edit of the current painting (attach it first)
             it.update(refimg='ref_' + k, prompt=REDO_EDIT[k] + SUFFIX, refnote=f'<b>ref_{k}.png</b> (the current picture, in your refs folder, shown here) first, plus the 4 style pictures')
     items.append(it)
