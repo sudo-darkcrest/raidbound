@@ -49,5 +49,9 @@
   "gg_madness",
   "gg_engulf",
   "st_coil"
- ]
+ ],
+ "replace_later": {
+  "sp_torch": "torch looks like a flamethrower",
+  "pl_purge": "the fire coming out looks odd"
+ }
 }
