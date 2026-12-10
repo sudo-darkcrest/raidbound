@@ -869,7 +869,8 @@ b.legend { color: #ffb040; text-shadow: 0 0 8px rgba(255, 170, 60, .6); }
 .dxp small { color: var(--muted); display: block; margin-top: .3rem; }
 .xpbar { height: .7rem; border-radius: 99px; background: #1a1424; border: 1px solid #3a3020; margin-top: .35rem; overflow: hidden; }
 .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #6a4aff, #c8a0ff); }
-.dcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.dcards { display: grid; grid-template-columns: repeat(var(--dcols, 3), minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .dcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dcard { display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--dc) 40%, transparent); background: rgba(10, 8, 14, .6); color: var(--vellum); cursor: pointer; position: relative; }
 .dcard img { width: 100%; aspect-ratio: 300/220; object-fit: cover; display: block; }
 .dcard > div { padding: .6rem .8rem .8rem; } .dcard h4 { margin: .2rem 0 0; font-family: var(--f-display); font-size: 1.25rem; color: var(--dc); }
@@ -12871,7 +12872,11 @@ globalThis.RB.WEB_BUILD = true;
     const D = RB.DUNGEONS, d = D[st.id], M = RB.DUNGEON_MODES;
     const heroes = Object.keys(RB.HEROES).filter(id => U.heroOpen(id));
     st.seats.forEach(s => { if (!heroes.includes(s.hero)) s.hero = heroes[0]; });
-    const cards = Object.values(D).map(x => { const clr = (save.dclears || {})[x.id] || 0;
+    // sorted easiest to hardest: tier (Dungeon I, II, III), then boss health and strike
+    const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9;
+    const dlist = Object.values(D).sort((a, b) => tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
+    const dcols = dlist.length % 4 === 0 ? 4 : 3; // 3 per row until the count fills rows of 4
+    const cards = dlist.map(x => { const clr = (save.dclears || {})[x.id] || 0;
       return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">Cleared ${clr}×</div>` : ''}</div></button>`; }).join('');
     // #121: pick heroes from pictures (hover one to see its full card), like the raid screen
     const seats = st.seats.map((s, i) => `<div class="dseat" data-dseat="${i}"><header><img alt="" src="${U.cardArt(s.hero)}"><div><strong>Hero ${i + 1}</strong><small>${esc(RB.HEROES[s.hero].name)}</small></div>${st.seats.length > 1 && i > 0 ? `<button class="btn ghost small" data-rm="${i}" aria-label="Remove hero ${i + 1}">✕</button>` : ''}</header>
@@ -12883,7 +12888,7 @@ globalThis.RB.WEB_BUILD = true;
     const el = U.show('dungeons', `<div class="page"><div class="pagehead"><h2>Dungeons</h2><span class="sp"></span></div>
       <p class="lede">A dungeon runs itself: no boss player needed. Up to three heroes go in with their <b>starter decks</b>. Each turn the dungeon <b>flips</b> cards from its deck (allies, equipment and attacks), then <b>marks</b> one hero at random — and everything it has attacks that hero. Fight through <b>two under-bosses</b>, then the master of the dungeon, in one fight. The dungeon levels up each time an under-boss falls. Win to earn Dungeon XP: every level lets more of your own cards into your deck.</p>
       ${xpBar()}
-      <div class="dcards">${cards}</div>
+      <div class="dcards" style="--dcols:${dcols}">${cards}</div>
       <div class="dinfo" style="--dc:${d.theme}"><h3>${esc(d.name)}</h3><p class="lede">${esc(d.intro)}</p>${d.lore ? `<div class="lore inline">${d.lore.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}${d.stages ? `<ol class="gauntlet">${d.stages.map((s, i) => `<li><img alt="" src="${U.art(s.main ? d.art : s.art, s.main ? 'raid:' + d.id : 'ub:' + i + d.id)}"><div><b>${esc(s.main ? d.boss : s.boss)}</b><small>${s.main ? 'Master of the dungeon' : `Under-boss ${i + 1}${s.rule ? ` · ${esc(s.rule.name)}: ${esc(s.rule.text)}` : ''}`}</small></div></li>`).join('')}</ol>` : ''}<ul>${d.rules.map(r => `<li><b>${esc(r.name)}:</b> ${esc(r.text)}</li>`).join('')}</ul></div>
       <h3 class="sec">Difficulty</h3><div class="difficulty"><span class="seg">${Object.entries(M).map(([k, m]) => `<button class="${k === st.mode ? 'on' : ''}" data-mode="${k}">${m.name}</button>`).join('')}</span><p class="kwhat">${esc(mode.text)}</p></div>
       <h3 class="sec">Your party (up to 3)</h3><div class="dseats">${seats}${n < 3 ? `<button class="btn" data-act="add">+ Add a hero</button>` : ''}</div>

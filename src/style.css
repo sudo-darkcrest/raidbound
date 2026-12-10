@@ -848,7 +848,8 @@ b.legend { color: #ffb040; text-shadow: 0 0 8px rgba(255, 170, 60, .6); }
 .dxp small { color: var(--muted); display: block; margin-top: .3rem; }
 .xpbar { height: .7rem; border-radius: 99px; background: #1a1424; border: 1px solid #3a3020; margin-top: .35rem; overflow: hidden; }
 .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #6a4aff, #c8a0ff); }
-.dcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.dcards { display: grid; grid-template-columns: repeat(var(--dcols, 3), minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .dcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dcard { display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--dc) 40%, transparent); background: rgba(10, 8, 14, .6); color: var(--vellum); cursor: pointer; position: relative; }
 .dcard img { width: 100%; aspect-ratio: 300/220; object-fit: cover; display: block; }
 .dcard > div { padding: .6rem .8rem .8rem; } .dcard h4 { margin: .2rem 0 0; font-family: var(--f-display); font-size: 1.25rem; color: var(--dc); }
