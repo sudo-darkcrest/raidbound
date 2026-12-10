@@ -30,8 +30,15 @@
     const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9, rate = x => (RB.DUNGEON_RATING || {})[x.id];
     const dlist = Object.values(D).sort((a, b) => (rate(b) != null && rate(a) != null ? rate(b) - rate(a) : 0) || tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
     const dcols = dlist.length % 4 === 0 ? 4 : 3; // 3 per row until the count fills rows of 4
+    // clears broken down by mode; clears from before modes were recorded (Dec 10 2026) show as "earlier"
+    U.dungeonClearText = id => {
+      const all = (save.dclears || {})[id] || 0, by = (save.dclearsBy || {})[id] || {};
+      const parts = Object.keys(RB.DUNGEON_MODES).filter(k => by[k]).map(k => `${by[k]} ${RB.DUNGEON_MODES[k].name}`);
+      const known = Object.values(by).reduce((a, b) => a + b, 0); if (all > known) parts.push(`${all - known} earlier`);
+      return `Cleared ${all}×: ${parts.join(' · ')}`;
+    };
     const cards = dlist.map(x => { const clr = (save.dclears || {})[x.id] || 0;
-      return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">Cleared ${clr}×</div>` : ''}</div></button>`; }).join('');
+      return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">${U.dungeonClearText(x.id)}</div>` : ''}</div></button>`; }).join('');
     // #121: pick heroes from pictures (hover one to see its full card), like the raid screen
     const seats = st.seats.map((s, i) => `<div class="dseat" data-dseat="${i}"><header><img alt="" src="${U.cardArt(s.hero)}"><div><strong>Hero ${i + 1}</strong><small>${esc(RB.HEROES[s.hero].name)}</small></div>${st.seats.length > 1 && i > 0 ? `<button class="btn ghost small" data-rm="${i}" aria-label="Remove hero ${i + 1}">✕</button>` : ''}</header>
       <div class="heropick">${heroes.map(h => { const x = RB.HEROES[h]; return `<button class="${h === s.hero ? 'on' : ''}" data-hero="${h}" title="${esc(x.name)}" aria-label="${esc(x.name)}"><img alt="" src="${U.cardArt(h)}"><span>${esc(x.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[x.cls].name}</span></button>`; }).join('')}</div>
@@ -82,7 +89,7 @@
     const before = lvl(), xp = RB.dungeonXp(g, win, cfg.difficulty);
     save.dxp = dxp() + xp;
     const gold = RB.goldFor(g, win); gold.total = Math.round(gold.total * 0.8); save.gold = (save.gold || 0) + gold.total;
-    if (win) { save.dclears = save.dclears || {}; save.dclears[d.id] = (save.dclears[d.id] || 0) + 1; if (cfg.difficulty === 'legendary') save.dlegend = (save.dlegend || 0) + 1; }
+    if (win) { save.dclears = save.dclears || {}; save.dclears[d.id] = (save.dclears[d.id] || 0) + 1; save.dclearsBy = save.dclearsBy || {}; const by = save.dclearsBy[d.id] = save.dclearsBy[d.id] || {}; by[cfg.difficulty] = (by[cfg.difficulty] || 0) + 1; if (cfg.difficulty === 'legendary') save.dlegend = (save.dlegend || 0) + 1; }
     U.persist();
     const fresh = U.checkUnlocks(), after = lvl();
     if (win) { U.sfx.win(); RB.AUDIO.music('victory'); } else { RB.AUDIO.music(null); U.sfx.lose(); }

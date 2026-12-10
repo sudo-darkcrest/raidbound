@@ -59,7 +59,7 @@
     // #17: pick one of the two painted backdrops at random; each has its own text layout
     const G = RB.ART.GEN || {}, alt = !!G.title_alt && Math.random() < 0.5;
     const bg = (alt ? G.title_alt : G.title_wide) || U.art(TITLE_ART, 'title');
-    const raids = Object.values(R).map(r => `<button class="traid" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="tbody"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div>${(save.wins[r.id] || 0) ? `<div class="done">Conquered ${save.wins[r.id]}×</div>` : ''}</div></button>`).join('');
+    const raids = Object.values(R).map(r => `<button class="traid" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="tbody"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div>${(save.wins[r.id] || 0) ? `<div class="done">${U.raidWinsText(r.id)}</div>` : ''}</div></button>`).join('');
     const el = U.show('title', `<img class="bgart" alt="" src="${bg}"><div class="veil"></div>
       <div class="center"><h1 class="logo">Raidbound</h1><p class="tagline">Gather your party. Build your deck. Bring down the raid boss.</p>
       <div class="menu"><div class="row"><button class="btn primary" data-go="dungeons">Dungeons</button><button class="btn primary" data-go="setup">Raid</button><button class="btn primary" data-go="online">Play online</button></div>
@@ -80,7 +80,7 @@
   U.setup = function (keep) {
     if (!RB.RAID_DIFFS[setup.diff]) setup.diff = 'normal';
     if (setup.diff === 'mythic' && !U.mythicOpen(setup.raid)) setup.diff = 'heroic';
-    const raids = Object.values(R).map(r => `<button class="raid ${setup.raid === r.id ? 'sel' : ''}" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="body"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div><p>${esc(r.intro)}</p><ul class="rules">${r.rules.map(x => `<li><b>${esc(x.name)}.</b> ${esc(x.text)}</li>`).join('')}</ul><p style="color:var(--muted)">Treasure: ${r.treasure.map(t => esc(C[t].name)).join(', ')}${(save.wins[r.id] || 0) ? ` · Conquered ${save.wins[r.id]}×` : ''}</p>${U.diffBadges(r.id)}</div></button>`).join('');
+    const raids = Object.values(R).map(r => `<button class="raid ${setup.raid === r.id ? 'sel' : ''}" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="body"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div><p>${esc(r.intro)}</p><ul class="rules">${r.rules.map(x => `<li><b>${esc(x.name)}.</b> ${esc(x.text)}</li>`).join('')}</ul><p style="color:var(--muted)">Treasure: ${r.treasure.map(t => esc(C[t].name)).join(', ')}${(save.wins[r.id] || 0) ? ` · ${U.raidWinsText(r.id)}` : ''}</p>${U.diffBadges(r.id)}</div></button>`).join('');
     const seats = setup.seats.map((s, i) => {
       const h = H[s.hero];
       const deckOk = !s.custom || (save.decks[s.hero] && save.decks[s.hero].length === RB.DECK_SIZE);
@@ -136,6 +136,12 @@
     normal: 'Normal: the recommended way to learn each raid.',
     heroic: 'Heroic: a real test. The boss is tougher and hits harder (each raid is tuned on its own, so a good party wins about half the time; the line below shows the details). Treasure packs hold an extra holofoil and better odds of a loot card, and you earn 25% more gold.',
     mythic: 'Mythic: the hardest fight. Each raid is tuned so a strong party wins about one time in three, and the boss becomes Enraged at round 20 (details below). Every treasure card is a holofoil, two are raid treasures, one is a Mythic card you can only win here, loot is more likely, and you earn 50% more gold.',
+  };
+  // clears broken down by difficulty: "Conquered 3× · 2 Normal · 1 Heroic"
+  U.raidWinsText = (raidId, word) => {
+    const all = (save.wins || {})[raidId] || 0; if (!all) return '';
+    const h = (save.heroicWins || {})[raidId] || 0, m = ((save.mythicWins || {})[raidId]) || 0, n = Math.max(0, all - h - m);
+    return `${word || 'Conquered'} ${all}×: ` + [[n, 'Normal'], [h, 'Heroic'], [m, 'Mythic']].filter(x => x[0]).map(x => `${x[0]} ${x[1]}`).join(' · ');
   };
   U.mythicOpen = raidId => ((save.heroicWins || {})[raidId] || 0) > 0;
   U.diffBadges = raidId => {
