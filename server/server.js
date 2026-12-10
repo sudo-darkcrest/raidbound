@@ -100,7 +100,7 @@ wss.on('connection', ws => {
       if (room.start) return;
       if (m.hero) me.hero = String(m.hero);
       if (m.deckMode) me.deckMode = String(m.deckMode);
-      me.deck = Array.isArray(m.deck) ? m.deck.slice(0, 60) : null; // #151: decks are 40 cards; room to spare
+      me.deck = Array.isArray(m.deck) ? m.deck.slice(0, 90) : null; // decks are 50 cards (plus 10 resources); room to spare
       me.lands = Array.isArray(m.lands) ? m.lands.slice(0, 10).map(String) : null; // #125: the hero's ten lands (the game checks them)
       me.pet = m.pet || null;
       if (m.name) me.name = String(m.name).slice(0, 24);

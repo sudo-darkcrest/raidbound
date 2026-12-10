@@ -36,9 +36,10 @@
       save.starterGot.push(hid); changed = true;
     }
     // #151: starter decks grew by 10 cards; heroes you already have get those cards too (once)
-    if ((save.starterV || 0) < 2) {
+    // Dec 10, 2026: starter decks grew by 10 more cards (50); same again
+    if ((save.starterV || 0) < 3) {
       for (const hid of save.starterGot) { if (!RB.STARTER[hid]) continue; for (const [id, k] of Object.entries(RB.STARTER[hid])) if (C[id] && (save.owned[id] || 0) < k) save.owned[id] = k; }
-      save.starterV = 2; changed = true;
+      save.starterV = 3; changed = true;
     }
     return changed;
   };
@@ -75,6 +76,20 @@
       if ((save.deckUse || {})[d.hero] === d.id) save.decks[d.hero] = d.cards.slice(); // the deck that hero plays stays the same as its named copy
     }
     save.deckV = 2; save.autoDecks = {};
+    try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { }
+  }
+  // Dec 10, 2026: decks grew from 40 to 50 normal cards; a saved deck that was complete gets 10 more of your best cards
+  if ((save.deckV || 0) < 3) {
+    for (const [hid, ids] of Object.entries(save.decks || {})) {
+      if (!Array.isArray(ids) || !RB.HEROES[hid]) continue;
+      if (ids.length === 40) { topUp(hid, ids); if (!U.deckMoved.includes(hid)) U.deckMoved.push(hid); }
+    }
+    for (const d of Array.isArray(save.deckList) ? save.deckList : []) {
+      if (!RB.HEROES[d.hero] || !Array.isArray(d.cards) || d.cards.length !== 40) continue;
+      topUp(d.hero, d.cards); if (!U.deckMoved.includes(d.hero)) U.deckMoved.push(d.hero);
+      if ((save.deckUse || {})[d.hero] === d.id) save.decks[d.hero] = d.cards.slice();
+    }
+    save.deckV = 3; save.autoDecks = {};
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { }
   }
   U.persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };

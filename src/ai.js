@@ -542,7 +542,7 @@
     return true;
   };
   RB.maxCopies = d => d.limit || ((d.kw || []).includes('unique') || d.type === 'master' ? 1 : 2); // #136: a card can set its own limit
-  RB.DECK_SIZE = 40; // #151 (Nov 10, 2026): 40 normal cards (was 30), plus the 10 resource cards
+  RB.DECK_SIZE = 50; // Dec 10, 2026: 50 normal cards (was 40; #151 raised 30 to 40), plus the 10 resource cards
   const STARTER = {
     aldric: { holystrike: 2, aegis: 2, consecration: 2, reckoning: 2, blessing: 1, challenge: 1, footman: 2, lionknight: 2, elowen: 1, sentinel: 2, battlemage: 2, dawnbreaker: 1, silverblade: 2, breastplate: 1, towershield: 1, ironhelm: 1, forgegauntlets: 1, draught: 1, lantern: 1, archon: 1, satchel: 2, dawnamulet: 2, battleplans: 2, bandage: 1, divineshield: 1, bram: 1, squire: 1, fieldmedic: 1 },
     thorgrim: { aimedshot: 2, multishot: 2, rapidfire: 1, huntersmark: 1, feigndeath: 2, crossbowman: 2, thalen: 1, crossbow: 2, longbow: 1, wardenmail: 1, bearhide: 1, rocketboots: 1, sapper: 1, draught: 1, bandage: 2, archon: 1, battleplans: 2, lionknight: 2, sentinel: 1, treant: 1, satchel: 2, leatherhood: 1, dawnamulet: 2, bram: 1, battlemage: 1, squire: 1, fieldmedic: 1, rally: 1, volley: 1, companion: 1 },
@@ -551,9 +551,12 @@
     hruna: { smite: 2, stormlash: 2, ancestralwrath: 2, mend: 2, renewal: 2, warding: 2, witchdoctor: 1, earthwarden: 2, treant: 1, revenant: 2, grunt: 2, earthmace: 2, emberstaff: 1, vestments: 1, poultice: 2, draught: 1, tempest: 1, hedgewitch: 1, bram: 1, satchel: 2, dawnamulet: 2, battleplans: 2, bandage: 1, fieldmedic: 1, sentinel: 1, cavebear: 1 },
     snix: { backstab: 2, ambush: 2, fanknives: 2, recuperate: 2, evasion: 2, kidneyshot: 1, pickpocket: 2, bandage: 2, tinkerer: 2, grunt: 2, gorza: 1, stiletto: 2, wolfhide: 1, shadowboots: 1, rocketboots: 1, sapper: 2, giantelixir: 1, warlord: 1, hedgewitch: 1, treant: 1, silverblade: 1, satchel: 2, leatherhood: 1, battleplans: 1, bram: 1, fieldmedic: 1, sentinel: 1, earthwarden: 1 },
   };
+  // Dec 10, 2026: decks grew to 50 normal cards; each starting hero's starter gained 5 allies and 5 abilities (best measured core cards they can use)
+  const STARTER_ADD50 = {'aldric': {'bandage': 1, 'divineshield': 1, 'militia': 2, 'revenant': 2, 'challenge': 1, 'barrowspirit': 1, 'justice': 2}, 'thorgrim': {'footman': 2, 'battlemage': 1, 'militia': 2, 'tamebeast': 2, 'volley': 1, 'rapidfire': 1, 'companion': 1}, 'lyssara': {'icelance': 1, 'battlemage': 1, 'militia': 2, 'revenant': 2, 'arcaneblast': 1, 'manasurge': 1, 'rally': 1, 'polymorph': 1}, 'grukka': {'battleplans': 1, 'battleshout': 1, 'militia': 2, 'taunt': 1, 'revenant': 1, 'tinkerer': 2, 'whirlwind': 1, 'execute': 1}, 'hruna': {'bandage': 1, 'witchdoctor': 1, 'militia': 2, 'tinkerer': 2, 'holynova': 2, 'prayerheal': 2}, 'snix': {'battleplans': 1, 'sinister': 2, 'bladeflurry': 2, 'witchdoctor': 2, 'militia': 2, 'revenant': 1}};
+  for (const [h, a] of Object.entries(STARTER_ADD50)) for (const [id, k] of Object.entries(a)) STARTER[h][id] = (STARTER[h][id] || 0) + k;
   // fix-sim: the worst-measured cards in these starters were swapped like for like (see tools/cardtest.js)
   RB.STARTER = STARTER;
-  // Resource cards: every deck is RB.DECK_SIZE (40) normal cards plus RB.LAND_COUNT (10) resource cards, which are any mix of lands,
+  // Resource cards: every deck is RB.DECK_SIZE (50) normal cards plus RB.LAND_COUNT (10) resource cards, which are any mix of lands,
   // quests and locations (the user's rule, Nov 10, 2026). Quests and locations no longer go in the 30.
   // These are the quests and locations each starting hero brings; lands fill the rest of the ten.
   RB.STARTER_RES = {'aldric': ['caravan', 'ancientforge', 'citadel'], 'thorgrim': ['caravan', 'bounty', 'citadel'], 'lyssara': ['caravan', 'moonpetals', 'library'], 'grukka': ['caravan', 'slaybeast', 'encampment'], 'hruna': ['moonpetals', 'caravan', 'encampment'], 'snix': ['bounty', 'encampment']};
@@ -631,7 +634,7 @@
   const copiesOf = (d, owned) => Math.min(RB.maxCopies(d), owned ? owned[d.id] || 0 : 2);
   // Auto decks keep a mix of cheap and expensive cards: cheap ones get the early turns going and make good resource
   // fodder; a deck stuffed with big cards just sits in hand. (Only for decks the game builds; player decks have no limits.)
-  RB.CURVE = { lowMax: 2, lowMin: 15, highMin: 5, highMax: 8 }; // at least 15 cards costing 2 or less, at most 8 costing 5 or more
+  RB.CURVE = { lowMax: 2, lowMin: 19, highMin: 5, highMax: 10 }; // at least 19 cards costing 2 or less, at most 10 costing 5 or more (scaled up with the 50-card deck)
   const band = d => (d.cost || 0) <= RB.CURVE.lowMax ? 'low' : (d.cost || 0) >= RB.CURVE.highMin ? 'high' : 'mid';
   const curveCount = deck => { const n = { low: 0, mid: 0, high: 0 }; deck.forEach(id => { if (!RB.isResCard(C[id])) n[band(C[id])]++; }); return n; };
   RB.curveOk = deck => { const n = curveCount(deck); return n.low >= RB.CURVE.lowMin && n.high <= RB.CURVE.highMax; };
