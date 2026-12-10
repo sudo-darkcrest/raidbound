@@ -117,7 +117,7 @@
       ],
     },
     vault: {
-      id: 'vault', dungeon: true, name: 'The Runebound Vault', boss: 'Thuldrak, the Runebound Warden', short: 'Thuldrak', difficulty: 'Dungeon III', hp: 68, hpPer: 78, strike: 5, retaliation: 2,
+      id: 'vault', dungeon: true, name: 'The Runebound Vault', boss: 'Thuldrak, the Runebound Warden', short: 'Thuldrak', difficulty: 'Dungeon II', hp: 68, hpPer: 78, strike: 5, retaliation: 2,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'vault', theme: '#6ab8ff', art: { img: 'boss_thuldrak', alt: 'sentinel' },
       intro: 'Below the old mage-library, Thuldrak, a rune-forged warden, still guards its vault, with a crew of goblin tinkers keeping it running.',
       rules: commonRules([2, 2, 3, 4]), phases: levelPhases,
@@ -234,4 +234,8 @@
     ]
   };
   for (const [k, v] of Object.entries(RB.LORE)) { const r = (RB.RAIDS && RB.RAIDS[k]) || (RB.DUNGEONS && RB.DUNGEONS[k]); if (r) r.lore = v; }
+
+  // Measured difficulty (Dec 10 2026): average bot win % on Heroic and Legendary, solo to 3 heroes, starter and
+  // level-10 decks, 100 games per setup (tools/fullsim.js). Higher = easier. Dungeon I >= 60, II >= 45, III below.
+  RB.DUNGEON_RATING = { court: 68.7, thornwood: 63.5, grotto: 60.3, vault: 59.3, frostden: 50.4, warcamp: 47.9, banditkeep: 37.0, aerie: 36.8, temple: 33.2 };
 })(globalThis.RB);

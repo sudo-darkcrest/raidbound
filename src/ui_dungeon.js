@@ -26,9 +26,9 @@
     const D = RB.DUNGEONS, d = D[st.id], M = RB.DUNGEON_MODES;
     const heroes = Object.keys(RB.HEROES).filter(id => U.heroOpen(id));
     st.seats.forEach(s => { if (!heroes.includes(s.hero)) s.hero = heroes[0]; });
-    // sorted easiest to hardest: tier (Dungeon I, II, III), then boss health and strike
-    const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9;
-    const dlist = Object.values(D).sort((a, b) => tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
+    // sorted easiest to hardest by how often the bots win (RB.DUNGEON_RATING, measured), then by tier label
+    const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9, rate = x => (RB.DUNGEON_RATING || {})[x.id];
+    const dlist = Object.values(D).sort((a, b) => (rate(b) != null && rate(a) != null ? rate(b) - rate(a) : 0) || tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
     const dcols = dlist.length % 4 === 0 ? 4 : 3; // 3 per row until the count fills rows of 4
     const cards = dlist.map(x => { const clr = (save.dclears || {})[x.id] || 0;
       return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">Cleared ${clr}×</div>` : ''}</div></button>`; }).join('');

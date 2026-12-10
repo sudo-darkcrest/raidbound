@@ -225,7 +225,7 @@
       ],
     },
     grotto: {
-      id: 'grotto', dungeon: true, name: 'Glimmercap Grotto', boss: 'Mycelia, the Mother Mushroom', short: 'Mycelia', difficulty: 'Dungeon II', hp: 58, hpPer: 68, strike: 3, retaliation: 1,
+      id: 'grotto', dungeon: true, name: 'Glimmercap Grotto', boss: 'Mycelia, the Mother Mushroom', short: 'Mycelia', difficulty: 'Dungeon I', hp: 58, hpPer: 68, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'grotto', theme: '#7affc8', art: P('boss_mycelia', 'glimmercap'),
       intro: 'Deep underground, a forest of glowing mushrooms has grown a mind of its own, and its spores drive visitors mad.',
       rules: rules([
@@ -248,7 +248,7 @@
       ],
     },
     court: {
-      id: 'court', dungeon: true, name: 'The Twilight Court', boss: 'Queen Maelis of the Twilight Court', short: 'Maelis', difficulty: 'Dungeon III', hp: 60, hpPer: 70, strike: 4, retaliation: 1,
+      id: 'court', dungeon: true, name: 'The Twilight Court', boss: 'Queen Maelis of the Twilight Court', short: 'Maelis', difficulty: 'Dungeon I', hp: 60, hpPer: 70, strike: 4, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'court', theme: '#d8a0ff', art: P('boss_maelis', 'noctyra'),
       intro: 'A fey palace caught forever at dusk. Its queen dances, smiles, and is never quite where she seems to be.',
       rules: rules([{ name: 'Mirror Images', text: 'The court\'s masters hide behind Mirror Images (0/1, Guardian): while one stands, the boss can\'t be attacked, and striking one only shatters it. Each dungeon turn with no Images left, the boss splits off a new one.' }]),
@@ -265,7 +265,7 @@
       ],
     },
     temple: {
-      id: 'temple', dungeon: true, name: 'The Serpent Sun Temple', boss: 'Ssolune, the Serpent Sun', short: 'Ssolune', difficulty: 'Dungeon II', hp: 52, hpPer: 62, strike: 3, retaliation: 1,
+      id: 'temple', dungeon: true, name: 'The Serpent Sun Temple', boss: 'Ssolune, the Serpent Sun', short: 'Ssolune', difficulty: 'Dungeon III', hp: 52, hpPer: 62, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'temple', theme: '#ffc24a', art: P('boss_ssolune', 'serpentling'),
       intro: 'A golden temple is sinking into the jungle. Its serpent god still waits inside, and the whole place is crumbling.',
       rules: rules([

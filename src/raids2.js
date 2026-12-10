@@ -229,7 +229,7 @@
   const commonRules = D0.rules; // same Flip, Marked, Gauntlet and Levels rules as the other dungeons
   Object.assign(RB.DUNGEONS, {
     banditkeep: {
-      id: 'banditkeep', dungeon: true, name: 'Ravenhold Keep', boss: 'Varro Goldhand, the Bandit King', short: 'Varro', difficulty: 'Dungeon I', hp: 50, hpPer: 60, strike: 3, retaliation: 1,
+      id: 'banditkeep', dungeon: true, name: 'Ravenhold Keep', boss: 'Varro Goldhand, the Bandit King', short: 'Varro', difficulty: 'Dungeon III', hp: 50, hpPer: 60, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'banditkeep', theme: '#e8c060', art: P('boss_varro', 'gcransom'),
       intro: 'Bandits have taken the old Ravenhold Keep. Fight from the gate to the great hall and down to the vault where their king counts his gold.',
       rules: commonRules, phases: D0.phases,

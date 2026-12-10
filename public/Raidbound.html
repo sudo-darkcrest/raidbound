@@ -9112,7 +9112,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
       ],
     },
     vault: {
-      id: 'vault', dungeon: true, name: 'The Runebound Vault', boss: 'Thuldrak, the Runebound Warden', short: 'Thuldrak', difficulty: 'Dungeon III', hp: 68, hpPer: 78, strike: 5, retaliation: 2,
+      id: 'vault', dungeon: true, name: 'The Runebound Vault', boss: 'Thuldrak, the Runebound Warden', short: 'Thuldrak', difficulty: 'Dungeon II', hp: 68, hpPer: 78, strike: 5, retaliation: 2,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'vault', theme: '#6ab8ff', art: { img: 'boss_thuldrak', alt: 'sentinel' },
       intro: 'Below the old mage-library, Thuldrak, a rune-forged warden, still guards its vault, with a crew of goblin tinkers keeping it running.',
       rules: commonRules([2, 2, 3, 4]), phases: levelPhases,
@@ -9229,6 +9229,10 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
     ]
   };
   for (const [k, v] of Object.entries(RB.LORE)) { const r = (RB.RAIDS && RB.RAIDS[k]) || (RB.DUNGEONS && RB.DUNGEONS[k]); if (r) r.lore = v; }
+
+  // Measured difficulty (Dec 10 2026): average bot win % on Heroic and Legendary, solo to 3 heroes, starter and
+  // level-10 decks, 100 games per setup (tools/fullsim.js). Higher = easier. Dungeon I >= 60, II >= 45, III below.
+  RB.DUNGEON_RATING = { court: 68.7, thornwood: 63.5, grotto: 60.3, vault: 59.3, frostden: 50.4, warcamp: 47.9, banditkeep: 37.0, aerie: 36.8, temple: 33.2 };
 })(globalThis.RB);
 
 /* RAIDBOUND — #163 two new raids (The Ogre's Larder, the easiest raid; The Broodmaw Caverns, a spider queen and her swarm)
@@ -9462,7 +9466,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
   const commonRules = D0.rules; // same Flip, Marked, Gauntlet and Levels rules as the other dungeons
   Object.assign(RB.DUNGEONS, {
     banditkeep: {
-      id: 'banditkeep', dungeon: true, name: 'Ravenhold Keep', boss: 'Varro Goldhand, the Bandit King', short: 'Varro', difficulty: 'Dungeon I', hp: 50, hpPer: 60, strike: 3, retaliation: 1,
+      id: 'banditkeep', dungeon: true, name: 'Ravenhold Keep', boss: 'Varro Goldhand, the Bandit King', short: 'Varro', difficulty: 'Dungeon III', hp: 50, hpPer: 60, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'banditkeep', theme: '#e8c060', art: P('boss_varro', 'gcransom'),
       intro: 'Bandits have taken the old Ravenhold Keep. Fight from the gate to the great hall and down to the vault where their king counts his gold.',
       rules: commonRules, phases: D0.phases,
@@ -9754,7 +9758,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
       ],
     },
     grotto: {
-      id: 'grotto', dungeon: true, name: 'Glimmercap Grotto', boss: 'Mycelia, the Mother Mushroom', short: 'Mycelia', difficulty: 'Dungeon II', hp: 58, hpPer: 68, strike: 3, retaliation: 1,
+      id: 'grotto', dungeon: true, name: 'Glimmercap Grotto', boss: 'Mycelia, the Mother Mushroom', short: 'Mycelia', difficulty: 'Dungeon I', hp: 58, hpPer: 68, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'grotto', theme: '#7affc8', art: P('boss_mycelia', 'glimmercap'),
       intro: 'Deep underground, a forest of glowing mushrooms has grown a mind of its own, and its spores drive visitors mad.',
       rules: rules([
@@ -9777,7 +9781,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
       ],
     },
     court: {
-      id: 'court', dungeon: true, name: 'The Twilight Court', boss: 'Queen Maelis of the Twilight Court', short: 'Maelis', difficulty: 'Dungeon III', hp: 60, hpPer: 70, strike: 4, retaliation: 1,
+      id: 'court', dungeon: true, name: 'The Twilight Court', boss: 'Queen Maelis of the Twilight Court', short: 'Maelis', difficulty: 'Dungeon I', hp: 60, hpPer: 70, strike: 4, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'court', theme: '#d8a0ff', art: P('boss_maelis', 'noctyra'),
       intro: 'A fey palace caught forever at dusk. Its queen dances, smiles, and is never quite where she seems to be.',
       rules: rules([{ name: 'Mirror Images', text: 'The court\'s masters hide behind Mirror Images (0/1, Guardian): while one stands, the boss can\'t be attacked, and striking one only shatters it. Each dungeon turn with no Images left, the boss splits off a new one.' }]),
@@ -9794,7 +9798,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
       ],
     },
     temple: {
-      id: 'temple', dungeon: true, name: 'The Serpent Sun Temple', boss: 'Ssolune, the Serpent Sun', short: 'Ssolune', difficulty: 'Dungeon II', hp: 52, hpPer: 62, strike: 3, retaliation: 1,
+      id: 'temple', dungeon: true, name: 'The Serpent Sun Temple', boss: 'Ssolune, the Serpent Sun', short: 'Ssolune', difficulty: 'Dungeon III', hp: 52, hpPer: 62, strike: 3, retaliation: 1,
       flip: [2, 2, 3, 4], maxLevel: 4, music: 'temple', theme: '#ffc24a', art: P('boss_ssolune', 'serpentling'),
       intro: 'A golden temple is sinking into the jungle. Its serpent god still waits inside, and the whole place is crumbling.',
       rules: rules([
@@ -12881,9 +12885,9 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
     const D = RB.DUNGEONS, d = D[st.id], M = RB.DUNGEON_MODES;
     const heroes = Object.keys(RB.HEROES).filter(id => U.heroOpen(id));
     st.seats.forEach(s => { if (!heroes.includes(s.hero)) s.hero = heroes[0]; });
-    // sorted easiest to hardest: tier (Dungeon I, II, III), then boss health and strike
-    const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9;
-    const dlist = Object.values(D).sort((a, b) => tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
+    // sorted easiest to hardest by how often the bots win (RB.DUNGEON_RATING, measured), then by tier label
+    const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9, rate = x => (RB.DUNGEON_RATING || {})[x.id];
+    const dlist = Object.values(D).sort((a, b) => (rate(b) != null && rate(a) != null ? rate(b) - rate(a) : 0) || tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
     const dcols = dlist.length % 4 === 0 ? 4 : 3; // 3 per row until the count fills rows of 4
     const cards = dlist.map(x => { const clr = (save.dclears || {})[x.id] || 0;
       return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">Cleared ${clr}×</div>` : ''}</div></button>`; }).join('');
