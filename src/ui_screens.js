@@ -124,18 +124,18 @@
   };
   // #34 (user): show how the boss scales to the party
   U.bossScale = function (raidId, n, diff, asBoss) {
-    const r = R[raidId], DF = RB.RAID_DIFFS[diff] || RB.RAID_DIFFS.normal;
+    const r = R[raidId], DF = Object.assign({}, RB.RAID_DIFFS[diff] || RB.RAID_DIFFS.normal, (r.tune && r.tune[diff]) || {});
     const hp = Math.round((r.hp + r.hpPer * (n - 1) * (DF.partyHp || 1)) * DF.hp * (asBoss ? 1.15 : 1));
     const strike = r.strike + (DF.strike || 0) + (n - 1) + (n >= 2 ? 1 : 0);
-    const cards = n + (DF.cards || 0), pv = (DF.partyStrikes || [])[n - 1] || 0;
+    const xc = DF.cards || 0, cards = n + Math.floor(xc), fc = xc % 1, pv = (DF.partyStrikes || [])[n - 1] || 0;
     const times = pv >= 1 ? ` (${1 + Math.floor(pv)} times a turn)` : pv > 0 ? ' (twice every other turn)' : '';
-    return `<div class="bossscale"><b>${esc(r.short)} scales to ${n} hero${n > 1 ? 'es' : ''}:</b> ${hp} health · strikes for ${strike}${times} · reveals ${cards} boss card${cards > 1 ? 's' : ''} a turn${n >= 2 ? ' · minion attacks +1' : ''}${DF.enrage ? ` · enraged from round ${DF.enrage}` : ''}${r.id === 'tide' && n >= 3 ? ` · starts with ${n} tentacles` : ''}</div>`;
+    return `<div class="bossscale"><b>${esc(r.short)} scales to ${n} hero${n > 1 ? 'es' : ''}:</b> ${hp} health · strikes for ${strike}${times} · reveals ${cards} boss card${cards > 1 ? 's' : ''} a turn${fc ? ` (+1 ${fc >= 0.74 ? '3 turns in 4' : fc >= 0.49 ? 'every other turn' : 'every 4th turn'})` : ''}${n >= 2 ? ' · minion attacks +1' : ''}${DF.enrage ? ` · enraged from round ${DF.enrage}` : ''}${r.id === 'tide' && n >= 3 ? ` · starts with ${n} tentacles` : ''}</div>`;
   };
   // #117: difficulty texts, Mythic unlock and win badges
   U.DIFF_TEXT = {
     normal: 'Normal: the recommended way to learn each raid.',
-    heroic: 'Heroic: the boss has 30% more health, strikes 1 harder and reveals 1 extra card every turn. Against 2 or more heroes it also strikes extra times. Treasure packs hold an extra holofoil and better odds of a loot card, and you earn 25% more gold.',
-    mythic: 'Mythic: the hardest fight. The boss has 50% more health (and even more for each extra hero), strikes 1 harder, reveals 1 extra card, strikes extra times against parties and becomes Enraged at round 20. Every treasure card is a holofoil, two are raid treasures, one is a Mythic card you can only win here, loot is more likely, and you earn 50% more gold.',
+    heroic: 'Heroic: a real test. The boss is tougher and hits harder (each raid is tuned on its own, so a good party wins about half the time; the line below shows the details). Treasure packs hold an extra holofoil and better odds of a loot card, and you earn 25% more gold.',
+    mythic: 'Mythic: the hardest fight. Each raid is tuned so a strong party wins about one time in three, and the boss becomes Enraged at round 20 (details below). Every treasure card is a holofoil, two are raid treasures, one is a Mythic card you can only win here, loot is more likely, and you earn 50% more gold.',
   };
   U.mythicOpen = raidId => ((save.heroicWins || {})[raidId] || 0) > 0;
   U.diffBadges = raidId => {

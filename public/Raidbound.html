@@ -5487,7 +5487,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
     g.partyFury = !DUEL && n >= 2 ? 1 : 0;
     const heroic = cfg.difficulty === 'heroic';
     // dungeons keep their old rule (their 'heroic' mode adds 30% health and +1 strike); raids read RB.RAID_DIFFS
-    const DF = D ? { hp: heroic ? 1.3 : 1, strike: heroic ? 1 : 0, cards: 0, counter: heroic ? 1 : 0 } : (RB.RAID_DIFFS[cfg.difficulty] || RB.RAID_DIFFS.normal);
+    const DF = D ? { hp: heroic ? 1.3 : 1, strike: heroic ? 1 : 0, cards: 0, counter: heroic ? 1 : 0 } : Object.assign({}, RB.RAID_DIFFS[cfg.difficulty] || RB.RAID_DIFFS.normal, (raid.tune && raid.tune[cfg.difficulty]) || {}); // per-raid tuning (RB.RAID_TUNE, from measured win rates)
     // #PvP race: the boss has the health it would have against one team (each team only spends part of its effort on it)
     const nHp = RACE ? Math.min(n, RB.RACE_HP_SEATS || 2) : n;
     const maxHp = Math.round((raid.hp + raid.hpPer * (nHp - 1) * (DF.partyHp || 1)) * DF.hp * (cfg.bossPlayer ? 1.15 : 1));
@@ -5495,7 +5495,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
     raid.deck.forEach(([id, k]) => { for (let i = 0; i < k; i++) bdeck.push(id); });
     g.boss = {
       maxHp, damage: 0, deck: shuffle(bdeck, rnd), grave: [], minions: [], events: [], counter: raid.counter ? (DF.counter || 0) : 0,
-      cardsPerTurn: 1 + (DF.cards || 0), strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
+      cardsPerTurn: 1 + Math.floor(DF.cards || 0), cardFrac: (DF.cards || 0) % 1, /* a fraction means an extra card on some turns (0.5 = every other turn) */ strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
       level: D ? (cfg.dungeonLevel || 1) : 0, marked: null, turnsTaken: 0, equip: [],
       // #101 Omens: each raid's own deck of signature events, one per boss turn, the next three shown to the party
       omens: raid.omens && !D ? shuffle(raid.omens.slice(), rnd) : [], omenGrave: [], tempStrike: 0,
@@ -6395,7 +6395,8 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
       }
       // #101: omens come every boss turn for 3–4 heroes, every other boss turn for 2, every third for a solo hero
       if (B.omens.length && api.omenDue(g.round)) { await revealOmen(); if (g.over) return; }
-      const k = D ? flipCount() : B.cardsPerTurn + Math.max(0, (RACE ? Math.min(alive().length, RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
+      let fracCard = 0; if (!D && B.cardFrac) { B.cardAcc = (B.cardAcc || 0) + B.cardFrac; if (B.cardAcc >= 0.999) { B.cardAcc -= 1; fracCard = 1; } }
+      const k = D ? flipCount() : B.cardsPerTurn + fracCard + Math.max(0, (RACE ? Math.min(alive().length, RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
       if (D) log(`${raid.short} is level ${B.level}: flips ${k} card${k > 1 ? 's' : ''}.`, 'boss');
       const drawBoss = () => { if (!B.deck.length) { B.deck = shuffle(B.grave.splice(0), rnd); log(`${raid.short}'s deck is reshuffled.`, 'boss'); } return B.deck.pop(); };
       if (cfg.bossPlayer && H.ask) {
@@ -9858,6 +9859,11 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
   };
   Object.assign(RB.LORE, lore);
   for (const [k, v] of Object.entries(lore)) { const r = RB.RAIDS[k] || RB.DUNGEONS[k]; if (r) r.lore = v; }
+
+  // Heroic and Mythic tuned per raid from bot simulations (Dec 10 2026): aim for about 50 percent wins on Heroic and 33 on Mythic.
+  // cards = extra boss cards per turn (0.5 = every other turn); partyStrikes = extra strikes by party size; hp = boss health multiplier.
+  RB.RAID_TUNE = {ogre: {heroic: {cards: 0.75, partyStrikes: [0, 0.5, 0.5, 1], hp: 1.62}, mythic: {cards: 1, partyStrikes: [0, 0.5, 1, 1], hp: 1.21}}, crypt: {heroic: {cards: 1, partyStrikes: [0, 0, 0, 0], hp: 1.47}, mythic: {cards: 0.5, partyStrikes: [0, 0.25, 0.5, 0.5], hp: 1.5}}, spider: {heroic: {cards: 0, partyStrikes: [0, 0.25, 0.25, 0.5], hp: 1.14}, mythic: {cards: 0.5, partyStrikes: [0, 0, 0, 0], hp: 1.75}}, plague: {heroic: {cards: 0, partyStrikes: [0, 0.25, 0.25, 0.5], hp: 1.12}, mythic: {cards: 0, partyStrikes: [0, 0.25, 0.5, 0.5], hp: 1.43}}, molten: {heroic: {cards: 0, partyStrikes: [0, 0.25, 0.25, 0.5], hp: 1.16}, mythic: {cards: 0.25, partyStrikes: [0, 0, 0, 0], hp: 1.52}}, tide: {heroic: {cards: 0, partyStrikes: [0, 0, 0, 0], hp: 1.27}, mythic: {cards: 0, partyStrikes: [0, 0, 0, 0], hp: 1.51}}};
+  for (const [id, t] of Object.entries(RB.RAID_TUNE)) if (RB.RAIDS[id]) RB.RAIDS[id].tune = t;
 })(globalThis.RB);
 
 /* RAIDBOUND — UI core: persistence, card rendering, icons, sound, small widgets */
@@ -10844,18 +10850,18 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
   };
   // #34 (user): show how the boss scales to the party
   U.bossScale = function (raidId, n, diff, asBoss) {
-    const r = R[raidId], DF = RB.RAID_DIFFS[diff] || RB.RAID_DIFFS.normal;
+    const r = R[raidId], DF = Object.assign({}, RB.RAID_DIFFS[diff] || RB.RAID_DIFFS.normal, (r.tune && r.tune[diff]) || {});
     const hp = Math.round((r.hp + r.hpPer * (n - 1) * (DF.partyHp || 1)) * DF.hp * (asBoss ? 1.15 : 1));
     const strike = r.strike + (DF.strike || 0) + (n - 1) + (n >= 2 ? 1 : 0);
-    const cards = n + (DF.cards || 0), pv = (DF.partyStrikes || [])[n - 1] || 0;
+    const xc = DF.cards || 0, cards = n + Math.floor(xc), fc = xc % 1, pv = (DF.partyStrikes || [])[n - 1] || 0;
     const times = pv >= 1 ? ` (${1 + Math.floor(pv)} times a turn)` : pv > 0 ? ' (twice every other turn)' : '';
-    return `<div class="bossscale"><b>${esc(r.short)} scales to ${n} hero${n > 1 ? 'es' : ''}:</b> ${hp} health · strikes for ${strike}${times} · reveals ${cards} boss card${cards > 1 ? 's' : ''} a turn${n >= 2 ? ' · minion attacks +1' : ''}${DF.enrage ? ` · enraged from round ${DF.enrage}` : ''}${r.id === 'tide' && n >= 3 ? ` · starts with ${n} tentacles` : ''}</div>`;
+    return `<div class="bossscale"><b>${esc(r.short)} scales to ${n} hero${n > 1 ? 'es' : ''}:</b> ${hp} health · strikes for ${strike}${times} · reveals ${cards} boss card${cards > 1 ? 's' : ''} a turn${fc ? ` (+1 ${fc >= 0.74 ? '3 turns in 4' : fc >= 0.49 ? 'every other turn' : 'every 4th turn'})` : ''}${n >= 2 ? ' · minion attacks +1' : ''}${DF.enrage ? ` · enraged from round ${DF.enrage}` : ''}${r.id === 'tide' && n >= 3 ? ` · starts with ${n} tentacles` : ''}</div>`;
   };
   // #117: difficulty texts, Mythic unlock and win badges
   U.DIFF_TEXT = {
     normal: 'Normal: the recommended way to learn each raid.',
-    heroic: 'Heroic: the boss has 30% more health, strikes 1 harder and reveals 1 extra card every turn. Against 2 or more heroes it also strikes extra times. Treasure packs hold an extra holofoil and better odds of a loot card, and you earn 25% more gold.',
-    mythic: 'Mythic: the hardest fight. The boss has 50% more health (and even more for each extra hero), strikes 1 harder, reveals 1 extra card, strikes extra times against parties and becomes Enraged at round 20. Every treasure card is a holofoil, two are raid treasures, one is a Mythic card you can only win here, loot is more likely, and you earn 50% more gold.',
+    heroic: 'Heroic: a real test. The boss is tougher and hits harder (each raid is tuned on its own, so a good party wins about half the time; the line below shows the details). Treasure packs hold an extra holofoil and better odds of a loot card, and you earn 25% more gold.',
+    mythic: 'Mythic: the hardest fight. Each raid is tuned so a strong party wins about one time in three, and the boss becomes Enraged at round 20 (details below). Every treasure card is a holofoil, two are raid treasures, one is a Mythic card you can only win here, loot is more likely, and you earn 50% more gold.',
   };
   U.mythicOpen = raidId => ((save.heroicWins || {})[raidId] || 0) > 0;
   U.diffBadges = raidId => {

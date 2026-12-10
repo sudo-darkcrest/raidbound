@@ -80,7 +80,7 @@
     g.partyFury = !DUEL && n >= 2 ? 1 : 0;
     const heroic = cfg.difficulty === 'heroic';
     // dungeons keep their old rule (their 'heroic' mode adds 30% health and +1 strike); raids read RB.RAID_DIFFS
-    const DF = D ? { hp: heroic ? 1.3 : 1, strike: heroic ? 1 : 0, cards: 0, counter: heroic ? 1 : 0 } : (RB.RAID_DIFFS[cfg.difficulty] || RB.RAID_DIFFS.normal);
+    const DF = D ? { hp: heroic ? 1.3 : 1, strike: heroic ? 1 : 0, cards: 0, counter: heroic ? 1 : 0 } : Object.assign({}, RB.RAID_DIFFS[cfg.difficulty] || RB.RAID_DIFFS.normal, (raid.tune && raid.tune[cfg.difficulty]) || {}); // per-raid tuning (RB.RAID_TUNE, from measured win rates)
     // #PvP race: the boss has the health it would have against one team (each team only spends part of its effort on it)
     const nHp = RACE ? Math.min(n, RB.RACE_HP_SEATS || 2) : n;
     const maxHp = Math.round((raid.hp + raid.hpPer * (nHp - 1) * (DF.partyHp || 1)) * DF.hp * (cfg.bossPlayer ? 1.15 : 1));
@@ -88,7 +88,7 @@
     raid.deck.forEach(([id, k]) => { for (let i = 0; i < k; i++) bdeck.push(id); });
     g.boss = {
       maxHp, damage: 0, deck: shuffle(bdeck, rnd), grave: [], minions: [], events: [], counter: raid.counter ? (DF.counter || 0) : 0,
-      cardsPerTurn: 1 + (DF.cards || 0), strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
+      cardsPerTurn: 1 + Math.floor(DF.cards || 0), cardFrac: (DF.cards || 0) % 1, /* a fraction means an extra card on some turns (0.5 = every other turn) */ strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
       level: D ? (cfg.dungeonLevel || 1) : 0, marked: null, turnsTaken: 0, equip: [],
       // #101 Omens: each raid's own deck of signature events, one per boss turn, the next three shown to the party
       omens: raid.omens && !D ? shuffle(raid.omens.slice(), rnd) : [], omenGrave: [], tempStrike: 0,
@@ -988,7 +988,8 @@
       }
       // #101: omens come every boss turn for 3–4 heroes, every other boss turn for 2, every third for a solo hero
       if (B.omens.length && api.omenDue(g.round)) { await revealOmen(); if (g.over) return; }
-      const k = D ? flipCount() : B.cardsPerTurn + Math.max(0, (RACE ? Math.min(alive().length, RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
+      let fracCard = 0; if (!D && B.cardFrac) { B.cardAcc = (B.cardAcc || 0) + B.cardFrac; if (B.cardAcc >= 0.999) { B.cardAcc -= 1; fracCard = 1; } }
+      const k = D ? flipCount() : B.cardsPerTurn + fracCard + Math.max(0, (RACE ? Math.min(alive().length, RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
       if (D) log(`${raid.short} is level ${B.level}: flips ${k} card${k > 1 ? 's' : ''}.`, 'boss');
       const drawBoss = () => { if (!B.deck.length) { B.deck = shuffle(B.grave.splice(0), rnd); log(`${raid.short}'s deck is reshuffled.`, 'boss'); } return B.deck.pop(); };
       if (cfg.bossPlayer && H.ask) {
