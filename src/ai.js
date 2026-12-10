@@ -12,20 +12,30 @@
     // #110: Thick Hide soaks 1 of every hit; Ambush and Crushing minions are worth killing first; chipping a Frenzy minion only makes it angrier
     const eff = Math.max(0, dmg - (kw.includes('thickhide') ? 1 : 0));
     const w = ally && E.race ? (RB.AI_RACE_ALLY || 0.5) : 1; // racing teams don't waste much on each other's allies
-    if (eff >= hp) return w * (10 + atk * 2.2 + (guard ? 16 : 0) + hp * 0.3 + (kw.includes('ambush') ? 3 : 0) + (kw.includes('crushing') ? 2 : 0));
-    return w * (eff * 0.55 + (guard ? 4 : 0) - (kw.includes('frenzy') && eff > 0 ? 1.5 : 0));
+    const ak = d.aiKill || 0; // per-minion hint from the raid: Egg Sacs are worth smashing, Bloated Corpses are better left alone
+    if (ak < 0) return eff >= hp ? ak : 0.05;
+    if (eff >= hp) return w * (ak + 10 + atk * 2.2 + (guard ? 16 : 0) + hp * 0.3 + (kw.includes('ambush') ? 3 : 0) + (kw.includes('crushing') ? 2 : 0));
+    return w * (eff * 0.55 + ak * 0.15 + (guard ? 4 : 0) - (kw.includes('frenzy') && eff > 0 ? 1.5 : 0));
   }
   function bestEnemy(E, p, dmg, list) {
     let best = null, bs = -1;
     for (const t of (list || E.enemies())) { const s = enemyValue(E, t, dmg); if (s > bs) { bs = s; best = t; } }
     return { t: best, s: bs };
   }
+  // #164 Disease: each stack costs 1 health every turn until cured, and a heal spends 1 point curing a stack first
+  const disOf = (E, t) => (E.diseaseOf ? E.diseaseOf(t) : 0) || 0;
+  // what a heal of amt is worth on t: a heal cures just 1 stack (worth about 3 health, since it keeps hurting), then heals the rest
+  function healWorth(E, t, amt) {
+    const dis = disOf(E, t), cure = dis > 0 && amt > 0 ? 1 : 0, healed = Math.min(E.maxHpOf(t) - E.hpOf(t), amt - cure);
+    return cure * 3 + Math.max(0, healed) * 1.4;
+  }
+  AI.healWorth = healWorth;
   function mostWoundedFriendly(E, kind) {
     const list = kind === 'friendlyHero' ? E.heroes().map(E.T.hero) : E.friendlyChars();
     let best = null, bd = 0;
     for (const t of list) {
-      const dmg = E.maxHpOf(t) - E.hpOf(t);
-      const w = dmg * (t.t === 'hero' ? 1.3 : 0.7) + (t.t === 'hero' && E.hpOf(t) < 10 ? 6 : 0);
+      const dis = disOf(E, t), dmg = E.maxHpOf(t) - E.hpOf(t) + (dis ? 2 : 0);
+      const w = dmg * (t.t === 'hero' ? 1.3 : 0.7) + (t.t === 'hero' && E.hpOf(t) - dis < 10 ? 6 : 0);
       if (w > bd) { bd = w; best = t; }
     }
     return best;
@@ -178,11 +188,11 @@
         if (tags.includes('heal') && d.target) {
           const t = mostWoundedFriendly(E, d.target);
           if (!t) return { s: -1 };
-          const missing = E.maxHpOf(t) - E.hpOf(t);
-          return { s: missing >= (d.heal || 4) * 0.7 ? Math.min(missing, d.heal || 4) * 1.4 : -1, target: t };
+          const amt = d.heal || 4, missing = E.maxHpOf(t) - E.hpOf(t), dis = disOf(E, t);
+          return { s: missing + (dis ? 2 : 0) >= amt * 0.7 ? healWorth(E, t, amt) : -1, target: t };
         }
         if (tags.includes('selfheal')) { const miss = E.heroMax(p) - E.heroHp(p); return { s: miss >= 4 ? Math.min(miss, d.heal || 6) * 1.3 + 3 : (p.hand.length <= 3 ? 4 : -1) }; }
-        if (tags.includes('healAll')) { let tot = 0; for (const t of E.friendlyChars()) tot += Math.min(d.heal || 4, E.maxHpOf(t) - E.hpOf(t)); return { s: tot >= 6 ? tot * 1.1 : -1 }; }
+        if (tags.includes('healAll')) { let tot = 0; for (const t of E.friendlyChars()) tot += healWorth(E, t, d.heal || 4) / 1.4; return { s: tot >= 6 ? tot * 1.1 : -1 }; }
         if (tags.includes('shield')) {
           if (d.target === 'friendlyHero') { const t = mostWoundedFriendly(E, 'friendlyHero') || E.T.hero(p); return { s: 6, target: t }; }
           return { s: tags.includes('taunt') ? (E.heroes().length > 1 && hpPct > 0.5 ? 7 : 2) : 6 };
@@ -235,8 +245,8 @@
       let s = -1, target = null;
       if (tags.includes('dmg')) { const b = bestEnemy(E, p, (pw.dmg || 8) + E.spellPower(p)); target = b.t; s = (bossPct < 0.45 || E.g.round >= 6 || (b.t && (b.t.t === 'minion' || b.t.t === 'ally') && b.s > 20) || (b.t && b.t.t === 'hero' && b.s >= 1000)) ? 25 : -1; }
       else if (tags.includes('aoe')) { const n = Math.min(RB.AOE_CAP || 5, E.enemies().length); s = (n >= 3 || E.g.round >= 6) ? 18 + n * 4 : -1; }
-      else if (tags.includes('heal')) { target = mostWoundedFriendly(E, 'friendly'); s = target && E.maxHpOf(target) - E.hpOf(target) >= 10 ? 30 : -1; }
-      else if (tags.includes('healAll')) { let tot = 0; for (const t of E.friendlyChars()) tot += Math.min(6, E.maxHpOf(t) - E.hpOf(t)); s = tot >= 14 ? 30 : -1; }
+      else if (tags.includes('heal')) { target = mostWoundedFriendly(E, 'friendly'); s = target && E.maxHpOf(target) - E.hpOf(target) + (disOf(E, target) ? 2 : 0) >= 10 ? 30 : -1; }
+      else if (tags.includes('healAll')) { let tot = 0; for (const t of E.friendlyChars()) tot += healWorth(E, t, 6) / 1.4; s = tot >= 14 ? 30 : -1; }
       else if (tags.includes('buff')) s = (E.g.round >= 4 && (p.weapon || E.heroAtk(p) > 0)) ? 16 : -1;
       else if (tags.includes('draw')) s = (p.hand.length <= 2 || E.heroHp(p) <= 10) ? 18 : -1;
       if (s > 0) acts.push({ s, go: () => E.usePower(p, target) });
@@ -278,7 +288,7 @@
       const d = C[e.c.id];
       let s = -1, target = null;
       const tags = d.tags || [];
-      if (tags.includes('heal')) { target = mostWoundedFriendly(E, d.use.target); s = target && E.maxHpOf(target) - E.hpOf(target) >= (d.heal || 4) ? 8 : -1; }
+      if (tags.includes('heal')) { target = mostWoundedFriendly(E, d.use.target); s = target && E.maxHpOf(target) - E.hpOf(target) + (disOf(E, target) ? 1 : 0) >= (d.heal || 4) ? 8 : -1; }
       else if (tags.includes('dmg')) { const b = bestEnemy(E, p, d.dmg || 4); target = b.t; s = b.s > 6 || E.g.round >= 5 ? b.s : -1; }
       else if (d.aiUse) s = d.aiUse(E, p);
       else if (tags.includes('ramp')) s = p.hand.some(c => C[c.id].cost === E.available(p) + 1) ? 7 : -1;
@@ -448,7 +458,7 @@
       } else if (tags.includes('elusive')) {
         if (hero && (left >= (lenient ? 3 : 5) || left >= hp)) s = left * 1.1 + (left >= hp ? 20 : 0) - cd.cost * 0.4;
       } else if (tags.includes('heal')) {
-        const amt = cd.heal || 4;
+        const amt = (cd.heal || 4) - (disOf(E, d) ? 1 : 0);
         if (left >= hp && hp + amt > left) s = 20 + (d.t === 'hero' ? 10 : 0);
         else if (lenient && left >= hp) s = 1;
       }
@@ -511,7 +521,7 @@
         else if (p.hero.shield === 0 && E.heroHp(p) <= 16) return { p, inst, target: null };
       }
       if (tags.includes('elusive') && harmful && E.heroHp(p) <= 9) return { p, inst, target: null };
-      if (tags.includes('heal')) { const t = E.heroes().filter(h => E.heroHp(h) <= 9).sort((a, b) => E.heroHp(a) - E.heroHp(b))[0]; if (t) return { p, inst, target: E.T.hero(t) }; }
+      if (tags.includes('heal')) { const eh = h => E.heroHp(h) - disOf(E, E.T.hero(h)); const t = E.heroes().filter(h => eh(h) <= 9).sort((a, b) => eh(a) - eh(b))[0]; if (t) return { p, inst, target: E.T.hero(t) }; }
       if (tags.includes('stunAll') && E.minions().filter(t => E.minAtk(t.m) > 0).length >= 2) return { p, inst, target: null };
       if (tags.includes('stun')) { const m = E.minions().filter(t => t.t === 'minion' && E.minAtk(t.m) >= 3).sort((a, b) => E.minAtk(b.m) - E.minAtk(a.m))[0]; if (m) return { p, inst, target: m }; if (E.heroes().some(h => E.heroHp(h) <= 8)) return { p, inst, target: E.T.boss() }; }
     }

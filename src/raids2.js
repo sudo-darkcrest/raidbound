@@ -73,7 +73,7 @@
   tok('sp_spiderling', { name: 'Spiderling', atk: 2, hp: 1, kw: ['ferocity'], race: 'Beast', ai: 'random', art: P('sp_spiderling', 'scarab') });
   tok('sp_venomfang', { name: 'Venomfang Hunter', atk: 2, hp: 3, kw: ['ambush'], race: 'Beast', ai: 'lowest', art: P('sp_venomfang', 'lurker') });
   tok('sp_webspinner', { name: 'Webspinner', atk: 1, hp: 4, race: 'Beast', ai: 'random', art: P('sp_webspinner', 'lurker') });
-  tok('sp_eggsac', { name: 'Egg Sac', atk: 0, hp: 4, race: 'Beast', ai: 'random', text: 'When the Brood hatches, each Egg Sac adds a Spiderling.', art: P('sp_eggsac', 'infernalbrood') });
+  tok('sp_eggsac', { name: 'Egg Sac', atk: 0, hp: 4, aiKill: 4, race: 'Beast', ai: 'random', text: 'When the Brood hatches, each Egg Sac adds a Spiderling.', art: P('sp_eggsac', 'infernalbrood') });
   tok('sp_guardian', { name: 'Brood Guardian', atk: 3, hp: 6, kw: ['guardian'], race: 'Beast', ai: 'lowest', art: P('sp_guardian', 'basilisk') });
   tok('sp_pet', { name: 'Tamed Spiderling', atk: 1, hp: 1, kw: ['ferocity'], race: 'Beast', art: P('sp_spiderling', 'scarab') });
   const eggs = E => E.g.boss.minions.filter(m => m.id === 'sp_eggsac').length;

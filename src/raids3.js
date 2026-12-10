@@ -25,9 +25,9 @@
 
   /* ============================== GREYWATER, THE QUARANTINE CITY ============================== */
   const bite = async (E, t) => { if (t.t === 'hero' || t.t === 'ally') sick(E, t, 1); };
-  tok('pl_rat', { name: 'Plague Rat', atk: 1, hp: 1, kw: ['ferocity'], race: 'Beast', ai: 'random', text: 'Its bite spreads 1 Disease.', onHit: bite, art: P('pl_rat', 'scarab') });
-  tok('pl_penitent', { name: 'Rotting Penitent', atk: 2, hp: 4, race: 'Undead', ai: 'random', text: 'Its blows spread 1 Disease.', onHit: bite, art: P('pl_penitent', 'ghoul') });
-  tok('pl_bloat', { name: 'Bloated Corpse', atk: 0, hp: 5, race: 'Undead', ai: 'random', text: 'When destroyed, it bursts: each hero catches 1 Disease.', onDeath: async E => { for (const t of heroTs(E)) sick(E, t, 1); }, art: P('pl_bloat', 'thrall') });
+  tok('pl_rat', { name: 'Plague Rat', atk: 1, hp: 1, aiKill: 3, kw: ['ferocity'], race: 'Beast', ai: 'random', text: 'Its bite spreads 1 Disease.', onHit: bite, art: P('pl_rat', 'scarab') });
+  tok('pl_penitent', { name: 'Rotting Penitent', atk: 2, hp: 4, aiKill: 3, race: 'Undead', ai: 'random', text: 'Its blows spread 1 Disease.', onHit: bite, art: P('pl_penitent', 'ghoul') });
+  tok('pl_bloat', { name: 'Bloated Corpse', atk: 0, hp: 5, aiKill: -6, race: 'Undead', ai: 'random', text: 'When destroyed, it bursts: each hero catches 1 Disease.', onDeath: async E => { for (const t of heroTs(E)) sick(E, t, 1); }, art: P('pl_bloat', 'thrall') });
   tok('pl_knight', { name: 'Plague Knight', atk: 4, hp: 5, race: 'Undead', ai: 'lowest', text: 'Its blows spread 1 Disease.', onHit: bite, art: P('pl_knight', 'revenant') });
 
   RB.RAIDS.plague = {
@@ -47,7 +47,7 @@
     bail: { cost: 1, icon: '⚕', label: 'Plague doctor', verb: 'calls the plague doctor', title: 'Pay 1 resource to cure 2 Disease from your most diseased character. Once per turn.', cant: 'No one on your side is diseased.',
       can: (E, p) => myChars(E, p).some(t => E.diseaseOf(t) > 0),
       run: async (E, p) => { const t = myChars(E, p).sort((a, b) => E.diseaseOf(b) - E.diseaseOf(a))[0]; E.log(`${E.pdef(p).name} calls the plague doctor.`, 'def'); E.cure(t, 2); },
-      aiScore: (E, p, reserve) => { const tot = myChars(E, p).reduce((s, t) => s + E.diseaseOf(t), 0), me = E.diseaseOf(E.heroT(p)); return me >= 2 ? 6 + me : tot >= 2 ? 3 : tot && E.available(p) - 1 >= reserve ? 0.6 : -1; } },
+      aiScore: (E, p, reserve) => { const tot = myChars(E, p).reduce((s, t) => s + E.diseaseOf(t), 0), me = E.diseaseOf(E.heroT(p)); return me >= 1 ? 8 + me : tot >= 1 ? 5 : -1; /* cure early: every stack hurts every turn (sim: +2-4% wins) */ } },
     bossTurn: async E => {
       const r = E.g.round; if (r < 12) return;
       const k = Math.min(4, 1 + Math.floor((r - 12) / 2));
