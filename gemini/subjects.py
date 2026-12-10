@@ -283,7 +283,7 @@ COS = {
 # #97 redo (Nov 8, 2026): the user asked to redo Root Crush, Firebomb Barrage and the Vault cards so they fit together.
 # The Vault set is anchored on a repainted Iron Sentinel (the old painting has the real word "AEGIS" on its chest).
 # #98 done Nov 9, 2026: all 11 repainted (thw_crush, bfw_firebombs, sentinel and the 8 vis_ cards). Put ids back here to ask for another redo.
-REDO = []  # heroicstrike repainted Nov 10 (#120, Gemini edit) · vis_lockdown redone Nov 9 (ChatGPT painting, colours matched to the Vault set)
+REDO = ['ub_oldcoil']  # heroicstrike repainted Nov 10 (#120, Gemini edit) · vis_lockdown redone Nov 9 (ChatGPT painting, colours matched to the Vault set)
 # #120 (Nov 10, 2026): Valiant Blow's glowing arc is a big crescent in front of the knight that doesn't come from his sword
 # (the blade is still raised). An edit of the current painting: drop the arc, make the blade itself glow.
 REDO_EDIT = {
@@ -605,7 +605,7 @@ S.update({
 # ---- The Serpent Sun Temple ----
 'boss_ssolune': (NST, SSO + ', coiled around a golden altar in the great hall of the temple and rearing up to face the viewer, sunbeams falling through the cracked ceiling. Its whole body in view' + _SIDES),
 'ub_sszarith': (NST, 'Sszarith the Snake-Priest, a robed priest with a serpent\'s head and golden jewellery, holding a staff topped with a gold snake, charming vipers on the temple steps' + _SIDES),
-'ub_oldcoil': (NST, 'Old Coil the Great Constrictor, an enormous green and bronze snake as thick as a tree trunk coiled around stone temple pillars, its head lowered to strike'),
+'ub_oldcoil': (NST, 'Old Coil the Great Constrictor, an enormous green and bronze snake as thick as a tree trunk, wrapped around ONE single carved stone pillar in the middle of the picture. It is ONE snake with ONE continuous body that can be traced without a break from its head to its single tail tip: the body wraps twice around the pillar in two separate, clearly spaced spiral loops, each loop going plainly in front of the pillar and then behind it, with a visible gap of stone between the loops, so the coils never touch, overlap or melt into one another. Below the lowest loop the body comes down to the floor and ends in ONE tapering tail tip lying on the flagstones, fully visible. From the top loop the neck curves out toward the viewer and the large head is lowered in front of the pillar, jaws open and ready to strike. The body is the same thickness all the way along and only narrows at the tail; the scale pattern runs in one direction along it. No second head, no second tail, no loose body ends, no body parts disappearing behind something and reappearing where they could not connect, no other snakes'),
 'd_cultist': (NST, 'a masked serpent cultist in green and gold robes with a curved dagger, standing among temple ruins' + _SIDES),
 'd_viper': (NST, 'a bright green temple viper with gold markings rearing up to strike on a mossy stone step'),
 'd_jade': (NST, 'a stone guardian statue carved from green jade come to life, with a spear and a serpent helmet, cracking free of its pedestal' + _SIDES),
