@@ -12995,7 +12995,7 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
   const SAVE_KEY = 'raidbound.save.v1', ACCT_KEY = 'raidbound.acct';
   // the accounts server's public address (Tailscale Funnel on the DL380). A tester can point at another one with
   // localStorage 'raidbound.acctUrl'. Empty = accounts are switched off and nothing below shows.
-  RB.ACCOUNT_URL = RB.ACCOUNT_URL || '';
+  RB.ACCOUNT_URL = RB.ACCOUNT_URL || 'https://kilo04.tail14c65d.ts.net'; // Tailscale Funnel on the DL380 (kilo04)
   const base = () => { try { return localStorage.getItem('raidbound.acctUrl') || RB.ACCOUNT_URL; } catch (e) { return RB.ACCOUNT_URL; } };
   const on = () => !!base();
   let acct = {};
