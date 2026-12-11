@@ -682,5 +682,10 @@
  "fd_maul": "47ba1911-4c92-4723-a8b1-f1dd608095ab",
  "bk_shakedown": "c4d3f39c-c914-4002-9dca-ada7016f4436",
  "tc_glamour": "79f8293c-e12b-4575-8edd-18612204e0ae",
- "sp_wrap": "bf3d28e4-eaae-4158-a5c2-739ba0f73910"
+ "sp_wrap": "bf3d28e4-eaae-4158-a5c2-739ba0f73910",
+ "st_coil": "764d1812-0b44-45a0-a0c9-70b5f91ec0de",
+ "bk_snare": "f85deaa6-f632-439e-8a4f-f2782544ffb7",
+ "sp_webcutter": "af09ea24-faaa-4696-97d8-239664f66edf",
+ "ae_dive": "602522f1-88a9-4d00-946b-2dfea96873d8",
+ "ae_shriek": "bb739fe3-dae7-4228-b90f-3fd2eaafcf5e"
 }

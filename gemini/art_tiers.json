@@ -17,14 +17,11 @@
   "pl_weakness",
   "pl_pustules",
   "ae_gale",
-  "ae_dive",
-  "ae_shriek",
   "gg_frenzy",
   "tc_bewitch",
   "tc_sleep",
   "st_venom",
   "st_shed",
-  "sp_webcutter",
   "sp_nest",
   "my_cocoon",
   "d_archer"
@@ -39,12 +36,10 @@
   "sp_tamed",
   "sp_hermit",
   "sp_antivenom",
-  "bk_snare",
   "d_mirror",
   "tc_dance",
   "gg_madness",
-  "gg_engulf",
-  "st_coil"
+  "gg_engulf"
  ],
  "replace_later": {
   "sp_torch": "torch looks like a flamethrower",
