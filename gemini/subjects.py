@@ -686,3 +686,21 @@ for _k, _v in _RW.items():
     S[_k] = (S[_k][0], _v)
 SC_REF = {'sp_bite': 'boss_vexxara', 'sp_cocoon': 'boss_vexxara', 'pl_touch': 'boss_rotweald', 'pl_pyre': 'boss_rotweald', 'fd_maul': 'boss_hrimgar',
           'bk_gold': 'boss_varro', 'd_mirror': 'boss_maelis', 'tc_glamour': 'boss_maelis', 'st_venom': 'boss_ssolune', 'st_shed': 'boss_ssolune', 'st_coil': 'ub_oldcoil'}
+
+# ---- Dec 10 2026 (2): anatomy pass after the one-legged snare victim and the flying-cards harpy ----
+_RW2 = {
+ 'bk_snare': "a rope snare has caught a warrior by the right ankle and yanked him upside down in a stone corridor: a single rope runs straight down from a ceiling beam to a loop around his right ankle, so his right leg points straight up; his left leg is bent at the knee and hangs loose beside it. He has two separate legs, each with exactly one boot. His two arms dangle toward the floor, where his sword has fallen",
+ 'ae_shriek': "a harpy (a woman's head and feathered upper body, two large feathered wings instead of arms, two scaly bird legs with talons) perched on a rock on the left, screaming toward the right; rings of sound ripple out from her mouth and hit an adventurer on the right, who faces her, wincing, clutching his ears with both hands; the scream has made him drop his sword, which lies at his feet",
+ 'pl_fever': "a feverish adventurer sitting up on a straw bed, sweating and shivering with a blanket around his shoulders, too weak to hold his sword, which has slipped from his hand onto the floor beside the bed; faint ghostly shapes swirl in green air above him",
+ 'gg_madness': "in a mushroom cave an armoured dwarf with glowing golden eyes swings his axe overhead with both hands at his own friend, a human warrior; the two face each other. The human steps back in shock with his round shield strapped on his left forearm and held up in front of him, his left hand hidden behind the shield gripping its handle, and his right hand open at his side; no other hands",
+ 'sp_web': "a knight caught in one huge sticky spider web strung between two cave pillars, seen from the front: his two arms and two legs are spread and stuck to the thick silk strands, his sword stuck to the web beside him, and he strains to pull free; at the top of the picture the long black legs of a giant spider reach down along the web; the web is one clear shape with strands running from pillar to pillar",
+ 'bk_pit': "a stone corridor in a bandit keep seen from the side: a trapdoor in the floor has swung open downward and an adventurer is falling feet first through the opening toward iron spikes at the bottom of the pit, his two arms flung up, his torch falling beside him",
+ 'fd_freeze': "a warrior and his grey wolf companion (one wolf, four legs) standing side by side mid-stride on a snowy path, both inside one solid block of clear blue ice, their shapes visible through it; frost spreads across the ground around the block",
+ 'pl_seal': "two soldiers boarding up a house door: one holds a heavy wooden plank across the door with both hands; the other holds a nail against the plank with his left hand and swings a hammer with his right hand; a green circle is painted on the door; behind them a foggy street of doors already boarded up",
+ 'pl_pustules': "a hulking plague ghoul (two arms, two legs) seen from behind and to the side, glowing green pustules on its hunched back bursting into puffs of sickly gas; in front of it two adventurers cover their faces with their arms; not gory",
+ 'tc_sleep': "four adventurers asleep among the roses of a moonlit fey garden, each lying separately on the grass a little apart from the others, their weapons beside them, sparkling sleep dust drifting down over them",
+ 'tc_dance': "four adventurers in armour, each one separate, dancing helplessly in the middle of a ballroom while elegant fey nobles watch from the sides, the adventurers' faces exhausted, under a violet chandelier",
+}
+for _k, _v in _RW2.items():
+    S[_k] = (S[_k][0], _v)
+ANATOMY = 'Correct anatomy: every person has exactly two arms, two hands, two legs and two feet; every animal has its correct number of legs; no extra, missing, merged or floating body parts.'

@@ -1,48 +1,9 @@
 {
  "2_credit": [],
  "8_credit": [
-  "sp_o_bonds",
-  "sp_o_still",
-  "pl_o_fever",
-  "sp_web",
-  "sp_fangs",
-  "sp_drop",
-  "sp_paralyze",
-  "sp_acid",
-  "bk_pit",
-  "fd_freeze",
-  "pl_fever",
-  "pl_seal",
-  "pl_leeches",
-  "pl_weakness",
-  "pl_pustules",
-  "ae_gale",
-  "gg_frenzy",
-  "tc_bewitch",
-  "tc_sleep",
-  "st_venom",
-  "st_shed",
-  "sp_nest",
-  "my_cocoon",
-  "d_archer"
+  "pl_seal"
  ],
  "8_credit_after_portrait": [],
- "gemini_page": [
-  "sp_bite",
-  "sp_cocoon",
-  "pl_touch",
-  "pl_pyre",
-  "bk_gold",
-  "sp_tamed",
-  "sp_hermit",
-  "sp_antivenom",
-  "d_mirror",
-  "tc_dance",
-  "gg_madness",
-  "gg_engulf"
- ],
- "replace_later": {
-  "sp_torch": "torch looks like a flamethrower",
-  "pl_purge": "the fire coming out looks odd"
- }
+ "gemini_page": [],
+ "replace_later": {}
 }
