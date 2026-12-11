@@ -266,8 +266,52 @@
 
   /* ---------------- collection ---------------- */
   U.collection = function (startView) {
-    let set = 'all', view = startView === 'decks' ? 'decks' : 'cards', newHero = '';
-    const viewSeg = () => `<span class="seg colview"><button class="${view === 'cards' ? 'on' : ''}" data-view="cards">Cards</button><button class="${view === 'decks' ? 'on' : ''}" data-view="decks">Decks (${DK.list().length})</button></span>`;
+    let set = 'all', view = startView === 'decks' || startView === 'bosses' ? startView : 'cards', newHero = '', bossSel = '';
+    const viewSeg = () => `<span class="seg colview"><button class="${view === 'cards' ? 'on' : ''}" data-view="cards">Cards</button><button class="${view === 'decks' ? 'on' : ''}" data-view="decks">Decks (${DK.list().length})</button><button class="${view === 'bosses' ? 'on' : ''}" data-view="bosses">Bosses</button></span>`;
+    /* user: a page for each boss with every card that belongs to it (boss deck, omens, minions, treasure) */
+    function bossMinions(r) {
+      const TK = RB.TOKENS, seen = new Set(), out = [], visited = new Set();
+      const add = id => { if (!TK[id] || C[id] || seen.has(id)) return; seen.add(id); out.push(id); scan(TK[id], 0); };
+      const scanFn = f => { if (f.summons) add(f.summons); for (const m of String(f).matchAll(/summonMinion\(\s*['"](\w+)['"]/g)) add(m[1]); };
+      const scan = (o, dep) => { if (!o || dep > 5) return; if (typeof o === 'function') return scanFn(o); if (typeof o !== 'object' || visited.has(o)) return; visited.add(o);
+        for (const k in o) { if (k === 'art' || k === 'lore' || k === 'deck' || k === 'omens' || k === 'treasure' || k === 'mythic') continue; scan(o[k], dep + 1); } };
+      const BC = RB.BOSSCARDS;
+      scan(r, 0); for (const [id] of r.deck || []) scan(BC[id], 0); for (const id of r.omens || []) scan(BC[id], 0);
+      return out;
+    }
+    function drawBosses() {
+      const raids = Object.values(R), duns = Object.values(RB.DUNGEONS || {}), all = [...raids, ...duns];
+      if (!bossSel || !all.find(r => r.id === bossSel)) bossSel = raids[0].id;
+      const r = all.find(x => x.id === bossSel), BC = RB.BOSSCARDS;
+      const img = x => U.art(x.art, (x.dungeon ? 'dun:' : 'raid:') + x.id);
+      const pick = x => `<button class="bpick ${x.id === bossSel ? 'on' : ''}" data-boss="${x.id}" title="${esc(x.boss)}"><img alt="" src="${img(x)}"><span><b>${esc(x.short)}</b><small>${esc(x.difficulty)}</small></span></button>`;
+      const slot = (id, n, note) => `<div class="slot cardslot">${n > 1 ? `<span class="count">${n}</span>` : ''}${U.cardHTML(id)}${note ? `<div class="owned">${note}</div>` : ''}</div>`;
+      const deckN = {}; for (const [id, n] of r.deck || []) if (BC[id]) deckN[id] = (deckN[id] || 0) + n;
+      const deckIds = Object.keys(deckN), deckTot = deckIds.reduce((a, id) => a + deckN[id], 0);
+      const omN = {}; for (const id of r.omens || []) if (BC[id]) omN[id] = (omN[id] || 0) + 1;
+      const mins = bossMinions(r), tre = (r.treasure || []).filter(id => C[id]), myth = (r.mythic || []).filter(id => C[id]);
+      const stages = (r.stages || []).filter(st => !st.main && st.boss);
+      const own = id => { const o = save.owned[id] || 0; return o ? `You own ${o}` : 'Not found yet'; };
+      const sec = (title, sub, body) => body ? `<h3 class="sec">${title}</h3>${sub ? `<p class="sub bsub">${sub}</p>` : ''}<div class="pool colpool bosspool">${body}</div>` : '';
+      const cos = r.reward && RB.COSMETICS && RB.COSMETICS[r.reward];
+      const el = U.show('collection', `<div class="page"><div class="pagehead"><h2>Collection</h2>${viewSeg()}<span class="sp"></span><span class="chip">${raids.length} raids · ${duns.length} dungeons</span></div>
+        <h3 class="sec">Raids</h3><div class="bpicks">${raids.map(pick).join('')}</div>
+        ${duns.length ? `<h3 class="sec">Dungeons</h3><div class="bpicks">${duns.map(pick).join('')}</div>` : ''}
+        <div class="bossview" style="--lc:${r.theme || '#c9a25a'}"><img class="bart" alt="" src="${img(r)}"><div class="binfo">
+          <h2>${esc(r.boss)}</h2><div class="sub">${esc(r.name)} · ${esc(r.difficulty)} · strikes for ${r.strike}${r.retaliation ? ` · melee attackers take ${r.retaliation} back` : ''}</div>
+          <p>${esc(r.intro || '')}</p>${(() => { const t = r.dungeon ? ((save.dclears || {})[r.id] && U.dungeonClearText ? U.dungeonClearText(r.id) : '') : U.raidWinsText(r.id); return t ? `<p class="okmsg">${esc(t)}</p>` : ''; })()}
+          ${(r.rules || []).length ? `<ul class="rules">${r.rules.map(x => `<li><b>${esc(x.name)}:</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''}</div></div>
+        ${stages.length ? `<h3 class="sec">Bosses before ${esc(r.short)}</h3><div class="bstages">${stages.map(st => `<div class="bstage"><img alt="" src="${U.art(st.art, 'stage:' + r.id + ':' + st.short)}"><div><b>${esc(st.boss)}</b><p>${esc(st.intro || '')}</p>${st.rule ? `<p class="sub"><b>${esc(st.rule.name)}:</b> ${esc(st.rule.text)}</p>` : ''}</div></div>`).join('')}</div>` : ''}
+        ${sec(`Boss deck <small>${deckTot} cards</small>`, `The cards ${esc(r.short)} plays. The number in the corner is how many copies are in the deck.`, deckIds.map(id => slot(id, deckN[id])).join(''))}
+        ${sec('Omens', `Omens are shown above ${esc(r.short)} before they happen.`, Object.keys(omN).map(id => slot(id, omN[id])).join(''))}
+        ${sec('Minions', `Creatures that ${esc(r.short)} can bring into the fight.`, mins.map(id => slot(id, 0)).join(''))}
+        ${sec('Treasure', `Cards you can win by beating ${esc(r.short)}.`, tre.map(id => slot(id, 0, own(id))).join(''))}
+        ${sec('Mythic treasure', `Only won by beating ${esc(r.short)} on Mythic.`, myth.map(id => slot(id, 0, own(id))).join(''))}
+        ${cos ? `<h3 class="sec">Reward</h3><div class="bstages"><div class="bstage">${U.cosImg(r.reward) ? `<img alt="" src="${U.cosImg(r.reward)}">` : ''}<div><b>${esc(cos.name)}</b><p>${esc(cos.desc || '')}</p><p class="sub">${U.ownsCos(r.reward) ? 'You have it.' : 'Clear the dungeon to earn it.'}</p></div></div></div>` : ''}
+      </div>`);
+      el.onclick = e => { const v = e.target.closest('[data-view]'); if (v) { view = v.dataset.view; return draw(); } const b = e.target.closest('[data-boss]'); if (b) { bossSel = b.dataset.boss; drawBosses(); const bv = $('.bossview', el); if (bv) bv.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+      hoverPreview(el);
+    }
     // #134: build, name and assign decks without starting a raid
     function drawDecks() {
       const list = DK.list(), heroes = Object.values(H).filter(x => U.heroOpen(x.id));
@@ -310,6 +354,7 @@
     const sets = { all: 'All cards', core: 'Core set', ember: 'Emberfall packs', frost: 'Frostwing packs', void: 'Voidshade packs', armory: 'The Armory packs', wild: 'Wildbloom packs', sun: 'Sunscorch packs', ogre: 'Ogre\'s Larder treasure', crypt: 'Crypt treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure', molten: 'Molten Spire treasure', tide: 'Sunken Cathedral treasure', loot: 'Loot cards' };
     function draw() {
       if (view === 'decks') return drawDecks();
+      if (view === 'bosses') return drawBosses();
       const inCol = (d, k) => k === 'all' || d.set === k || d.pack === k || (k === 'core' && d.set === 'grandcore'); // #161: Grand Core cards sit in the Core set
       const colRank = d => d.set === 'grandcore' ? 2 : d.set === 'core' ? 1 : 0; // #161: Grand Core cards come last in the Core set, after a divider
       const list = Object.values(C).filter(d => inCol(d, set)).sort((a, b) => colRank(a) - colRank(b) || a.type.localeCompare(b.type) || a.cost - b.cost);

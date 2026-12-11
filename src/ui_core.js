@@ -284,7 +284,7 @@
   // #164: arrows, arrow keys or a swipe step through the other cards on the same screen
   U.zoomCard = function (id, opts) {
     opts = opts || {};
-    if (!id || !(RB.CARDS[id] || RB.TOKENS[id])) return;
+    if (!id || !(RB.CARDS[id] || RB.TOKENS[id] || RB.BOSSCARDS[id])) return;
     U.hidePreview(); U.closeZoom();
     const list = opts.list && opts.list.length ? opts.list : [{ id, holo: !!opts.holo }];
     let i = opts.index != null ? opts.index : Math.max(0, list.findIndex(x => x.id === id));

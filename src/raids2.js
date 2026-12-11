@@ -187,7 +187,7 @@
   /* ============================== DUNGEONS ============================== */
   const dtok = (id, o) => { o.id = id; TK[id] = o; };
   const dcard = (id, o) => { o.id = id; o.dungeonCard = true; BC[id] = o; };
-  const summon = (tid, k) => async E => E.summonMinion(tid, k || 1);
+  const summon = (tid, k) => Object.assign(async E => E.summonMinion(tid, k || 1), { summons: tid });
   const D0 = RB.DUNGEONS.thornwood;
 
   /* ---- Ravenhold Keep: fight from the gate to the treasure vault ---- */

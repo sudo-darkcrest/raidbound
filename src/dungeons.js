@@ -8,7 +8,7 @@
   const glow = (x, y, r, c, op) => ['glow', { x, y, r, c, op: op == null ? 0.5 : op }];
   const tok = (id, o) => { o.id = id; TK[id] = o; };
   const card = (id, o) => { o.id = id; o.dungeonCard = true; BC[id] = o; };
-  const summon = (tid, k) => async E => E.summonMinion(tid, k || 1);
+  const summon = (tid, k) => Object.assign(async E => E.summonMinion(tid, k || 1), { summons: tid });
 
   RB.DUNGEON_MODES = {
     novice: { name: 'Novice', level: 1, first: false, text: 'Heroes go first. The dungeon starts at level 1.' },
