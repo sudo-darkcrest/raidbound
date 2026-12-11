@@ -124,14 +124,16 @@ const cleanParty = p => p && /^[A-Z0-9]{5}$/.test(String(p.code || '')) ? { code
 /* ---------- ranked 1v1 ---------- */
 const RANKS = [[1550, 'Diamond'], [1400, 'Platinum'], [1250, 'Gold'], [1100, 'Silver'], [0, 'Bronze']];
 const rankOf = r => RANKS.find(([m]) => r >= m)[1];
-const REWARDS = { Bronze: { gold: 100, cos: [] }, Silver: { gold: 200, cos: [] }, Gold: { gold: 350, cos: ['back_laurel'] }, Platinum: { gold: 500, cos: ['back_laurel', 'board_arena'] }, Diamond: { gold: 800, cos: ['back_laurel', 'board_arena', 'back_diamond'] } };
+const REWARDS = { Bronze: { gold: 100, cos: [] }, Silver: { gold: 200, cos: [] }, Gold: { gold: 350, cos: ['back_laurel'] }, Platinum: { gold: 500, cos: ['back_laurel', 'board_arena'] }, Diamond: { gold: 800, cos: ['back_laurel', 'board_arena'] } };
+const CHAMP_COS = 'back_diamond'; // the season's #1 player (Diamond Crest)
 const MIN_GAMES = 5, PENDING_MS = 10 * 60e3;
 const seasonNow = () => new Date().toISOString().slice(0, 7); // a season is a calendar month
 const RFILE = () => path.join(DATA, 'ranked.json');
 function ranked() {
   const R = readJson(RFILE()) || { season: seasonNow(), players: {}, matches: {}, past: {} };
   if (R.season !== seasonNow()) { // new month: last season's standings are kept for rewards, ratings move halfway back to 1000
-    R.past[R.season] = Object.fromEntries(Object.entries(R.players).filter(([, p]) => p.g >= MIN_GAMES).map(([k, p]) => [k, { r: p.r, rank: rankOf(p.r), name: p.name, g: p.g }]));
+    const fin = Object.entries(R.players).filter(([, p]) => p.g >= MIN_GAMES).sort((a, b) => b[1].r - a[1].r);
+    R.past[R.season] = Object.fromEntries(fin.map(([k, p], i) => [k, { r: p.r, rank: rankOf(p.r), name: p.name, g: p.g, champ: i === 0 }]));
     const keep = Object.keys(R.past).sort().slice(-6); R.past = Object.fromEntries(keep.map(k => [k, R.past[k]]));
     for (const p of Object.values(R.players)) { p.r = Math.round(1000 + (p.r - 1000) / 2); p.w = 0; p.l = 0; p.g = 0; }
     R.season = seasonNow();
@@ -361,7 +363,7 @@ const routes = {
       const R = ranked(); settle(R); writeJson(RFILE(), R);
       const k = keyOf(a.rec.name), me = R.players[k] || { r: 1000, w: 0, l: 0, g: 0 };
       const soc = socialOf(a.rec.name), claimed = soc.claimed || {};
-      const owed = Object.entries(R.past).filter(([s, t]) => t[k] && !claimed[s]).map(([s, t]) => ({ season: s, rank: t[k].rank, rating: t[k].r, ...REWARDS[t[k].rank] }));
+      const owed = Object.entries(R.past).filter(([s, t]) => t[k] && !claimed[s]).map(([s, t]) => { const w = REWARDS[t[k].rank]; return { season: s, rank: t[k].rank, rating: t[k].r, champ: !!t[k].champ, gold: w.gold, cos: t[k].champ ? [...w.cos, CHAMP_COS] : w.cos }; });
       const pos = Object.values(R.players).filter(p => p.g > 0).sort((x, y) => y.r - x.r).findIndex(p => p === me) + 1;
       return [200, { season: R.season, rating: me.r, w: me.w, l: me.l, g: me.g, rank: rankOf(me.r), place: pos || null, minGames: MIN_GAMES, rewards: owed, ranks: RANKS.map(([m, n]) => ({ min: m, name: n, reward: REWARDS[n] })) }];
     });
@@ -371,7 +373,7 @@ const routes = {
     return withLock(SOCIAL, async () => {
       const R = ranked(), k = keyOf(a.rec.name), soc = socialOf(a.rec.name); soc.claimed = soc.claimed || {};
       const owed = Object.entries(R.past).filter(([s, t]) => t[k] && !soc.claimed[s]);
-      const out = owed.map(([s, t]) => { soc.claimed[s] = Date.now(); return { season: s, rank: t[k].rank, ...REWARDS[t[k].rank] }; });
+      const out = owed.map(([s, t]) => { soc.claimed[s] = Date.now(); const w = REWARDS[t[k].rank]; return { season: s, rank: t[k].rank, champ: !!t[k].champ, gold: w.gold, cos: t[k].champ ? [...w.cos, CHAMP_COS] : w.cos }; });
       putSocial(a.rec.name, soc);
       return [200, { rewards: out }];
     });

@@ -512,7 +512,7 @@
     // ranked season rewards (handed out by the accounts server at the end of each month)
     back_laurel: { kind: 'back', name: 'Champion\'s Laurel', get: 'ranked:Gold', desc: 'A golden laurel wreath around two crossed swords on deep crimson.' },
     board_arena: { kind: 'board', name: 'The Grand Arena', get: 'ranked:Platinum', desc: 'A torch-lit stone arena floor ringed by banners and a roaring crowd.' },
-    back_diamond: { kind: 'back', name: 'Diamond Crest', get: 'ranked:Diamond', desc: 'A blue-white diamond crest blazing with light on midnight black.' },
+    back_diamond: { kind: 'back', name: 'Diamond Crest', get: 'ranked:Champion', desc: 'A blue-white diamond crest blazing with light on midnight black. Only the season\'s champion earns it.' },
     // the user's achievement rewards (Dec 11): five card backs and three tables
     back_archive: { kind: 'back', name: 'The Grand Archive', get: 'collectall', desc: 'A great open tome ringed by every kind of card, bound in gold.' },
     back_mythic: { kind: 'back', name: 'Mythic Crown', get: 'mythicall', desc: 'A violet-flamed crown above crossed blades, for those who beat every raid on Mythic.' },

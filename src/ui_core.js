@@ -110,6 +110,7 @@
     if (k === 'dlegendall') { const l = Object.keys(RB.DUNGEONS || {}), n = l.filter(x => (((save.dclearsBy || {})[x] || {}).legendary || 0) > 0).length; return `Clear every dungeon on Legendary (${n}/${l.length})`; }
     if (k === 'rankpeak') return `Reach Diamond rank (1550 rating) in Ranked 1v1${save.rankPeak ? ` (your best: ${save.rankPeak})` : ''}`;
     if (k === 'gold') return `Have ${(+r).toLocaleString()} gold at once (you have ${(save.gold || 0).toLocaleString()})`;
+    if (k === 'ranked' && r === 'Champion') return 'Finish a ranked season as #1 on the ladder (Social → Ranked)';
     if (k === 'ranked') return `Finish a ranked season at ${r} rank or higher (Social → Ranked)`;
     if (k === 'loot') return c.via ? 'Bonus with the ' + RB.COSMETICS[c.via].name + ' loot code' : 'Redeem its loot code from a treasure pack';
     if (k === 'win') return 'Defeat ' + raid.short + ' in ' + raid.name;
