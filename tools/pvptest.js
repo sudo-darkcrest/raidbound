@@ -139,6 +139,7 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
         const r = await Promise.race([run.then(() => 'done'), timer]);
         if (r === 'timeout') { st.stuck++; E.g.over = 'abandon'; continue; }
         st.games++; st.rounds += E.g.round;
+        st.first = st.first || [0, 0]; if (!isFfa && E.g.firstTeam != null) { st.first[E.g.firstTeam]++; if (E.g.winTeam === E.g.firstTeam) st.firstWins = (st.firstWins || 0) + 1; }
         if (E.g.winTeam === 0) st.team0++; else if (E.g.winTeam === 1) st.team1++; else if (E.g.winTeam == null) st.none++;
         if (isFfa) { st.seat = st.seat || [0, 0, 0, 0, 0]; st.seat[E.g.winTeam == null ? 4 : E.g.winTeam]++; }
         if (mode === 'race' && E.g.boss.damage >= E.g.boss.maxHp) st.bossWin++;
@@ -150,6 +151,7 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
   }
   console.log('\nsetup         games  team1-wins  team2-wins  nobody  avg-rounds  boss-killed  errors  stuck');
   for (const [k, s] of Object.entries(R)) console.log(k.padEnd(14), String(s.games).padStart(5), String(s.team0).padStart(11), String(s.team1).padStart(11), String(s.none).padStart(7), (s.rounds / Math.max(1, s.games)).toFixed(1).padStart(11), String(s.bossWin).padStart(12), String(s.errors).padStart(7), String(s.stuck).padStart(6));
+  for (const [k, s] of Object.entries(R)) if (s.first && (s.first[0] + s.first[1])) console.log(k, 'went first: Gold', s.first[0], 'Silver', s.first[1], '· first side won', s.firstWins || 0, 'of', s.games);
   for (const [k, s] of Object.entries(R)) if (s.seat) console.log(k, 'wins by seat 1..4 / nobody:', s.seat.join(' '));
   for (const [k, s] of Object.entries(R)) if (s.bossLeft != null) console.log(k, 'boss health left at the end:', Math.round(s.bossLeft / s.games * 100) + '%');
   for (const [k, s] of Object.entries(R)) if (s.fatigue) console.log(k, 'reached Arena fatigue in', s.fatigue, 'of', s.games);

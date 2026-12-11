@@ -29,7 +29,7 @@
     rules: [{ name: 'Player vs player', text: 'Two teams fight until every hero on one side has fallen. Attacks go at enemy heroes and allies; Bulwark allies can cover their teammates and React cards still answer attacks. Cards that hit minions hit enemy allies instead, and cards that hit the boss hit an enemy hero.' },
       { name: 'Arena fatigue', text: 'From round 12 each hero loses 2 health at the start of their turn, then 4, then 6, and so on. Wards and armor can\'t stop it, so every duel ends.' },
       { name: 'Dampening', text: 'All healing in the Arena is halved (rounded up).' },
-      { name: 'Going second', text: 'Heroes on the team that goes second draw an extra card and get +1 resource on their first turn.' },
+      { name: 'Going second', text: 'A coin flip decides which team goes first. Heroes on the team that goes second draw an extra card and get +1 resource on their first turn.' },
       { name: 'Raid-only cards', text: 'Mythic raid cards do nothing in the Arena. They can still be played as resources.' }] };
   RB.BASIC_ATK = { warrior: 2, rogue: 2, ranger: 2, paladin: 2, mage: 1, priest: 1 }; // a hero's basic attack, by class
   RB.newGame = function (cfg, hooks) {
@@ -159,7 +159,8 @@
     const raceStandings = () => { const by = {}; for (const p of g.players) { const t = by[p.team] = by[p.team] || { team: p.team, dmg: 0, players: [] }; t.dmg += p.stats.bossDmg || 0; t.players.push(p); }
       return Object.values(by).sort((a, b) => (b.team === g.blowTeam) - (a.team === g.blowTeam) || b.dmg - a.dmg); };
     // free-for-all: the first seat moves one place along each round, so nobody always goes first or always goes last
-    const seatPos = i => FFA ? (i - (g.rot || 0) + g.players.length) % g.players.length : i;
+    // PvP turn order: seats in order starting from g.rot (a coin flip at the start; in a free-for-all it moves one seat each round)
+    const seatPos = i => TEAMS ? (i - (g.rot || 0) + g.players.length) % g.players.length : i;
     const firstSeat = () => { const live = g.players.filter(p => !p.hero.dead); if (!live.length) return -1; return live.reduce((a, b) => seatPos(b.idx) < seatPos(a.idx) ? b : a).idx; };
     const nextSeat = cur => { const live = g.players.filter(p => !p.hero.dead && seatPos(p.idx) > seatPos(cur)); return live.length ? live.reduce((a, b) => seatPos(b.idx) < seatPos(a.idx) ? b : a).idx : -1; };
     const teamName = k => { if (FFA) { const q = g.players.find(x => x.team === k); return q ? pdef(q).name : 'Hero ' + (k + 1); } return RB.TEAM_NAMES[k] || ('Team ' + (k + 1)); };
@@ -827,7 +828,7 @@
       await H.anim('turn', { p: p.idx, name: p.name, hero: pdef(p).name });
       log(`— ${pdef(p).name}'s turn (round ${g.round}) —`, 'turn');
       // #PvP: going second is a disadvantage, so the second team's heroes draw an extra card on their first turn
-      if (TEAMS && g.round === 1 && (FFA ? false : p.team !== g.players[0].team) && RB.PVP_SECOND_BONUS !== 0) { log(`${pdef(p).name} goes second: draws an extra card and gets +1 resource this turn.`, 'def'); await draw(p, 1); p.tempRes += 1; }
+      if (TEAMS && g.round === 1 && (FFA ? false : p.team !== g.firstTeam) && RB.PVP_SECOND_BONUS !== 0) { log(`${pdef(p).name} goes second: draws an extra card and gets +1 resource this turn.`, 'def'); await draw(p, 1); p.tempRes += 1; }
       if (p.hero.stunNext) { p.hero.stunNext = false; p.hero.ex = true; log(`${pdef(p).name} is stunned and can't attack this turn.`, 'loss'); }
       await draw(p, g.drawPerTurn);
       // Arena fatigue goes straight past wards and armor (otherwise a well-armored hero could hold out forever)
@@ -865,7 +866,7 @@
       g.stats.turns++;
       let nxt = g.turn + 1;
       while (nxt < g.players.length && g.players[nxt].hero.dead) nxt++;
-      if (FFA) { nxt = nextSeat(g.turn); if (nxt < 0) nxt = g.players.length; }
+      if (TEAMS) { nxt = nextSeat(g.turn); if (nxt < 0) nxt = g.players.length; }
       if (nxt >= g.players.length) { if (DUEL) await roundEnd(); else await bossTurn(); return; }
       g.turn = nxt;
       await startHeroTurn();
@@ -885,7 +886,7 @@
         for (const p of order) { await checkDeath(T.hero(p), {}); if (g.over) return; }
       }
       if (FFA) g.rot = ((g.rot || 0) + 1) % g.players.length;
-      g.turn = FFA ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
+      g.turn = TEAMS ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
       H.update();
       await startHeroTurn();
     }
@@ -1089,7 +1090,7 @@
         for (const p of order) { await checkDeath(T.hero(p), {}); if (g.over) return; }
       }
       if (FFA) g.rot = ((g.rot || 0) + 1) % g.players.length;
-      g.turn = FFA ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
+      g.turn = TEAMS ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
       H.update();
       await startHeroTurn();
     }
@@ -1231,6 +1232,13 @@
       playResource, canResource, spareLeft, discardCard, playCard, unearth: (p, inst, target) => playCard(p, inst, target, { unearth: true }), attack, usePower, completeQuest, useLocation, useItem, endHeroTurn,
       start: async () => { log(FFA ? `Free-for-all${RACE ? ` on ${raid.name}` : ' in the Arena'}: ${g.players.map(pdef).map(d => d.name).join(', ')}. ${RACE ? `Land the killing blow on ${raid.short} to win. Knocking out your rivals isn't enough; if nobody beats the boss, the most damage to it wins.` : 'The last hero standing wins.'}` : DUEL ? `The duel in the Arena begins: ${teamName(0)} against ${teamName(1)}.` : RACE ? `The race on ${raid.name} begins: ${teamName(0)} against ${teamName(1)}, and ${raid.short} against everyone.` : D ? `The party enters ${raid.name}.` : `The raid on ${raid.name} begins.`, 'turn'); for (const p of g.players) await draw(p, openHand(p)); // (heroes no longer start with 2 free resources from the war chest)
         if (raid.setup) await raid.setup(api); H.update(); g.turn = 0;
+        if (TEAMS) { // fair start: a coin flip from the game's shared seed decides who goes first (the same on every computer)
+          g.rot = FFA ? Math.floor(rnd() * g.players.length) : (rnd() < 0.5 ? 0 : 1);
+          g.turn = firstSeat(); g.firstTeam = g.players[g.turn].team;
+          const who = FFA ? pdef(g.players[g.turn]).name : `The ${teamName(g.firstTeam)} team`;
+          log(`Coin flip: ${who} goes first.${FFA ? ' The first seat moves along one place every round.' : ` The ${teamName(1 - g.firstTeam)} team goes second, so it draws an extra card and gets +1 resource on its first turn.`}`, 'turn');
+          await H.anim('banner', { text: `Coin flip: ${who} goes first`, kind: 'turn' });
+        }
         { const st = stageNow(); if (st) { log(`${st.boss} blocks the way.${st.rule ? ` ${st.rule.name}: ${st.rule.text}` : ''}`, 'boss'); if (st.rule && st.rule.onEnter) await st.rule.onEnter(api); H.update(); } }
         for (const p of g.players) { const q = perk(p); if (!q) continue;
           log(`${pdef(p).name}'s companion, ${petName(p)}: ${q.text}`, 'def');
