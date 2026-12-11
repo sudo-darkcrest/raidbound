@@ -155,6 +155,9 @@
     const shrouded = p => p.hero.elusive && !(g.boss && g.boss.enrage);
     /* free-for-all: every hero is their own team, named after the hero */
     const FFA = !!cfg.ffa && TEAMS;
+    // boss race standings: the killing blow first, then everyone by damage dealt to the boss
+    const raceStandings = () => { const by = {}; for (const p of g.players) { const t = by[p.team] = by[p.team] || { team: p.team, dmg: 0, players: [] }; t.dmg += p.stats.bossDmg || 0; t.players.push(p); }
+      return Object.values(by).sort((a, b) => (b.team === g.blowTeam) - (a.team === g.blowTeam) || b.dmg - a.dmg); };
     // free-for-all: the first seat moves one place along each round, so nobody always goes first or always goes last
     const seatPos = i => FFA ? (i - (g.rot || 0) + g.players.length) % g.players.length : i;
     const firstSeat = () => { const live = g.players.filter(p => !p.hero.dead); if (!live.length) return -1; return live.reduce((a, b) => seatPos(b.idx) < seatPos(a.idx) ? b : a).idx; };
@@ -319,7 +322,7 @@
       if (t.t === 'boss') {
         if (raid.stages && g.boss.stage < raid.stages.length - 1) { await nextStage(); return; }
         g.over = 'win';
-        if (RACE) { const k = src && src.p ? src.p : pov() || g.players[g.turn]; g.winTeam = k ? k.team : 0; log(`${raid.boss} has fallen! The ${teamName(g.winTeam)} team lands the killing blow and wins the race!`, 'win'); }
+        if (RACE) { const k = src && src.p ? src.p : pov() || g.players[g.turn]; g.winTeam = k ? k.team : 0; g.blowTeam = g.winTeam; g.raceBy = 'blow'; log(`${raid.boss} has fallen! ${FFA ? teamName(g.winTeam) : 'The ' + teamName(g.winTeam) + ' team'} lands the killing blow and wins the race!`, 'win'); }
         else log(`${raid.boss} has fallen!`, 'win');
         await H.anim('bossDeath', {}); H.update(); return;
       }
@@ -398,7 +401,11 @@
           const left = [...new Set(allAlive().map(q => q.team))];
           // a boss race is only won by beating the boss: the last side standing still has to finish it (the user's rule)
           if (RACE && left.length === 1) { if (!g.lastSide) { g.lastSide = left[0]; log(`${FFA ? teamName(left[0]) + ' is the last hero standing' : 'Every ' + teamName(1 - left[0]) + ' hero has fallen'}, but the race isn't over: ${FFA ? 'they' : 'the ' + teamName(left[0]) + ' team'} must still defeat ${raid.short} to win.`, 'turn'); await H.anim('banner', { text: `Now defeat ${raid.short}!`, kind: 'boss' }); H.update(); } }
-          else if (RACE && !left.length) { g.over = 'lose'; g.winTeam = null; log(`Every hero has fallen. ${raid.short} wins the race.`, 'loss'); H.update(); }
+          else if (RACE && !left.length) { // nobody landed the killing blow: the most damage to the boss wins
+            const st = raceStandings(), top = st[0];
+            g.over = 'win'; g.raceBy = 'points'; g.winTeam = top && top.dmg > 0 && !(st[1] && st[1].dmg === top.dmg) ? top.team : null;
+            log(g.winTeam != null ? `Every hero has fallen. ${teamName(g.winTeam)}${FFA ? '' : ' team'} dealt the most damage to ${raid.short} (${top.dmg}) and wins the race.` : `Every hero has fallen, tied on damage to ${raid.short}. Nobody wins.`, g.winTeam != null ? 'win' : 'loss');
+            if (g.winTeam != null) await H.anim('banner', { text: `${teamName(g.winTeam)} wins on damage!`, kind: 'win' }); H.update(); }
           else if (left.length === 1 && FFA) { g.over = 'win'; g.winTeam = left[0]; log(`${teamName(left[0])} is the last hero standing and wins!`, 'win'); await H.anim('banner', { text: `${teamName(left[0])} wins!`, kind: 'win' }); H.update(); }
           else if (left.length === 1) { g.over = 'win'; g.winTeam = left[0]; log(`Every ${teamName(1 - left[0])} hero has fallen. The ${teamName(left[0])} team wins!`, 'win'); await H.anim('banner', { text: `${teamName(left[0])} team wins!`, kind: 'win' }); H.update(); }
           else if (!left.length) { g.over = 'lose'; g.winTeam = null; log('Every hero has fallen. Nobody wins.', 'loss'); H.update(); }
@@ -1222,7 +1229,7 @@
       g, raid, T, rnd, log, same, refId, nameOf, hpOf, maxHpOf, isAlive, pdef, heroMax, heroHp, heroAtk, allyAtk, allyMax, allyDef, allyKw, minDef, minAtk, minMax, bossHp, available, spellPower, guardians,
       canPlay, canEquip, needsTarget, geared, strikeCost, weaponAtk, costOf, deep, unearthCost, canUnearth, unearthable, plantSeed, growSeeds, bloomAll, bury, drawBlocked, targetsFor, attackTargets, canAttackWith, heroAttackValue, questReady, locationReady, itemReady, isActive, gear,
       playResource, canResource, spareLeft, discardCard, playCard, unearth: (p, inst, target) => playCard(p, inst, target, { unearth: true }), attack, usePower, completeQuest, useLocation, useItem, endHeroTurn,
-      start: async () => { log(FFA ? `Free-for-all${RACE ? ` on ${raid.name}` : ' in the Arena'}: ${g.players.map(pdef).map(d => d.name).join(', ')}. ${RACE ? `Land the killing blow on ${raid.short} to win. Knocking out your rivals isn't enough: someone still has to beat the boss.` : 'The last hero standing wins.'}` : DUEL ? `The duel in the Arena begins: ${teamName(0)} against ${teamName(1)}.` : RACE ? `The race on ${raid.name} begins: ${teamName(0)} against ${teamName(1)}, and ${raid.short} against everyone.` : D ? `The party enters ${raid.name}.` : `The raid on ${raid.name} begins.`, 'turn'); for (const p of g.players) await draw(p, openHand(p)); // (heroes no longer start with 2 free resources from the war chest)
+      start: async () => { log(FFA ? `Free-for-all${RACE ? ` on ${raid.name}` : ' in the Arena'}: ${g.players.map(pdef).map(d => d.name).join(', ')}. ${RACE ? `Land the killing blow on ${raid.short} to win. Knocking out your rivals isn't enough; if nobody beats the boss, the most damage to it wins.` : 'The last hero standing wins.'}` : DUEL ? `The duel in the Arena begins: ${teamName(0)} against ${teamName(1)}.` : RACE ? `The race on ${raid.name} begins: ${teamName(0)} against ${teamName(1)}, and ${raid.short} against everyone.` : D ? `The party enters ${raid.name}.` : `The raid on ${raid.name} begins.`, 'turn'); for (const p of g.players) await draw(p, openHand(p)); // (heroes no longer start with 2 free resources from the war chest)
         if (raid.setup) await raid.setup(api); H.update(); g.turn = 0;
         { const st = stageNow(); if (st) { log(`${st.boss} blocks the way.${st.rule ? ` ${st.rule.name}: ${st.rule.text}` : ''}`, 'boss'); if (st.rule && st.rule.onEnter) await st.rule.onEnter(api); H.update(); } }
         for (const p of g.players) { const q = perk(p); if (!q) continue;
@@ -1234,7 +1241,7 @@
         if (D && cfg.dungeonFirst) { log(`${raid.short} acts first!`, 'boss'); await bossTurn(); } else await startHeroTurn(); },
       basicAtk, flipCount, markedHero, stageNow, attackTargets, volleyAttack, coverOptions, reactOptions, reactMatch,
       // #PvP
-      pvp: PV, duel: DUEL, race: RACE, teams: TEAMS, ffa: FFA, teamName, mates, foesOf, allAlive, pov,
+      pvp: PV, duel: DUEL, race: RACE, teams: TEAMS, ffa: FFA, teamName, raceStandings, mates, foesOf, allAlive, pov,
       allTargets: () => [...(DUEL ? [] : [T.boss(), ...g.boss.minions.map(T.minion)]), ...g.players.map(T.hero), ...g.players.flatMap(q => q.allies.map(a => T.ally(q, a)))],
       kwOf: t => t.t === 'minion' ? (minDef(t.m).kw || []) : t.t === 'ally' ? (allyDef(t.a).kw || []) : [],
       omenEvery: () => { const k = g.players.length; return k >= 3 ? 1 : k === 2 ? 2 : 3; },

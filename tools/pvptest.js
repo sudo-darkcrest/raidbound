@@ -112,6 +112,16 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
     const fb2 = give(A, 'fireball'); E.g.boss.damage = E.g.boss.maxHp - 1; await E.playCard(A, fb2, E.T.boss());
     ok(E.g.over === 'win' && E.g.winTeam === A.team, 'race: the last team wins once it beats the boss');
   }
+  {
+    // nobody lands the killing blow: the most damage to the boss wins
+    const E = await setup('race', heroes.slice(0, 4), 'crypt');
+    const [A, B, A2, B2] = E.g.players;
+    A.stats.bossDmg = 5; A2.stats.bossDmg = 4; B.stats.bossDmg = 12; B2.stats.bossDmg = 0;
+    for (const p of [A, A2, B2]) p.hero.dead = true;
+    B.hero.damage = E.heroMax(B) - 1; B.armor = {}; B.hero.shield = 0; B.res = []; B.items = [];
+    await E.dmg(E.T.hero(B), 5, { kind: 'effect' });
+    ok(E.g.over === 'win' && E.g.winTeam === B.team && E.g.raceBy === 'points', 'race: boss wipes everyone, most boss damage wins');
+  }
 
   /* ---------- all-AI games ---------- */
   const R = {};
