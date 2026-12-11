@@ -204,6 +204,30 @@
     sync(d) { if ((save.deckUse || {})[d.hero] === d.id) DK.use(d.id); },
     remove(id) { const d = DK.get(id); if (!d) return; save.deckList = save.deckList.filter(x => x.id !== id); if (save.deckUse[d.hero] === id) { delete save.deckUse[d.hero]; const next = save.deckList.find(x => x.hero === d.hero); if (next) DK.use(next.id); else { delete save.decks[d.hero]; delete save.lands[d.hero]; } } },
     // the deck a hero's "My deck" edits: the one in use, or a new one made from the starter deck
+    // deck codes: RB1.<hero>.<cards>.<lands>, each card as a 4-letter tag plus how many copies (a 9 is followed by more)
+    tag(id) { let x = 2166136261; for (const ch of String(id)) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return (x % 1679616).toString(36).padStart(4, '0'); },
+    code(d) {
+      const pack = ids => { const m = {}; ids.forEach(id => { m[id] = (m[id] || 0) + 1; }); return Object.entries(m).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, k]) => DK.tag(id) + k.toString(36)).join(''); };
+      return `RB1.${DK.tag(d.hero)}.${pack(d.cards)}.${pack(d.lands)}`;
+    },
+    fromCode(str) {
+      const m = /RB1\.([0-9a-z]{4})\.([0-9a-z]*)\.([0-9a-z]*)/i.exec(String(str || '').replace(/\s+/g, ''));
+      if (!m) return { why: 'That doesn\'t look like a deck code. Codes start with RB1.' };
+      if (!DK._tags) { DK._tags = {}; for (const id of [...Object.keys(C), ...Object.keys(H)]) DK._tags[DK.tag(id)] = id; }
+      const hid = DK._tags[m[1].toLowerCase()]; if (!hid || !H[hid]) return { why: 'That deck code is for a hero this game doesn\'t have.' };
+      const unpack = t => { const out = [], bad = []; t = t.toLowerCase(); for (let i = 0; i + 5 <= t.length; i += 5) { const id = DK._tags[t.slice(i, i + 4)], k = parseInt(t[i + 4], 36) || 0; if (!id || !C[id]) { bad.push(t.slice(i, i + 4)); continue; } for (let j = 0; j < k; j++) out.push(id); } return { out, bad }; };
+      const c = unpack(m[2]), l = unpack(m[3]);
+      return { hero: hid, cards: c.out, lands: l.out, unknown: c.bad.length + l.bad.length };
+    },
+    // bring a deck in from a code: cards you don't own (or own too few of) are left out and listed
+    importCode(str) {
+      const r = DK.fromCode(str); if (r.why) return r;
+      if (!U.heroOpen(r.hero)) return { why: `That deck is for ${H[r.hero].name}, who you haven't unlocked yet.` };
+      const have = {}, cards = [], missing = {};
+      for (const id of r.cards) { if (!RB.legalFor(r.hero, C[id]) || RB.isResCard(C[id])) { missing[id] = (missing[id] || 0) + 1; continue; } have[id] = (have[id] || 0) + 1; if (have[id] <= Math.min(RB.maxCopies(C[id]), save.owned[id] || 0)) cards.push(id); else missing[id] = (missing[id] || 0) + 1; }
+      const d = DK.add(r.hero, 'Imported ' + DK.heroShort(r.hero) + ' deck', cards, r.lands, false); U.persist();
+      return { deck: d, missing, unknown: r.unknown };
+    },
     forHero(hid) { DK.list(); let d = DK.get(save.deckUse[hid]); if (!d) d = DK.add(hid, DK.heroShort(hid) + '\'s deck', save.decks[hid] || RB.buildDeck(hid, save.owned), save.lands[hid], true); return d; },
   };
 
@@ -321,23 +345,32 @@
           <input class="decknamein" maxlength="30" value="${esc(d.name)}" aria-label="Deck name" title="Click to rename">
           <div class="sub">${esc(hh.name)} · ${RB.CLASSES[hh.cls].name}</div>
           <div class="sub">${ok ? `<span class="okmsg">Ready</span> · ${RB.DECK_SIZE} cards` : `<span class="warnmsg">Not ready</span> · ${d.cards.length} of ${RB.DECK_SIZE} cards`} · ${d.lands.length - q} lands, ${q} quests & locations</div>
-          <div class="dacts">${inUse ? `<span class="chip ok">${esc(DK.heroShort(d.hero))} plays this deck</span>` : `<button class="btn small primary" data-dk="use" ${ok ? '' : `disabled title="Finish the deck first (it needs exactly ${RB.DECK_SIZE} cards)"`}>Give to ${esc(DK.heroShort(d.hero))}</button>`}<button class="btn small" data-dk="edit">Edit</button><button class="btn small ghost" data-dk="copy">Copy</button><button class="btn small ghost" data-dk="hero">Copy to another hero</button><button class="btn small ghost" data-dk="del">Delete</button></div></div></div>`; };
+          <div class="dacts">${inUse ? `<span class="chip ok">${esc(DK.heroShort(d.hero))} plays this deck</span>` : `<button class="btn small primary" data-dk="use" ${ok ? '' : `disabled title="Finish the deck first (it needs exactly ${RB.DECK_SIZE} cards)"`}>Give to ${esc(DK.heroShort(d.hero))}</button>`}<button class="btn small" data-dk="edit">Edit</button><button class="btn small ghost" data-dk="copy">Copy</button><button class="btn small ghost" data-dk="code" title="Copy a code a friend can paste into their game">Share code</button><button class="btn small ghost" data-dk="hero">Copy to another hero</button><button class="btn small ghost" data-dk="del">Delete</button></div></div></div>`; };
       const byHero = heroes.map(x => [x, list.filter(d => d.hero === x.id)]).filter(([, l]) => l.length);
       const el = U.show('collection', `<div class="page"><div class="pagehead"><h2>Collection</h2>${viewSeg()}<span class="sp"></span><span class="chip">${list.length} deck${list.length === 1 ? '' : 's'}</span></div>
         <p class="lede">Build as many decks as you like, name them, and choose which one each hero plays. A deck belongs to one hero, because a hero's faction and class decide which cards it can hold. The deck a hero plays is the one used when you pick <b>My deck</b> in a raid or online.</p>
         <div class="newdeck"><label>New deck for <select id="newdeckhero" aria-label="Hero">${heroes.map(x => `<option value="${x.id}" ${x.id === newHero ? 'selected' : ''}>${esc(x.name)} · ${RB.CLASSES[x.cls].name}</option>`).join('')}</select></label><button class="btn primary" data-dk="new">Build a new deck</button><span class="sub">It starts as that hero's starter deck. Change anything you like.</span></div>
+        <div class="newdeck"><label>Deck code <input id="deckcodein" class="codein wide" placeholder="Paste a code like RB1.…" aria-label="Deck code" autocomplete="off" spellcheck="false"></label><button class="btn" data-dk="import">Import</button><span class="sub">Got a code from a friend? Paste it here. Press <b>Share code</b> on a deck to get its code.</span></div>
         ${byHero.length ? byHero.map(([x, l]) => `<h3 class="sec">${esc(x.name)}</h3><div class="deckgrid">${l.map(tile).join('')}</div>`).join('') : '<p class="sub" style="margin-top:1rem">You have no decks yet. Pick a hero above and build one.</p>'}</div>`);
       el.onchange = e => { const sel = e.target.closest('#newdeckhero'); if (sel) { newHero = sel.value; return; } const ni = e.target.closest('.decktile .decknamein'); if (ni) { const d = DK.get(ni.closest('[data-deck]').dataset.deck); if (d) { d.name = (ni.value.trim() || d.name).slice(0, 30); U.persist(); U.toast('Deck renamed.'); } } };
       el.onclick = async e => {
         const v = e.target.closest('[data-view]'); if (v) { view = v.dataset.view; return draw(); }
         const b = e.target.closest('[data-dk]'); if (!b) return;
         const back = () => U.collection('decks');
+        if (b.dataset.dk === 'import') {
+          const inp = $('#deckcodein', el), r = DK.importCode(inp && inp.value); if (r.why) return U.toast(r.why);
+          const miss = Object.entries(r.missing), nMiss = miss.reduce((t, [, k]) => t + k, 0);
+          if (nMiss || r.unknown) await U.dialog(`<h3>Deck imported</h3><p><b>${esc(r.deck.name)}</b> for ${esc(H[r.deck.hero].name)} has ${r.deck.cards.length} of ${RB.DECK_SIZE} cards.</p>${nMiss ? `<p>You don't own enough copies of these, so they were left out. Open the deck to fill the gaps with your own cards:</p><ul class="misslist">${miss.map(([id, k]) => `<li>${k}× ${esc(C[id].name)}</li>`).join('')}</ul>` : ''}${r.unknown ? `<p class="sub">${r.unknown} card${r.unknown > 1 ? 's' : ''} in the code aren't in this version of the game.</p>` : ''}<div class="acts"><button class="btn primary" data-v="ok">OK</button></div>`);
+          else U.toast(`Deck imported: ${r.deck.name}. It's ready to play.`);
+          return drawDecks();
+        }
         if (b.dataset.dk === 'new') { const d = DK.add(newHero, 'New ' + DK.heroShort(newHero) + ' deck', RB.buildDeck(newHero, save.owned), null, !save.deckUse[newHero]); U.persist(); return U.deckbuilder(newHero, back, d.id); }
         const d = DK.get(b.closest('[data-deck]').dataset.deck); if (!d) return;
         switch (b.dataset.dk) {
           case 'edit': return U.deckbuilder(d.hero, back, d.id);
           case 'use': DK.use(d.id); U.persist(); U.toast(`${DK.heroShort(d.hero)} now plays "${d.name}".`); return drawDecks();
           case 'copy': DK.add(d.hero, ('Copy of ' + d.name).slice(0, 30), d.cards, d.lands, false); U.persist(); return drawDecks();
+          case 'code': { const code = DK.code(d); try { await navigator.clipboard.writeText(code); U.toast(`Deck code for "${d.name}" copied. Paste it to a friend.`); } catch (x) { U.dialog(`<h3>Deck code</h3><p>Copy this code and send it to a friend:</p><textarea class="codebox" readonly>${esc(code)}</textarea><div class="acts"><button class="btn primary" data-v="ok">Done</button></div>`); } return; }
           case 'hero': {
             const others = heroes.filter(x => x.id !== d.hero);
             const pick = await U.dialog(`<h3>Copy "${esc(d.name)}" to another hero</h3><p>Cards the new hero can't use are left out, so the copy may need a few more cards before it is ready.</p><div class="heropick">${others.map(x => `<button data-v="${x.id}"><img alt="" src="${U.cardArt(x.id)}"><span>${esc(DK.heroShort(x.id))} · ${RB.CLASSES[x.cls].name} · keeps ${d.cards.filter(id => RB.legalFor(x.id, C[id])).length}</span></button>`).join('')}</div><div class="acts"><button class="btn ghost" data-v="x">Cancel</button></div>`, { dismiss: 'x' });

@@ -29,7 +29,7 @@
         ws.onclose = () => {
           if (S.ws === ws) S.ws = null;
           if (!opened) { if (++tries < 14) return setTimeout(open, 5000); setStatus(''); return reject(new Error('Could not reach the game server. Check your internet and try again.')); }
-          if (S.net && !S.net.closed) { U.toast('Connection lost — reconnecting…'); setTimeout(() => connect({ t: 'join', code: S.code, id: S.id }).catch(() => U.toast('Could not reconnect. Your hero is now played by the AI.')), 2000); }
+          if (S.net && !S.net.closed) { U.toast('Connection lost — reconnecting…'); setTimeout(() => connect(S.watching ? { t: 'watch', code: S.code, name: S.name } : { t: 'join', code: S.code, id: S.id }).catch(() => U.toast('Could not reconnect. Your hero is now played by the AI.')), 2000); }
         };
       };
       open();
@@ -44,9 +44,9 @@
     if (m.t === 'chat') return chatIn(m);
     if (m.t === 'chatlog') { CH.log = Array.isArray(m.log) ? m.log.slice(-CHAT_KEEP) : []; CH.lastN = CH.log.reduce((a, x) => Math.max(a, x.n || 0), 0); CH.dirty = true; return; }
     if (m.t === 'chatslow') return U.toast('Slow down a little: too many messages at once.');
-    if (m.t === 'welcome') { S.id = m.id; S.code = m.code; S.rejoining = !!m.rejoin; S.autoJoin = false; remember(); if (S.wantMode && !m.rejoin) { const w = S.wantMode; S.wantMode = null; sendRaw({ t: 'settings', mode: 'dungeon', raid: w.id, diff: w.diff }); } return; }
+    if (m.t === 'welcome') { S.id = m.id; S.code = m.code; S.rejoining = !!m.rejoin; S.autoJoin = false; S.watching = !!m.watch; if (!m.watch) remember(); if (S.wantMode && !m.rejoin) { const w = S.wantMode; S.wantMode = null; sendRaw({ t: 'settings', mode: 'dungeon', raid: w.id, diff: w.diff }); } return; }
     if (m.t === 'error') {
-      if (/No raid with that code/.test(m.why)) { forget(); S.lobby = null; if (S.autoJoin) { S.autoJoin = false; S.err = ''; U.toast('Your last online party has closed. Create or join a new one.'); return draw(); } }
+      if (/No raid with that code|No game with that code/.test(m.why)) { forget(); S.lobby = null; S.watching = false; if (S.autoJoin) { S.autoJoin = false; S.err = ''; U.toast('Your last online party has closed. Create or join a new one.'); return draw(); } }
       S.err = m.why; U.toast(m.why); if (/removed you/.test(m.why)) { forget(); S.lobby = null; } return draw();
     }
     if (m.t === 'lobby') {
@@ -157,8 +157,9 @@
     let applied = 0, upTo = -1, handlers = null, started = false, waitEl = null, pumping = false, lastSeq = -1;
     const net = {
       id: S.id, closed: false, replaying: false,
-      mine: idx => cfg.party[idx] && cfg.party[idx].owner === S.id,
-      send: c => sendRaw({ t: 'cmd', c }),
+      mine: idx => idx === -1 ? !!cfg.bossOwner && cfg.bossOwner === S.id : !!(cfg.party[idx] && cfg.party[idx].owner === S.id),
+      spectator: !!S.watching,
+      send: c => { if (!S.watching) sendRaw({ t: 'cmd', c }); }, // spectators never send moves
       push(m) {
         if (m.seq <= lastSeq) return; // already have it (rejoin replay)
         lastSeq = m.seq;
@@ -189,7 +190,7 @@
         if (!waitEl) { waitEl = document.createElement('div'); waitEl.className = 'netwait'; document.body.appendChild(waitEl); }
         waitEl.innerHTML = text;
       },
-      leave() { net.closed = true; S.net = null; forget(); try { S.ws && S.ws.close(); } catch (e) { } chatSync(); },
+      leave() { net.closed = true; S.net = null; if (S.watching) { S.watching = false; S.lobby = null; S.code = null; S.id = null; } else forget(); try { S.ws && S.ws.close(); } catch (e) { } chatSync(); },
     };
     function check() { if (net.replaying && upTo >= 0 && applied >= upTo) { net.replaying = false; U.toast('You\'re back in the raid.'); } }
     async function pump() {
@@ -237,13 +238,39 @@
   };
   const isDungeon = L => L && L.mode === 'dungeon';
   // #PvP lobby modes
-  const PVPM = { duel1: { name: '1v1', size: 2, what: '1v1 duel' }, duel2: { name: '2v2', size: 4, what: '2v2 duel' }, race: { name: '2v2 vs Boss', size: 4, what: 'boss race' } };
+  const PVPM = { duel1: { name: '1v1', size: 2, what: '1v1 duel' }, duel2: { name: '2v2', size: 4, what: '2v2 duel' }, race: { name: '2v2 vs Boss', size: 4, what: 'boss race' },
+    ffa: { name: 'Free-for-all', size: 4, what: 'free-for-all', ffa: true }, ffarace: { name: 'Free-for-all vs Boss', size: 4, what: 'free-for-all race', ffa: true } };
   const isPvp = L => !!(L && PVPM[L.mode]);
-  const isDuel = L => !!(L && (L.mode === 'duel1' || L.mode === 'duel2'));
+  const isDuel = L => !!(L && (L.mode === 'duel1' || L.mode === 'duel2' || L.mode === 'ffa'));
+  const isFfa = L => !!(L && PVPM[L.mode] && PVPM[L.mode].ffa);
+  const isTeams = L => isPvp(L) && !isFfa(L);
+  const isBossVs = L => !!(L && L.mode === 'bossvs');
   const TEAMN = k => (RB.TEAM_NAMES && RB.TEAM_NAMES[k]) || ('Team ' + (k + 1));
   const myDungeonLevel = () => RB.dungeonLevel(save.dxp || 0);
   const myDungeonCheck = hid => RB.dungeonDeckCheck(hid, save.decks[hid], RB.landsFor(hid, save.lands[hid]), myDungeonLevel()); // #147
   function botDeck(hid, L) { return isDungeon(L) ? RB.dungeonDeck(hid, null, 0) : isPvp(L) ? RB.buildDeck(hid, null, 2) : RB.buildDeck(hid, null, L.players.length); }
+  const MODE_NAMES = { raid: 'Raid', dungeon: 'Dungeon', duel1: '1v1 duel', duel2: '2v2 duel', race: '2v2 vs Boss', ffa: 'Free-for-all', ffarace: 'Free-for-all vs Boss', bossvs: 'Boss vs heroes' };
+  // Find a game: parties listed as open, plus games in progress to watch
+  function fetchRooms() {
+    if (S.roomsBusy) return; S.roomsBusy = true;
+    const done = () => { S.roomsBusy = false; if (!S.lobby && !S.net && !$('#online').classList.contains('hidden')) draw(); };
+    fetch(HTTP_URL() + '/rooms', { cache: 'no-store' }).then(r => r.json()).then(j => { S.rooms = j.rooms || []; S.roomsErr = ''; S.roomsAt = Date.now(); done(); })
+      .catch(() => { S.roomsErr = 'Waking the game server… press Refresh in a moment.'; done(); });
+  }
+  function findHTML() {
+    if (S.rooms == null && !S.roomsBusy) setTimeout(fetchRooms, 0);
+    const open = (S.rooms || []).filter(r => !r.started && r.n < r.max), live = (S.rooms || []).filter(r => r.started);
+    const where = r => r.mode === 'duel1' || r.mode === 'duel2' || r.mode === 'ffa' ? 'the Arena' : r.mode === 'dungeon' ? ((RB.DUNGEONS || {})[r.raid] || {}).name || 'a dungeon' : (R[r.raid] || {}).name || 'a raid';
+    const row = (r, act) => `<div class="roomrow"><div class="rheroes">${r.heroes.slice(0, 5).map(h => `<img alt="" src="${U.cardArt(H[h] ? h : 'aldric')}">`).join('')}</div><div class="rinfo"><b>${esc(MODE_NAMES[r.mode] || r.mode)}</b> · ${esc(where(r))}${r.diff && r.mode !== 'duel1' && r.mode !== 'duel2' && r.mode !== 'ffa' ? ` · ${esc(r.diff[0].toUpperCase() + r.diff.slice(1))}` : ''}<div class="sub">${esc(r.host)}'s party · ${r.n}/${r.max} heroes${r.watchers ? ` · 👁 ${r.watchers}` : ''}</div></div>${act}</div>`;
+    const quick = ['raid', 'dungeon', 'duel1', 'ffa', 'bossvs'].map(m => `<button class="btn small" data-quick="${m}">${esc(MODE_NAMES[m])}</button>`).join('');
+    return `<div class="netbox findbox"><h3 class="sec">Find a game <button class="btn small ghost" data-act="refresh" title="Refresh the list">↻ Refresh</button></h3>
+      <p><b>Quick Match:</b> join an open party of that kind, or open one for others to find.</p><div class="filters quickrow">${quick}</div>
+      ${S.roomsErr ? `<p class="sub">${esc(S.roomsErr)}</p>` : S.rooms == null ? '<p class="sub">Looking for open parties…</p>' : ''}
+      ${S.rooms ? `<h4>Open parties</h4>${open.length ? open.map(r => row(r, `<button class="btn small primary" data-joinroom="${r.code}">Join</button><button class="btn small ghost" data-watch="${r.code}">Watch</button>`)).join('') : '<p class="sub">No open parties right now. Try Quick Match, or host one and tick <b>List this party</b>.</p>'}
+        ${live.length ? `<h4>Games in progress</h4>${live.map(r => row(r, `<button class="btn small" data-watch="${r.code}">Watch</button>`)).join('')}` : ''}` : ''}
+      <h4>Watch with a code</h4><div><input id="watchcode" class="codein" maxlength="5" placeholder="ABCDE"><button class="btn" data-act="watch">Watch</button></div>
+      <p class="sub">Watchers see the whole table but no one's hand, and can chat.</p></div>`;
+  }
   function heroesOpen() { return Object.values(H).filter(h => U.heroOpen(h.id)); }
   function draw() {
     chatSync();
@@ -251,42 +278,59 @@
     const L = S.lobby;
     let body;
     if (!L) {
-      body = `<p class="lede">Play together with friends on their own computers or phones. One of you creates a party and shares the code; everyone else types it in. Each player controls their own hero. Raids take up to 4 heroes, dungeons up to 3. You can also fight each other: a <b>1v1</b> or <b>2v2</b> duel in the Arena, or <b>2v2 vs Boss</b>, a race to bring down a raid boss first. The host can fill empty seats with AI heroes.</p>${S.wantMode ? `<p class="newvault">You'll host a <b>dungeon run</b>: ${esc(RB.DUNGEONS[S.wantMode.id].name)} on ${esc(RB.DUNGEON_MODES[S.wantMode.diff].name)}. You can change it in the lobby.</p>` : ''}
+      body = `<p class="lede">Play together with friends on their own computers or phones. One of you creates a party and shares the code; everyone else types it in. Each player controls their own hero. Raids take up to 4 heroes, dungeons up to 3. You can also fight each other: a <b>1v1</b> or <b>2v2</b> duel in the Arena, <b>2v2 vs Boss</b>, a race to bring down a raid boss first, or a <b>free-for-all</b> for 3 or 4 heroes (with or without a boss). In <b>Boss vs heroes</b>, one of you plays the raid boss against everyone else. The host can fill empty seats with AI heroes.</p>${S.wantMode ? `<p class="newvault">You'll host a <b>dungeon run</b>: ${esc(RB.DUNGEONS[S.wantMode.id].name)} on ${esc(RB.DUNGEON_MODES[S.wantMode.diff].name)}. You can change it in the lobby.</p>` : ''}
         <div class="netform"><label>Your name <input id="netname" maxlength="24" value="${esc(S.name)}"></label></div>
         <div class="netcols"><div class="netbox"><h3 class="sec">Host a game</h3><p>Get a code to share with your friends. You choose a raid or a dungeon in the lobby.</p><button class="btn primary" data-act="create">Create a party</button></div>
-        <div class="netbox"><h3 class="sec">Join a game</h3><p>Type the code your friend shared.</p><input id="netcode" class="codein" maxlength="5" placeholder="ABCDE" value="${esc(S.joinCode || '')}"><button class="btn primary" data-act="join">Join</button></div></div>`;
+        <div class="netbox"><h3 class="sec">Join a game</h3><p>Type the code your friend shared.</p><input id="netcode" class="codein" maxlength="5" placeholder="ABCDE" value="${esc(S.joinCode || '')}"><button class="btn primary" data-act="join">Join</button></div></div>
+        ${findHTML()}`;
+    } else if (S.watching) {
+      const rows = L.players.map(p => { const h = H[p.hero] || H.aldric; return `<div class="netp ${p.bot ? 'bot' : ''} ${p.boss ? 'isboss' : ''}"><img alt="" src="${U.cardArt(h.id)}"><div><b>${esc(p.name)}${p.bot ? ' <span class="chip">AI</span>' : ''}${p.boss ? ' <span class="chip bosschip">👑 Raid boss</span>' : ''}</b><div class="sub">${esc(h.name)}</div></div></div>`; }).join('');
+      body = `<div class="codebar"><div><div class="sub">Watching</div><div class="bigcode">${L.code}</div></div><span class="sp"></span><button class="btn ghost small" data-act="leave">Stop watching</button></div>
+        <p class="lede">You're watching <b>${esc(MODE_NAMES[L.mode] || 'a game')}</b>${R[L.raid] && !isDuel(L) ? ` · ${esc((RB.DUNGEONS || {})[L.raid] ? RB.DUNGEONS[L.raid].name : R[L.raid].name)}` : ''}. ${L.started ? 'The game is under way…' : 'The game hasn\'t started yet. It will appear here as soon as the host starts it.'} You see what everyone sees, but not anyone's hand.</p>
+        <div class="netplayers">${rows}</div>`;
     } else {
       const me = L.players.find(p => p.id === S.id) || {}, host = L.host === S.id;
       const link = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?join=${L.code}` : '';
       const rows = L.players.map(p => { const h = H[p.hero] || H.aldric;
         const botPick = p.bot && host ? `<select class="botpick" data-bot="${p.id}" aria-label="AI hero">${heroesOpen().map(x => `<option value="${x.id}" ${x.id === p.hero ? 'selected' : ''}>${esc(x.name)} · ${RB.CLASSES[x.cls].name}</option>`).join('')}</select>` : '';
         const half = (PVPM[L.mode] || {}).size / 2, other = 1 - (p.team || 0), room = L.players.filter(x => (x.team || 0) === other).length < half;
-        const teamUI = isPvp(L) ? ` <span class="teamtag t${p.team || 0}">${esc(TEAMN(p.team || 0))}</span>${(p.id === S.id || (host && p.bot)) && room ? ` <button class="btn small ghost" data-team="${other}" data-who="${p.id}" title="Move ${p.id === S.id ? 'yourself' : 'this AI hero'} to the ${esc(TEAMN(other))} team">→ ${esc(TEAMN(other))}</button>` : ''}` : '';
-        return `<div class="netp ${p.id === S.id ? 'me' : ''} ${p.bot ? 'bot' : ''} ${isPvp(L) ? 'team t' + (p.team || 0) : ''}"><img alt="" src="${U.cardArt(h.id)}"><div><b>${esc(p.name)}${p.bot ? ' <span class="chip">AI</span>' : ''}${p.id === L.host ? ' <span class="chip">Host</span>' : ''}${p.id === S.id ? ' <span class="chip ok">You</span>' : ''}${teamUI}</b><div class="sub">${esc(h.name)} · ${RB.CLASSES[h.cls].name} · ${p.bot ? 'Starter deck · played by the AI' : p.deckMode === 'auto' ? 'Auto deck' : p.deckMode === 'custom' ? 'Own deck' : 'Starter deck'}</div>${botPick}<div class="sub">${p.ready ? '<span style="color:var(--verd-hi)">Ready</span>' : 'Choosing…'}${p.online || p.bot ? '' : ' · offline'}</div></div>${host && p.id !== S.id ? `<button class="btn small ghost" data-kick="${p.id}">Remove</button>` : ''}</div>`; }).join('')
-        + (host && L.players.length < (L.max || 4) ? (isPvp(L) ? [0, 1].filter(k => L.players.filter(x => (x.team || 0) === k).length < L.max / 2).map(k => `<button class="addseat small" data-act="addbot" data-bteam="${k}">+ Add an AI hero to the ${esc(TEAMN(k))} team</button>`).join('') : `<button class="addseat small" data-act="addbot">+ Add an AI hero to an empty seat</button>`) : '');
+        const teamUI = isBossVs(L) ? (p.boss ? ' <span class="chip bosschip">👑 Raid boss</span>' : (p.id === S.id || (host && !p.bot)) ? ` <button class="btn small ghost" data-role="${p.id}" title="${p.id === S.id ? 'Play the raid boss yourself' : 'Let this player be the raid boss'}">👑 ${p.id === S.id ? 'Play the boss' : 'Make boss'}</button>` : '') : isTeams(L) ? ` <span class="teamtag t${p.team || 0}">${esc(TEAMN(p.team || 0))}</span>${(p.id === S.id || (host && p.bot)) && room ? ` <button class="btn small ghost" data-team="${other}" data-who="${p.id}" title="Move ${p.id === S.id ? 'yourself' : 'this AI hero'} to the ${esc(TEAMN(other))} team">→ ${esc(TEAMN(other))}</button>` : ''}` : '';
+        return `<div class="netp ${p.id === S.id ? 'me' : ''} ${p.bot ? 'bot' : ''} ${isTeams(L) ? 'team t' + (p.team || 0) : ''} ${p.boss ? 'isboss' : ''}"><img alt="" src="${p.boss && R[L.raid] ? U.art(R[L.raid].art, 'raid:' + L.raid) : U.cardArt(h.id)}"><div><b>${esc(p.name)}${p.bot ? ' <span class="chip">AI</span>' : ''}${p.id === L.host ? ' <span class="chip">Host</span>' : ''}${p.id === S.id ? ' <span class="chip ok">You</span>' : ''}${teamUI}</b><div class="sub">${p.boss ? `Plays ${esc((R[L.raid] || {}).boss || 'the raid boss')}` : `${esc(h.name)} · ${RB.CLASSES[h.cls].name} · ${p.bot ? 'Starter deck · played by the AI' : p.deckMode === 'auto' ? 'Auto deck' : p.deckMode === 'custom' ? 'Own deck' : 'Starter deck'}`}</div>${botPick}<div class="sub">${p.ready ? '<span style="color:var(--verd-hi)">Ready</span>' : 'Choosing…'}${p.online || p.bot ? '' : ' · offline'}</div></div>${host && p.id !== S.id ? `<button class="btn small ghost" data-kick="${p.id}">Remove</button>` : ''}</div>`; }).join('')
+        + (host && L.players.length < (L.max || 4) ? (isTeams(L) ? [0, 1].filter(k => L.players.filter(x => (x.team || 0) === k).length < L.max / 2).map(k => `<button class="addseat small" data-act="addbot" data-bteam="${k}">+ Add an AI hero to the ${esc(TEAMN(k))} team</button>`).join('') : `<button class="addseat small" data-act="addbot">+ Add an AI hero to an empty seat</button>`) : '');
       const pick = heroesOpen().map(h => `<button class="${h.id === S.mySeat.hero ? 'on' : ''}" data-hero="${h.id}" title="${esc(h.name)}"><img alt="" src="${U.cardArt(h.id)}"><span>${esc(h.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[h.cls].name}</span></button>`).join('');
-      const D = isDungeon(L), P = isPvp(L), DU = isDuel(L), dis = host ? '' : 'disabled';
+      const D = isDungeon(L), P = isPvp(L), DU = isDuel(L), FF = isFfa(L), BV = isBossVs(L), dis = host ? '' : 'disabled';
+      const meBoss = BV && me.boss, nHeroes = BV ? Math.max(1, L.players.length - 1) : L.players.length;
       const raids = DU ? '' : (D ? Object.values(RB.DUNGEONS) : Object.values(R)).map(r => `<button class="btn small ${L.raid === r.id ? '' : 'ghost'}" data-raid="${r.id}" ${dis}>${esc(D ? r.name : r.short)}</button>`).join('');
       const diffs = DU ? '' : D ? Object.entries(RB.DUNGEON_MODES).map(([k, mm]) => `<button class="btn small ${L.diff === k ? '' : 'ghost'}" data-diff="${k}" ${dis} title="${esc(mm.text)}">${mm.name}</button>`).join('')
         : `<button class="btn small ${L.diff === 'normal' ? '' : 'ghost'}" data-diff="normal" ${dis}>Normal</button><button class="btn small ${L.diff === 'heroic' ? '' : 'ghost'}" data-diff="heroic" ${dis}>Heroic</button><button class="btn small ${L.diff === 'mythic' ? '' : 'ghost'}" data-diff="mythic" ${host && U.mythicOpen(L.raid) ? '' : 'disabled'} title="${U.mythicOpen(L.raid) || !host ? 'The hardest way to raid' : 'Beat this raid on Heroic to unlock Mythic'}">Mythic</button>`;
       const dd = D && RB.DUNGEONS[L.raid], dm = D && (RB.DUNGEON_MODES[L.diff] || RB.DUNGEON_MODES.novice);
-      const scale = DU ? `<div class="bossscale"><b>The Arena:</b> ${L.mode === 'duel1' ? 'one hero against one' : 'two heroes against two'}. Defeat every enemy hero to win. Healing is halved, and from round ${RB.PVP_FATIGUE || 12} every hero tires. The team that goes second draws an extra card and gets +1 resource on its first turn.</div>`
+      const scale = L.mode === 'ffa' ? `<div class="bossscale"><b>Free-for-all in the Arena:</b> every hero for themselves, 3 or 4 heroes. The last one standing wins. Healing is halved, and from round ${RB.PVP_FATIGUE || 12} every hero tires at the start of each round (fatigue never finishes off the healthiest hero). The first seat moves along each round, so nobody always goes first.</div>`
+        : L.mode === 'ffarace' ? `<div class="bossscale"><b>Free-for-all vs ${esc((R[L.raid] || {}).short || 'the boss')}:</b> 3 or 4 heroes, each on their own. Land the killing blow on the boss to win, or be the last hero standing. The boss fights each of you as if you were alone.</div>`
+        : BV ? `<div class="bossscale"><b>Boss vs heroes:</b> ${L.players.some(p => p.boss) ? `<b>${esc((L.players.find(p => p.boss) || {}).name || '')}</b> plays ${esc((R[L.raid] || {}).boss || 'the raid boss')}` : 'one player plays the raid boss'}: keeps a hand of boss cards, picks which to play and who its minions and strike hit. Everyone else plays a hero. The boss has 15% more health.</div>${U.bossScale(L.raid, nHeroes, L.diff)}`
+        : DU ? `<div class="bossscale"><b>The Arena:</b> ${L.mode === 'duel1' ? 'one hero against one' : 'two heroes against two'}. Defeat every enemy hero to win. Healing is halved, and from round ${RB.PVP_FATIGUE || 12} every hero tires. The team that goes second draws an extra card and gets +1 resource on its first turn.</div>`
         : L.mode === 'race' ? `<div class="bossscale"><b>Boss race:</b> two teams of two race to defeat ${esc((R[L.raid] || {}).short || 'the boss')}. The team that lands the killing blow wins, and so does a team whose rivals all fall. The boss attacks both teams; you can attack the rivals too.</div>`
         : D && dd ? `<div class="bossscale"><b>${esc(dd.short)} for ${L.players.length} hero${L.players.length > 1 ? 'es' : ''}:</b> ${dd.hp + dd.hpPer * (L.players.length - 1)} health · starts at level ${dm.level} · ${dm.first ? 'goes first' : 'you go first'}</div>` : U.bossScale(L.raid, L.players.length, L.diff);
       const modeSeg = `<div class="filters"><span class="seg"><button class="${L.mode === 'raid' || !L.mode ? 'on' : ''}" data-mode="raid" ${dis}>Raid</button><button class="${D ? 'on' : ''}" data-mode="dungeon" ${dis || (L.players.length > 3 ? 'disabled title="Dungeons take up to 3 heroes"' : '')}>Dungeon</button></span>
-        <span class="seg pvpseg" title="Player vs player"><button class="${L.mode === 'duel1' ? 'on' : ''}" data-mode="duel1" ${dis || (L.players.length > 2 ? 'disabled title="A 1v1 duel takes 2 heroes"' : '')}>⚔ 1v1</button><button class="${L.mode === 'duel2' ? 'on' : ''}" data-mode="duel2" ${dis}>⚔ 2v2</button><button class="${L.mode === 'race' ? 'on' : ''}" data-mode="race" ${dis}>⚔ 2v2 vs Boss</button></span></div>`;
-      const teamsOk = !P || [0, 1].every(k => L.players.filter(x => (x.team || 0) === k).length === L.max / 2);
-      const allReady = L.players.every(p => p.ready) && teamsOk;
-      const what = P ? PVPM[L.mode].what : D ? 'dungeon run' : 'raid';
+        <span class="seg pvpseg" title="Player vs player"><button class="${L.mode === 'duel1' ? 'on' : ''}" data-mode="duel1" ${dis || (L.players.length > 2 ? 'disabled title="A 1v1 duel takes 2 heroes"' : '')}>⚔ 1v1</button><button class="${L.mode === 'duel2' ? 'on' : ''}" data-mode="duel2" ${dis}>⚔ 2v2</button><button class="${L.mode === 'race' ? 'on' : ''}" data-mode="race" ${dis}>⚔ 2v2 vs Boss</button></span>
+        <span class="seg pvpseg" title="Every hero for themselves"><button class="${L.mode === 'ffa' ? 'on' : ''}" data-mode="ffa" ${dis || (L.players.length > 4 ? 'disabled title="A free-for-all takes up to 4 heroes"' : '')}>✦ Free-for-all</button><button class="${L.mode === 'ffarace' ? 'on' : ''}" data-mode="ffarace" ${dis || (L.players.length > 4 ? 'disabled title="A free-for-all takes up to 4 heroes"' : '')}>✦ Free-for-all vs Boss</button></span>
+        <span class="seg pvpseg" title="One player is the raid boss"><button class="${BV ? 'on' : ''}" data-mode="bossvs" ${dis}>👑 Boss vs heroes</button></span></div>`;
+      const teamsOk = !isTeams(L) || [0, 1].every(k => L.players.filter(x => (x.team || 0) === k).length === L.max / 2);
+      const ffaOk = !FF || L.players.length >= 3, bvOk = !BV || (L.players.some(p => p.boss && !p.bot) && L.players.length >= 2);
+      const allReady = L.players.every(p => p.ready || p.boss) && teamsOk && ffaOk && bvOk;
+      const what = P ? PVPM[L.mode].what : BV ? 'boss fight' : D ? 'dungeon run' : 'raid';
       body = `<div class="codebar"><div><div class="sub">Party code</div><div class="bigcode">${L.code}</div></div><button class="btn" data-act="copy">Copy code</button>${link ? `<button class="btn ghost" data-act="copylink">Copy invite link</button>` : ''}<span class="sp"></span><button class="btn ghost small" data-act="leave">Leave lobby</button></div>
         <p class="lede">Send the code to your friends. When everyone has picked a hero, the host starts the ${what}.</p>
         ${L.started ? `<p class="newvault">The last run has finished. ${host ? 'Opening the lobby for the next one…' : 'Waiting for the host to open the lobby again.'}</p>` : ''}
-        <div class="netcols"><div><h3 class="sec">${P ? 'Teams' : 'Party'} (${L.players.length}/${L.max || 4})</h3><div class="netplayers">${rows}</div>
+        <div class="netcols"><div><h3 class="sec">${isTeams(L) ? 'Teams' : FF ? 'Heroes' : 'Party'} (${L.players.length}/${L.max || 4})</h3><div class="netplayers">${rows}</div>
+          ${host ? `<label class="pubtoggle"><input type="checkbox" data-pub ${L.public ? 'checked' : ''}> List this party in <b>Find a game</b>, so anyone can join or watch</label>` : L.public ? '<p class="sub">This party is listed in Find a game.</p>' : ''}${(L.watchers || []).length ? `<p class="sub">👁 Watching: ${L.watchers.map(esc).join(', ')}</p>` : ''}
           <h3 class="sec">What to play</h3>${modeSeg}<div class="filters">${raids}</div><div class="filters">${diffs}</div>${scale}
-          ${host ? `<button class="btn primary" data-act="start" ${allReady && !L.started ? '' : 'disabled'}>${allReady ? `Start the ${what}` : !teamsOk ? `Each team needs ${L.max / 2} hero${L.max > 2 ? 'es' : ''} (add AI heroes to fill)` : 'Waiting for everyone to be ready…'}</button>` : `<p class="sub">Waiting for the host to start the ${what}.</p>`}</div>
+          ${host ? `<button class="btn primary" data-act="start" ${allReady && !L.started ? '' : 'disabled'}>${allReady ? `Start the ${what}` : !ffaOk ? 'A free-for-all needs 3 or 4 heroes (add AI heroes to fill)' : !bvOk ? 'The boss needs a hero to fight (add an AI hero)' : !teamsOk ? `Each team needs ${L.max / 2} hero${L.max > 2 ? 'es' : ''} (add AI heroes to fill)` : 'Waiting for everyone to be ready…'}</button>` : `<p class="sub">Waiting for the host to start the ${what}.</p>`}</div>
+        ${meBoss ? `<div><h3 class="sec">You are the raid boss</h3>${R[L.raid] ? `<div class="bossme"><img alt="" src="${U.art(R[L.raid].art, 'raid:' + L.raid)}"><div><b>${esc(R[L.raid].boss)}</b><p>${esc(R[L.raid].intro || '')}</p></div></div>` : ''}
+          <p class="sub">On the boss's turn you keep a hand of boss cards and choose which ones to play, then choose who your minions and your strike hit (Taunt still forces the target). The heroes see your cards only when you play them. You can look at every boss card in <b>Collection → Bosses</b>.</p>
+          <p class="sub">Want to play a hero instead? Another player can press <b>Play the boss</b>.</p></div></div>` : `
         <div><h3 class="sec">Your hero</h3><div class="heropick">${pick}</div>
           ${D ? `<div class="opts" style="margin-top:.6rem"><span class="seg"><button class="${S.mySeat.deckMode === 'custom' ? '' : 'on'}" data-deck="starter">Dungeon deck</button><button class="${S.mySeat.deckMode === 'custom' ? 'on' : ''}" data-deck="custom">My deck</button></span></div>${(() => { const c = myDungeonCheck(S.mySeat.hero); return S.mySeat.deckMode === 'custom' ? (c.ok ? `<p class="dnote ok">My deck: brings <b>${c.extra}</b> of your own cards (your dungeon level ${myDungeonLevel()} allows ${c.allow}).</p>` : `<p class="dnote warn">${esc(c.why)}</p>`) : `<p class="dnote">Dungeon deck: the starter deck plus your best <b>${RB.dungeonSwaps(myDungeonLevel())}</b> cards (your dungeon level is ${myDungeonLevel()}).</p>`; })()}` : `<div class="opts" style="margin-top:.6rem"><span class="seg"><button class="${S.mySeat.deckMode === 'starter' ? 'on' : ''}" data-deck="starter">Starter deck</button><button class="${S.mySeat.deckMode === 'auto' ? 'on' : ''}" data-deck="auto">Auto deck</button><button class="${S.mySeat.deckMode === 'custom' ? 'on' : ''}" data-deck="custom">My deck</button></span></div>`}
-          <p class="sub">${S.computing ? 'Building your deck…' : me.ready ? 'Your deck is locked in. Change it any time before the start.' : ''}</p></div></div>`;
+          <p class="sub">${S.computing ? 'Building your deck…' : me.ready ? 'Your deck is locked in. Change it any time before the start.' : ''}</p></div>`}</div>`;
     }
     const el = U.show('online', `<div class="page"><div class="pagehead"><h2>Play online</h2><span class="sp"></span></div>
       ${body}<p class="netstatus">${esc(S.status)}</p>${S.err ? `<p class="neterr">${esc(S.err)}</p>` : ''}
@@ -296,7 +340,7 @@
   }
   async function sendSeat() {
     const L = S.lobby; if (!L) return;
-    const hid = S.mySeat.hero, n = Math.max(1, L.players.length);
+    const hid = S.mySeat.hero, n = Math.max(1, L.players.length - (isBossVs(L) ? 1 : 0));
     let deck;
     const myD = isDungeon(L) && S.mySeat.deckMode === 'custom' && myDungeonCheck(hid).ok; // #147: my deck, within the dungeon level
     if (myD) deck = save.decks[hid].slice();
@@ -306,6 +350,10 @@
     else deck = RB.buildDeck(hid, save.owned, isPvp(L) ? 2 : n);
     sendRaw({ t: 'seat', hero: hid, deckMode: S.mySeat.deckMode, deck, lands: myD ? RB.landsFor(hid, save.lands[hid]) : isDungeon(L) ? RB.defaultLands(hid) : S.mySeat.deckMode === 'auto' ? RB.autoSide(hid, isDuel(L) ? 'crypt' : L.raid, save.owned) : S.mySeat.deckMode === 'custom' ? RB.landsFor(hid, save.lands[hid]) : RB.defaultLands(hid), pet: (save.sel.pet && U.ownsCos(save.sel.pet)) ? save.sel.pet : null, name: S.name });
   }
+  async function startWatch(code) {
+    S.err = ''; forget(); S.watching = true;
+    try { await connect({ t: 'watch', code, name: S.name }); } catch (x) { S.watching = false; S.err = x.message; draw(); }
+  }
   async function onClick(e) {
     const t = e.target, a = t.closest('[data-act]');
     const nameIn = $('#netname'); if (nameIn) { S.name = nameIn.value.trim() || 'Adventurer'; save.netName = S.name; U.persist(); }
@@ -314,13 +362,20 @@
     const mb = t.closest('[data-mode]'); if (mb && S.lobby && S.lobby.host === S.id) { const want = mb.dataset.mode, L0 = S.lobby; if (want === L0.mode) return;
       if (want === 'dungeon') return sendRaw({ t: 'settings', mode: 'dungeon', raid: (U.dungeonState && U.dungeonState.id) || 'thornwood', diff: (U.dungeonState && U.dungeonState.mode) || 'novice' });
       const raidId = R[L0.raid] ? L0.raid : 'crypt', diff = L0.diff === 'heroic' || L0.diff === 'mythic' ? L0.diff : 'normal';
-      return sendRaw({ t: 'settings', mode: want, raid: raidId, diff: want === 'race' && diff === 'mythic' && !U.mythicOpen(raidId) ? 'normal' : diff }); }
+      return sendRaw({ t: 'settings', mode: want, raid: raidId, diff: (want === 'race' || want === 'ffarace' || want === 'bossvs') && diff === 'mythic' && !U.mythicOpen(raidId) ? 'normal' : diff }); }
     const tb = t.closest('[data-team]'); if (tb && S.lobby) return sendRaw({ t: 'team', team: +tb.dataset.team, id: tb.dataset.who });
+    const rl = t.closest('[data-role]'); if (rl && S.lobby) { sendRaw({ t: 'role', id: rl.dataset.role }); setTimeout(sendSeat, 300); return; }
     const rb = t.closest('[data-raid]'); if (rb) { const L0 = S.lobby || {}; sendRaw(Object.assign({ t: 'settings', raid: rb.dataset.raid }, !isDungeon(L0) && L0.diff === 'mythic' && !U.mythicOpen(rb.dataset.raid) ? { diff: 'heroic' } : {})); setTimeout(sendSeat, 300); return; }
     const df = t.closest('[data-diff]'); if (df) return sendRaw({ t: 'settings', diff: df.dataset.diff });
     const kb = t.closest('[data-kick]'); if (kb) return sendRaw({ t: 'kick', id: kb.dataset.kick });
+    const pub = t.closest('[data-pub]'); if (pub && S.lobby && S.lobby.host === S.id) return sendRaw({ t: 'settings', public: !!pub.checked });
+    const qb = t.closest('[data-quick]'); if (qb) { S.err = ''; forget(); try { await connect({ t: 'quick', mode: qb.dataset.quick, name: S.name, hero: S.mySeat.hero }); setTimeout(sendSeat, 600); } catch (x) { S.err = x.message; draw(); } return; }
+    const jr = t.closest('[data-joinroom]'); if (jr) { S.err = ''; forget(); try { await connect({ t: 'join', code: jr.dataset.joinroom, name: S.name, hero: S.mySeat.hero }); setTimeout(sendSeat, 600); } catch (x) { S.err = x.message; draw(); } return; }
+    const wb = t.closest('[data-watch]'); if (wb) return startWatch(wb.dataset.watch);
     if (!a) return;
     switch (a.dataset.act) {
+      case 'refresh': S.rooms = S.rooms || []; return fetchRooms();
+      case 'watch': { const code = (($('#watchcode') || {}).value || '').toUpperCase().trim(); if (code.length !== 5) return U.toast('Game codes have 5 letters.'); return startWatch(code); }
       case 'back': return U.title();
       case 'create': S.err = ''; forget(); try { await connect({ t: 'create', name: S.name, hero: S.mySeat.hero }); setTimeout(sendSeat, 600); } catch (x) { S.err = x.message; draw(); } return;
       case 'join': {
@@ -330,12 +385,12 @@
       }
       case 'copy': try { await navigator.clipboard.writeText(S.lobby.code); U.toast('Code copied — paste it to your friends.'); } catch (x) { U.toast('Your code is ' + S.lobby.code); } return;
       case 'copylink': try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}?join=${S.lobby.code}`); U.toast('Invite link copied.'); } catch (x) { U.toast('Could not copy the link.'); } return;
-      case 'leave': S.lobby = null; forget(); try { S.ws && S.ws.close(); } catch (x) { } S.ws = null; return draw();
+      case 'leave': S.lobby = null; S.watching = false; forget(); try { S.ws && S.ws.close(); } catch (x) { } S.ws = null; return draw();
       case 'start': return sendRaw({ t: 'start', speed: save.settings.speed || 1 });
       case 'addbot': {
         const L = S.lobby, used = L.players.map(p => p.hero);
         const hid = (heroesOpen().find(h => !used.includes(h.id)) || H.aldric).id;
-        return sendRaw({ t: 'addbot', hero: hid, name: 'AI ' + H[hid].name.replace(/^Ser /, '').split(' ')[0], deck: isDungeon(L) ? RB.dungeonDeck(hid, null, 0) : isPvp(L) ? RB.buildDeck(hid, null, 2) : RB.buildDeck(hid, null, L.players.length + 1), team: a.dataset.bteam != null ? +a.dataset.bteam : undefined });
+        return sendRaw({ t: 'addbot', hero: hid, name: 'AI ' + H[hid].name.replace(/^Ser /, '').split(' ')[0], deck: isDungeon(L) ? RB.dungeonDeck(hid, null, 0) : isPvp(L) ? RB.buildDeck(hid, null, 2) : RB.buildDeck(hid, null, L.players.length + (isBossVs(L) ? 0 : 1)), team: a.dataset.bteam != null ? +a.dataset.bteam : undefined });
       }
     }
   }

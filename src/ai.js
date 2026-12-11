@@ -7,7 +7,10 @@
     const shieldId = E.raid.halvedBy, shielded = shieldId && E.g.boss.minions.some(m => m.id === shieldId); // #102 the Maw halves Nethys's damage
     if (t.t === 'boss') { const hp = E.bossHp(), B = E.g.boss, d2 = shielded ? Math.ceil(dmg / 2) : dmg; return hp <= d2 ? (E.race ? 3000 : 1000) : d2 * (E.race ? RB.AI_RACE_BOSS || 1.6 : 1.05) + (B.flying ? (B.ground + dmg >= B.groundMax ? 8 : dmg * 0.4) : 0); } // (#PvP: in a race the boss is the prize)
     // #PvP: an enemy hero. Finishing one is the best thing a turn can do; otherwise every point of damage counts
-    if (t.t === 'hero') { const hp = E.hpOf(t) + (t.p.hero.shield || 0); if (dmg >= hp) return 1500; return E.race ? dmg * (RB.AI_RACE_HERO || 0.6) + (hp <= 12 ? 2 : 0) : dmg * 1.6 + (hp - dmg <= 10 ? 4 : 0); } // a race is won on the boss
+    if (t.t === 'hero') { const hp = E.hpOf(t) + (t.p.hero.shield || 0); if (dmg >= hp) return 1500;
+      // free-for-all: pull down whoever is ahead, so the table doesn't gang up on one hero and hand the game to the last seat
+      if (E.ffa) { const live = E.allAlive(), avg = live.reduce((a, q) => a + E.heroHp(q), 0) / Math.max(1, live.length); return E.race ? dmg * (RB.AI_RACE_HERO || 0.6) + Math.max(0, E.heroHp(t.p) - avg) * 0.15 + (hp <= 12 ? 2 : 0) : dmg * (RB.AI_FFA_BASE || 1.2) + Math.max(0, E.heroHp(t.p) - avg) * (RB.AI_FFA_LEAD || 0.4); } // (an ffa race is won on the boss)
+      return E.race ? dmg * (RB.AI_RACE_HERO || 0.6) + (hp <= 12 ? 2 : 0) : dmg * 1.6 + (hp - dmg <= 10 ? 4 : 0); } // a race is won on the boss
     const ally = t.t === 'ally', hp = E.hpOf(t), d = ally ? E.allyDef(t.a) : E.minDef(t.m), atk = ally ? E.allyAtk(t.p, t.a) : E.minAtk(t.m), kw = d.kw || [], guard = kw.includes('guardian') || kw.includes(ally ? 'protector' : 'guardian') || d.id === shieldId;
     // #110: Thick Hide soaks 1 of every hit; Ambush and Crushing minions are worth killing first; chipping a Frenzy minion only makes it angrier
     const eff = Math.max(0, dmg - (kw.includes('thickhide') ? 1 : 0));

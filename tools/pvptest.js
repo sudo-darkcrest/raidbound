@@ -113,11 +113,12 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
 
   /* ---------- all-AI games ---------- */
   const R = {};
-  for (const [label, mode, size, raid] of [['duel 1v1', 'duel', 2], ['duel 2v2', 'duel', 4], ['race crypt', 'race', 4, 'crypt'], ['race molten', 'race', 4, 'molten'], ['race tide', 'race', 4, 'tide']]) {
+  for (const [label, mode, size, raid, isFfa] of [['duel 1v1', 'duel', 2], ['duel 2v2', 'duel', 4], ['race crypt', 'race', 4, 'crypt'], ['race molten', 'race', 4, 'molten'], ['race tide', 'race', 4, 'tide'], ['ffa 3', 'duel', 3, null, 1], ['ffa 4', 'duel', 4, null, 1], ['ffa race 3 crypt', 'race', 3, 'crypt', 1], ['ffa race 4 molten', 'race', 4, 'molten', 1]]) {
     const st = R[label] = { games: 0, team0: 0, team1: 0, none: 0, rounds: 0, errors: 0, stuck: 0, bossWin: 0 };
     for (let i = 0; i < N; i++) {
-      const hs = Array.from({ length: size }, (_, k) => heroes[(i * 3 + k * 5) % heroes.length]);
-      const E = RB.newGame(cfgFor(mode, hs, 1000 + i, raid), {});
+      const hs = isFfa ? (() => { let x = 7919 * (i + 1); const r = () => (x = (x * 48271) % 2147483647) / 2147483647; const pool = heroes.slice(); for (let j = pool.length - 1; j > 0; j--) { const q = Math.floor(r() * (j + 1)); [pool[j], pool[q]] = [pool[q], pool[j]]; } return pool.slice(0, size); })()
+        : Array.from({ length: size }, (_, k) => heroes[(i * 3 + k * 5) % heroes.length]); // (ffa: a fair shuffle; the old stride gave each seat the same 5 heroes)
+      const E = RB.newGame(Object.assign(cfgFor(mode, hs, 1000 + i, raid), isFfa ? { ffa: true } : {}), {});
       try {
         const t = setTimeout(() => { }, 0); clearTimeout(t);
         let guard = true;
@@ -126,7 +127,8 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
         const r = await Promise.race([run.then(() => 'done'), timer]);
         if (r === 'timeout') { st.stuck++; E.g.over = 'abandon'; continue; }
         st.games++; st.rounds += E.g.round;
-        if (E.g.winTeam === 0) st.team0++; else if (E.g.winTeam === 1) st.team1++; else st.none++;
+        if (E.g.winTeam === 0) st.team0++; else if (E.g.winTeam === 1) st.team1++; else if (E.g.winTeam == null) st.none++;
+        if (isFfa) { st.seat = st.seat || [0, 0, 0, 0, 0]; st.seat[E.g.winTeam == null ? 4 : E.g.winTeam]++; }
         if (mode === 'race' && E.g.boss.damage >= E.g.boss.maxHp) st.bossWin++;
         if (mode === 'race') st.bossLeft = (st.bossLeft || 0) + Math.max(0, 1 - E.g.boss.damage / E.g.boss.maxHp);
         if (!E.g.over) st.stuck++;
@@ -136,6 +138,7 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
   }
   console.log('\nsetup         games  team1-wins  team2-wins  nobody  avg-rounds  boss-killed  errors  stuck');
   for (const [k, s] of Object.entries(R)) console.log(k.padEnd(14), String(s.games).padStart(5), String(s.team0).padStart(11), String(s.team1).padStart(11), String(s.none).padStart(7), (s.rounds / Math.max(1, s.games)).toFixed(1).padStart(11), String(s.bossWin).padStart(12), String(s.errors).padStart(7), String(s.stuck).padStart(6));
+  for (const [k, s] of Object.entries(R)) if (s.seat) console.log(k, 'wins by seat 1..4 / nobody:', s.seat.join(' '));
   for (const [k, s] of Object.entries(R)) if (s.bossLeft != null) console.log(k, 'boss health left at the end:', Math.round(s.bossLeft / s.games * 100) + '%');
   for (const [k, s] of Object.entries(R)) if (s.fatigue) console.log(k, 'reached Arena fatigue in', s.fatigue, 'of', s.games);
   for (const [k, s] of Object.entries(R)) { ok(!s.errors && !s.stuck, k + ': no errors, every game ends'); }

@@ -17,13 +17,16 @@
   function schedule() { if (view.lock > 0) { view.dirty = true; return; } if (!view.raf) view.raf = requestAnimationFrame(() => { view.raf = 0; render(); }); }
   function flush() { if (view.raf) { cancelAnimationFrame(view.raf); view.raf = 0; } render(); view.dirty = false; }
   let net = null; // online co-op link (#29), null when playing on one computer
+  // online Boss vs heroes: one player is the raid boss. bossSeat.auto = the AI took over after they left
+  let bossSeat = { auto: false };
+  const bossMe = () => !!(E && E.g.cfg.bossPlayer && (!net || E.g.cfg.bossOwner === net.id));
   const human = p => p && !p.auto && (!net || net.mine(p.idx));
   const myTurn = () => E && E.g.phase === 'main' && human(E.g.players[E.g.turn]) && !view.busy && !E.g.over;
   const fp = () => E.g.players[view.focus] || E.g.players[0];
   // #37: whose eyes is this screen? Only that hero's hand is ever shown face up.
   function viewerIdx() {
     const g = E.g;
-    if (g.cfg.bossPlayer) return -1;
+    if (bossMe()) return -1;
     if (net) return g.cfg.party.findIndex(s => s.owner === net.id);
     const humans = g.players.filter(q => !q.auto);
     if (!humans.length) return -1;
@@ -143,7 +146,7 @@
     const showHand = seesHand(p);
     const hand = !showHand ? p.hand.map((c, i) => `<div class="hc back" style="transform:rotate(${((i - mid) * 3).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 5).toFixed(0)}px)"><div class="cardback"></div></div>`).join('') : p.hand.map((c, i) => { const ok = canAct && (E.canPlay(p, c).ok || (!p.resPlayed)); const playable = canAct && E.canPlay(p, c).ok; const hd2 = C[c.id] || {}, hk = hd2.kw || [], handReach = airborne && (hd2.type === 'ally' || hd2.type === 'weapon') && (hk.includes('longrange') || hk.includes('skyward'));
       return `<div class="hc ${playable ? 'play' : ''}${handReach ? ' reach' : ''}" data-uid="${c.uid}" style="transform:rotate(${((i - mid) * 3).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 5).toFixed(0)}px)" tabindex="0">${U.cardHTML(c.id, { holo: c.holo })}</div>`; }).join('');
-    const status = g.over ? '' : E.teams && !human(active) && g.phase !== 'boss' && active.team !== myTeam() ? `${esc(net && !active.auto ? (E.g.cfg.party[active.idx].name || E.pdef(active).name) : E.pdef(active).name)} (${esc(E.teamName(active.team))} team) is taking a turn…` : g.cfg.bossPlayer ? (g.phase === 'boss' ? `Your turn, ${esc(raid.short)}. Choose your cards and targets.` : `You are ${esc(raid.short)}. ${esc(E.pdef(active).name)} is taking a turn…`) : g.phase === 'boss' ? `${esc(raid.short)} is acting…` : !human(active) ? (net && !active.auto ? `${esc(E.g.cfg.party[active.idx].name || E.pdef(active).name)} is taking their turn…` : `${esc(E.pdef(active).name)} (AI) is acting…`) : view.busy ? 'Resolving…' : p.resPlayed ? 'Resource played this turn.' : 'You may play one card as a resource.';
+    const status = g.over ? '' : E.teams && !human(active) && g.phase !== 'boss' && active.team !== myTeam() ? `${esc(net && !active.auto ? (E.g.cfg.party[active.idx].name || E.pdef(active).name) : E.pdef(active).name)} (${esc(E.teamName(active.team))} team) is taking a turn…` : bossMe() ? (g.phase === 'boss' ? `Your turn, ${esc(raid.short)}. Choose your cards and targets.` : `You are ${esc(raid.short)}. ${esc(E.pdef(active).name)} is taking a turn…`) : g.phase === 'boss' ? `${esc(raid.short)} is acting…` : !human(active) ? (net && !active.auto ? `${esc(E.g.cfg.party[active.idx].name || E.pdef(active).name)} is taking their turn…` : `${esc(E.pdef(active).name)} (AI) is acting…`) : view.busy ? 'Resolving…' : p.resPlayed ? 'Resource played this turn.' : 'You may play one card as a resource.';
     // roster
     const vIdx = viewerIdx();
     const roster = g.players.map(q => {
@@ -164,17 +167,17 @@
       <div class="topbar"><span class="raidname">${esc(raid.name)}</span><span class="round">Round ${g.round}${!raid.dungeon && RB.RAID_DIFFS[g.cfg.difficulty] && g.cfg.difficulty !== 'normal' ? ' · ' + RB.RAID_DIFFS[g.cfg.difficulty].name : g.cfg.difficulty === 'heroic' ? ' · Heroic' : ''}</span><span class="sp"></span>
         <button class="btn small ghost narrow-only drawerbtn" data-act="drawer" aria-label="Party and raid log">👥 Party</button>${net && U.chatBtnHTML ? U.chatBtnHTML() : ''}<button class="btn small ghost phone-only menubtn" data-act="menu" aria-label="Menu">☰</button>
         ${E.duel ? '' : `<span class="bossdeck wide-only" title="Cards left in the boss deck">Boss deck ${B.deck.length} · discard ${B.grave.length}</span>`}
-        <button class="btn small ghost wide-only" data-act="speed" title="${net ? 'Animation speed for everyone in this game' : 'Animation speed'}">Speed: ${speedName()}</button><button class="btn small ghost iconbtn wide-only" data-act="mute" title="${save.settings.muted ? 'Unmute (M)' : 'Mute all sound (M)'}" aria-label="${save.settings.muted ? 'Unmute' : 'Mute'}">${save.settings.muted ? '🔇' : '🔊'}</button><button class="btn small ghost wide-only" data-act="soundpop" title="Sound volume">Volume</button><button class="btn small ghost wide-only" data-act="rulesref">Rules</button><button class="btn small ghost wide-only" data-act="quit">${E.teams ? 'Leave match' : 'Leave raid'}</button></div>
+        <button class="btn small ghost wide-only" data-act="speed" title="${net ? 'Animation speed for everyone in this game' : 'Animation speed'}">Speed: ${speedName()}</button><button class="btn small ghost iconbtn wide-only" data-act="mute" title="${save.settings.muted ? 'Unmute (M)' : 'Mute all sound (M)'}" aria-label="${save.settings.muted ? 'Unmute' : 'Mute'}">${save.settings.muted ? '🔇' : '🔊'}</button><button class="btn small ghost wide-only" data-act="soundpop" title="Sound volume">Volume</button><button class="btn small ghost wide-only" data-act="rulesref">Rules</button><button class="btn small ghost wide-only" data-act="quit">${net && net.spectator ? 'Stop watching' : E.teams ? 'Leave match' : 'Leave raid'}</button>${net && net.spectator ? '<span class="chip watchchip">👁 Watching</span>' : ''}</div>
       ${E.duel ? `<div class="bossarea arena" style="--bt:#d4a64a">
-        <div class="bossbar"><div class="bbname"><i class="orn"></i><b>The Arena</b><span class="teams"><em class="team ${teamCls(myTeam())}">${esc(E.teamName(myTeam()))} (you)</em> vs <em class="team ${teamCls(1 - myTeam())}">${esc(E.teamName(1 - myTeam()))}</em></span><i class="orn r"></i></div>
-          <div class="bossrow"><span class="chip" title="${esc(RB.ARENA.rules.find(r => r.name === 'Dampening').text)}">✚ Healing halved</span><span class="chip ${g.round >= RB.PVP_FATIGUE ? 'hot' : ''}" title="${esc(RB.ARENA.rules.find(r => r.name === 'Arena fatigue').text)}">⌛ ${g.round >= RB.PVP_FATIGUE ? `Fatigue: ${(g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2)} a turn` : `Fatigue from round ${RB.PVP_FATIGUE}`}</span>${B.mark && B.mark.team != null ? `<span class="evt" style="background:rgba(120,60,10,.5)"><b>Marked</b> +${B.mark.amount} damage to the ${esc(E.teamName(1 - B.mark.team))} heroes</span>` : ''}</div></div>
+        <div class="bossbar"><div class="bbname"><i class="orn"></i><b>${E.ffa ? 'Free-for-all' : 'The Arena'}</b><span class="teams">${E.ffa ? `<em class="team t0">${g.players.filter(q => !q.hero.dead).length} of ${g.players.length} heroes standing</em>` : `<em class="team ${teamCls(myTeam())}">${esc(E.teamName(myTeam()))} (you)</em> vs <em class="team ${teamCls(1 - myTeam())}">${esc(E.teamName(1 - myTeam()))}</em>`}</span><i class="orn r"></i></div>
+          <div class="bossrow"><span class="chip" title="${esc(RB.ARENA.rules.find(r => r.name === 'Dampening').text)}">✚ Healing halved</span><span class="chip ${g.round >= RB.PVP_FATIGUE ? 'hot' : ''}" title="${esc(RB.ARENA.rules.find(r => r.name === 'Arena fatigue').text)}">⌛ ${g.round >= RB.PVP_FATIGUE ? `Fatigue: ${(g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2)} a turn` : `Fatigue from round ${RB.PVP_FATIGUE}`}</span>${B.mark && B.mark.team != null ? `<span class="evt" style="background:rgba(120,60,10,.5)"><b>Marked</b> +${B.mark.amount} damage to ${E.ffa ? `${esc(E.teamName(B.mark.team))}'s rivals` : `the ${esc(E.teamName(1 - B.mark.team))} heroes`}</span>` : ''}</div></div>
         <div class="rivals">${rivalsHTML(tcls, false)}</div>
       </div>` : `<div class="bossarea ${raid.id}${E.race ? ' racing' : ''}" style="--bt:${raid.theme || '#ff7a4a'}">`}
         ${E.duel ? '' : `<div class="bossbar ${barFx}">
           <div class="bbname"><i class="orn"></i><b>${esc(raid.short)}</b><span>${esc(raid.boss.split(', ')[1] || raid.name)}</span>${g.cfg.difficulty === 'heroic' ? '<em>Heroic</em>' : g.cfg.difficulty === 'mythic' ? '<em class="mythic">Mythic</em>' : ''}<span class="bhp" title="${bhp} of ${B.maxHp} health (${Math.ceil(hpPct)}%)"><i>❤</i><b>${bhp}</b><small>/ ${B.maxHp}</small></span><i class="orn r"></i></div>
           <div class="hpframe"><span class="cap"></span><div class="hpbar" role="progressbar" aria-label="${esc(raid.short)} health" aria-valuemin="0" aria-valuemax="${B.maxHp}" aria-valuenow="${bhp}"><div class="ghost" style="width:${view.hpGhost}%"></div><div class="fill" style="width:${hpPct}%"></div><div class="gloss"></div>${ticks}</div><span class="cap r"></span></div>
           ${phaseLbls ? `<div class="phaselbls">${phaseLbls}</div>` : ''}
-          <div class="bossrow">${raid.dungeon ? `${raid.stages ? (() => { const st = raid.stages[B.stage], nx = raid.stages[B.stage + 1]; return `<span class="chip dstage" title="${esc(nx ? `Next: ${nx.boss}` : 'The master of this dungeon')}">${B.stage < raid.stages.length - 1 ? `Under-boss ${B.stage + 1} of 2` : 'Final boss'}</span>${st.rule ? `<span class="chip drule" title="${esc(st.rule.text)}">✦ ${esc(st.rule.name)}</span>` : ''}`; })() : ''}<span class="chip dlevel" title="${raid.stages ? 'The dungeon levels up each time an under-boss falls' : 'The dungeon levels up at 70% and 40% health'}">Level ${B.level} · flips ${E.flipCount()}</span>${E.markedHero() && g.phase === 'boss' ? `<span class="chip dmark">🎯 ${esc(E.pdef(E.markedHero()).name.split(/[ ,]/)[0])} is marked</span>` : ''}${(B.equip || []).map(n => `<span class="chip dequip" title="Dungeon equipment">⚒ ${esc(n)}</span>`).join('')}` : ''}${counter}<span class="chip ${B.tempStrike ? 'hot' : ''}" title="The boss strikes the hero with the most threat at the end of its turn${B.tempStrike ? ` (${B.tempStrike} extra from an omen this turn)` : ''}">⚔ Strike ${strike}</span>${flight}${B.enrage ? `<span class="chip guard" title="From round ${RB.ENRAGE_ROUND} the boss strikes 1 harder every round, and Bulwark allies can't intercept its strikes">🔥 Enraged +${B.enrage}</span>` : ''}<span class="chip" title="Melee attackers take this much damage back">✦ Retaliation ${raid.retaliation}</span>${E.guardians().length ? '<span class="chip guard">⛨ Guarded — defeat the Guardian first</span>' : ''}${events}${mark}${stun}</div>
+          <div class="bossrow">${g.cfg.bossOwner ? `<span class="chip bosschip" title="This boss is played by a person">👑 ${bossMe() ? 'You play the boss' : `Played by ${esc(g.cfg.bossName || 'a player')}`}${bossSeat.auto ? ' (AI now)' : ''}</span>` : ''}${raid.dungeon ? `${raid.stages ? (() => { const st = raid.stages[B.stage], nx = raid.stages[B.stage + 1]; return `<span class="chip dstage" title="${esc(nx ? `Next: ${nx.boss}` : 'The master of this dungeon')}">${B.stage < raid.stages.length - 1 ? `Under-boss ${B.stage + 1} of 2` : 'Final boss'}</span>${st.rule ? `<span class="chip drule" title="${esc(st.rule.text)}">✦ ${esc(st.rule.name)}</span>` : ''}`; })() : ''}<span class="chip dlevel" title="${raid.stages ? 'The dungeon levels up each time an under-boss falls' : 'The dungeon levels up at 70% and 40% health'}">Level ${B.level} · flips ${E.flipCount()}</span>${E.markedHero() && g.phase === 'boss' ? `<span class="chip dmark">🎯 ${esc(E.pdef(E.markedHero()).name.split(/[ ,]/)[0])} is marked</span>` : ''}${(B.equip || []).map(n => `<span class="chip dequip" title="Dungeon equipment">⚒ ${esc(n)}</span>`).join('')}` : ''}${counter}<span class="chip ${B.tempStrike ? 'hot' : ''}" title="The boss strikes the hero with the most threat at the end of its turn${B.tempStrike ? ` (${B.tempStrike} extra from an omen this turn)` : ''}">⚔ Strike ${strike}</span>${flight}${B.enrage ? `<span class="chip guard" title="From round ${RB.ENRAGE_ROUND} the boss strikes 1 harder every round, and Bulwark allies can't intercept its strikes">🔥 Enraged +${B.enrage}</span>` : ''}<span class="chip" title="Melee attackers take this much damage back">✦ Retaliation ${raid.retaliation}</span>${E.guardians().length ? '<span class="chip guard">⛨ Guarded — defeat the Guardian first</span>' : ''}${events}${mark}${stun}</div>
           ${omenStrip ? `<div class="omenrow">${omenStrip}</div>` : ''}
         </div>
         <div class="bossstage">
@@ -182,22 +185,22 @@
           <div class="bosscard${tcls('boss')}" data-ref="boss" tabindex="0" aria-label="${esc(raid.boss)}, ${E.bossHp()} health"><img alt="" src="${U.art(raid.art, raid.stages ? 'stage:' + raid.id + '-' + B.stage : 'raid:' + raid.id)}"><div class="bframe"></div><div class="bn"><b>${esc(raid.short)}</b><span>${B.minions.length ? `${B.minions.length} minion${B.minions.length > 1 ? 's' : ''} at its side` : 'Stands alone'}</span></div></div>
           <div class="minions right" style="--mn:${minR.length}">${minR.join('')}</div>
         </div>
-        ${E.race ? `<div class="rivals race"><span class="rvlabel"><b>Rival team</b> · ${esc(E.teamName(1 - myTeam()))}<small>Land the killing blow on ${esc(raid.short)} to win, or defeat both rivals.</small></span>${rivalsHTML(tcls, true)}</div>` : ''}
+        ${E.race ? `<div class="rivals race"><span class="rvlabel">${E.ffa ? `<b>Rivals</b><small>Land the killing blow on ${esc(raid.short)} to win, or be the last hero standing.</small>` : `<b>Rival team</b> · ${esc(E.teamName(1 - myTeam()))}<small>Land the killing blow on ${esc(raid.short)} to win, or defeat both rivals.</small>`}</span>${rivalsHTML(tcls, true)}</div>` : ''}
         ${(view.bossPlayed || []).length && view.bossRound === g.round ? `<div class="bossplayed"><small>${esc(raid.short)} played this round:</small>${view.bossPlayed.map(id => `<span class="bpc" data-bc="${id}">${esc(BC[id].name)}</span>`).join('')}</div>` : ''}
       </div>`}
       <div class="playerzone">${vIdx >= 0 && p.idx !== vIdx ? `<div class="viewbar">Looking at <b>${esc(E.pdef(p).name)}</b>'s side of the table. Their hand stays hidden. <button class="btn small" data-focus="${vIdx}">Back to my hero</button></div>` : ''}<div class="herocol"><div style="width:clamp(150px,13vw,200px)">${heroCard}</div><div class="gearcol">${gear}</div></div>
         <div class="restray"><span class="lbl" title="Lands, quests and locations can always be played as resources. Any other card: only ${RB.SPARE_RES} times a fight.">Resources<small class="spare">${E.g.cfg.noLands ? '' : `spare cards ${E.spareLeft(p)}/${RB.SPARE_RES}`}</small></span><button class="pilechip" data-act="piles" title="Cards left in this hero's deck, and cards in the discard pile. ${U.isPhone() ? 'Tap' : 'Click'} to see the discard pile."><span>Deck <b>${p.deck.length}</b></span><span>Discard <b>${p.grave.length}</b></span></button><span class="avail" title="Ready resources / total">${E.available(p)}<small style="font-size:.6em;color:var(--muted)">/${p.res.length + p.tempRes}</small></span>${resCards}</div>
         <div class="allies">${allies}</div></div>
-      <div class="handbar">${g.cfg.bossPlayer ? `<div class="hand bosshand">${(B.hand || []).map((id, k, arr) => `<div class="hc bosshc" data-bc="${id}" style="transform:rotate(${((k - (arr.length - 1) / 2) * 3).toFixed(1)}deg)">${U.cardHTML(id)}</div>`).join('') || '<div class="handnote">Your boss cards arrive on your turn</div>'}<div class="bhlabel">${esc(raid.short)}\'s hand</div>` : `<div style="${view.ov ? '--ov:' + view.ov : ''}" class="hand ${p === active && human(p) && showHand ? '' : 'other'} ${showHand ? '' : 'hidden'}">${hand}${!showHand && view.curtain == null ? `<div class="handnote">${esc(E.pdef(p).name)}'s hand · ${p.hand.length} card${p.hand.length === 1 ? '' : 's'} · hidden</div>` : ''}`}</div>
+      <div class="handbar">${bossMe() ? `<div class="hand bosshand">${(B.hand || []).map((id, k, arr) => `<div class="hc bosshc" data-bc="${id}" style="transform:rotate(${((k - (arr.length - 1) / 2) * 3).toFixed(1)}deg)">${U.cardHTML(id)}</div>`).join('') || '<div class="handnote">Your boss cards arrive on your turn</div>'}<div class="bhlabel">${esc(raid.short)}\'s hand</div>` : `<div style="${view.ov ? '--ov:' + view.ov : ''}" class="hand ${p === active && human(p) && showHand ? '' : 'other'} ${showHand ? '' : 'hidden'}">${hand}${!showHand && view.curtain == null ? `<div class="handnote">${esc(E.pdef(p).name)}'s hand · ${p.hand.length} card${p.hand.length === 1 ? '' : 's'} · hidden</div>` : ''}`}</div>
         ${view.curtain != null && view.curtain === p.idx ? `<div class="curtain"><b>${esc(E.pdef(p).name)}'s turn</b><span>Pass the computer to ${esc(E.pdef(p).name)}'s player. Everyone else, look away!</span><button class="btn primary" data-act="reveal">Show my hand</button></div>` : ''}
-        <div class="turnctl ${g.cfg.bossPlayer ? 'bossmode' : ''}"><button class="btn primary" data-act="end" ${canAct ? '' : 'disabled'}>End turn</button><button class="btn" data-act="auto" ${canAct ? '' : 'disabled'} title="Let the AI finish this turn for you">Auto-play turn</button>${raid.bail && !g.cfg.bossPlayer ? `<button class="btn bailbtn" data-act="bail" ${canAct && E.canBail(p) ? '' : 'disabled'} title="${esc(raid.bail.title || `Pay ${raid.bail.cost} resource to lower the ${raid.counter.name} by 1. Once per turn.`)}">${raid.bail.icon || '🪣'} ${esc(raid.bail.label || 'Bail water')} (${raid.bail.cost}◆)</button>` : ''}<div class="hint">${status}</div></div></div>
+        <div class="turnctl ${bossMe() ? 'bossmode' : ''} ${net && net.spectator ? 'watching' : ''}"><button class="btn primary" data-act="end" ${canAct ? '' : 'disabled'}>End turn</button><button class="btn" data-act="auto" ${canAct ? '' : 'disabled'} title="Let the AI finish this turn for you">Auto-play turn</button>${raid.bail && !g.cfg.bossPlayer ? `<button class="btn bailbtn" data-act="bail" ${canAct && E.canBail(p) ? '' : 'disabled'} title="${esc(raid.bail.title || `Pay ${raid.bail.cost} resource to lower the ${raid.counter.name} by 1. Once per turn.`)}">${raid.bail.icon || '🪣'} ${esc(raid.bail.label || 'Bail water')} (${raid.bail.cost}◆)</button>` : ''}<div class="hint">${status}</div></div></div>
       ${view.mode ? `<div class="tbar ${view.mode.friendly ? 'friendly' : ''}">${esc(view.mode.label)} <button class="btn small ghost" data-act="cancel" style="margin-left:.6rem">Cancel</button></div>` : ''}
     </div>
     <div class="side"><div class="roster"><h5>${E.teams ? 'Heroes' : 'Party'}<button class="btn small ghost narrow-only drawerx" data-act="drawer">✕ Close</button></h5>${roster}</div><div class="logbox"><h5>${E.teams ? 'Battle log' : 'Raid log'}</h5><div class="log" aria-live="polite">${logHTML}</div></div></div>`);
     root.classList.toggle('drawer', !!view.drawer);
     const lb = $('.logbox', root); if (lb) lb.scrollTop = lb.scrollHeight;
     const hEl = $('.hand', root);
-    if (hEl && n && !g.cfg.bossPlayer && hEl.querySelector('.hc')) { const hc = hEl.querySelector('.hc'); const cw = hc.offsetWidth || 140; const room = hEl.clientWidth - cw * 0.5; const ov = Math.min(-cw * 0.12, (room - n * cw) / (2 * n)); view.ov = Math.max(-cw * 0.42, ov) + 'px'; hEl.style.setProperty('--ov', Math.max(-cw * 0.42, ov) + 'px'); }
+    if (hEl && n && !bossMe() && hEl.querySelector('.hc')) { const hc = hEl.querySelector('.hc'); const cw = hc.offsetWidth || 140; const room = hEl.clientWidth - cw * 0.5; const ov = Math.min(-cw * 0.12, (room - n * cw) / (2 * n)); view.ov = Math.max(-cw * 0.42, ov) + 'px'; hEl.style.setProperty('--ov', Math.max(-cw * 0.42, ov) + 'px'); }
     if (view.hpGhost !== hpPct) setTimeout(() => { view.hpGhost = hpPct; const gh = $('.hpbar .ghost', root); if (gh) gh.style.width = hpPct + '%'; }, 30);
   }
 
@@ -297,7 +300,7 @@
         case 'turn': { const p = E.g.players[d.p];
           if (!p.auto && !net && !E.g.cfg.bossPlayer) { if (localHumans() > 1 && view.lastHuman !== d.p) view.curtain = d.p; view.lastHuman = d.p; }
           view.focus = (net || E.g.cfg.bossPlayer) ? (viewerIdx() >= 0 ? viewerIdx() : d.p) : p.auto ? homeFocus() : d.p; view.played = view.played || {}; view.played[d.p] = []; flush(); if (human(p) && !E.g.cfg.bossPlayer) U.turnAlert(); if (E.g.players.length > 1 || E.g.round === 1) { const pn = net && !p.auto && E.g.cfg.party[p.idx] && E.g.cfg.party[p.idx].name; const mineNow = net ? net.mine(p.idx) : human(p); banner(E.g.players.length > 1 ? (pn ? `${pn} · ${d.hero}` : d.hero) : 'Your turn', '', E.g.players.length > 1 ? (p.auto ? 'AI controlled' : net ? (mineNow ? `${pn}, it's your turn!` : `${pn}'s turn`) : 'Your turn') : 'Round ' + E.g.round, net ? 1800 : 1100); await wait(net ? 1100 : 800); } break; }
-        case 'bossTurn': if (E.g.cfg.bossPlayer) U.turnAlert(); U.sfx.bossTurn(); banner(d.name + '\'s turn', 'boss', null, 1100); await wait(850); break;
+        case 'bossTurn': if (bossMe()) U.turnAlert(); U.sfx.bossTurn(); banner(d.name + '\'s turn', 'boss', null, 1100); await wait(850); break;
         case 'counter': { // #114: the gauge pulses and shows +1 / -1, so a change never goes unnoticed
           const el = document.querySelector('#battle .bossrow .counter');
           if (el) {
@@ -493,6 +496,7 @@
     view.busy = false; afterAction();
   }
   async function seatControl(c) {
+    if (c.seat === -1) { bossSeat.auto = c.t === 'ai'; U.toast(c.t === 'ai' ? `${E.g.cfg.bossName || 'The raid boss'} lost connection: the AI plays the boss.` : `${E.g.cfg.bossName || 'The raid boss'} is back.`); return; }
     const p = E.g.players[c.seat]; if (!p) return;
     if (c.t === 'human') { p.auto = false; U.toast(`${E.g.cfg.party[p.idx].name} is back.`); return; }
     p.auto = true; p.wasAi = true; U.toast(`${E.g.cfg.party[p.idx].name} lost connection — the AI takes over their hero.`);
@@ -517,7 +521,7 @@
   function idleTick() {
     if (!net || net.closed || !E || E.g.over) { idleBanner(null); return; }
     const g = E.g, p = g.players[g.turn];
-    if (net.replaying || g.phase !== 'main' || !p || p.auto || g.cfg.bossPlayer) { idle.key = null; idleBanner(null); return; }
+    if (net.replaying || g.phase !== 'main' || !p || p.auto || bossMe()) { idle.key = null; idleBanner(null); return; }
     const key = turnKey();
     if (idle.key !== key) { idle.key = key; idle.since = Date.now(); idle.sent = false; }
     const left = idleMs() - (Date.now() - idle.since);
@@ -543,13 +547,13 @@
       if (askMine && net.replaying && await net.liveOrQueued()) { const a = askMine; askMine = null; await a(); }
       const m = await net.next();
       if (m.c.t === 'ans') { if (k != null && m.c.k != null && m.c.k !== k) continue; return m.c.v; } // #149: a late answer to an earlier question is ignored
-      if (m.c.t === 'ai') { const p = E.g.players[m.c.seat]; if (p) { p.auto = true; p.wasAi = true; } if (m.c.seat === seatIdx) return null; }
-      if (m.c.t === 'human') { const p = E.g.players[m.c.seat]; if (p) p.auto = false; }
+      if (m.c.t === 'ai') { const p = E.g.players[m.c.seat]; if (p) { p.auto = true; p.wasAi = true; } if (m.c.seat === -1) bossSeat.auto = true; if (m.c.seat === seatIdx) return null; }
+      if (m.c.t === 'human') { const p = E.g.players[m.c.seat]; if (p) p.auto = false; if (m.c.seat === -1) bossSeat.auto = false; }
     }
   }
   async function seatAnswer(idx, askFn, waitText) {
     const k = ++promptN; // #149: every question has a number, the same on every computer
-    const q = E.g.players[idx], mine = net.mine(idx) && !q.auto;
+    const q = idx === -1 ? bossSeat : E.g.players[idx], mine = net.mine(idx) && !q.auto;
     let timer = null, tick = null, done = false;
     const askMine = async () => {
       net.wait(null);
@@ -579,6 +583,12 @@
   const idleV = v => v && typeof v === 'object' && v.idle;
   async function netAsk(kind, d) {
     const nm = i => esc(E.g.cfg.party[i].name);
+    if (kind === 'bossPick' || kind === 'bossTarget') { // the player at the boss's seat answers; everyone else waits
+      if (bossSeat.auto) return null;
+      const v = await seatAnswer(-1, async () => { const r = await ask(kind, d, true); return r == null ? 'auto' : r; },
+        `${esc(E.g.cfg.bossName || 'The raid boss')} is ${kind === 'bossPick' ? `choosing ${esc(E.raid.short)}'s next card` : `choosing who ${esc(d.from)} hits`}…`);
+      return v == null || v === 'auto' || idleV(v) ? null : +v;
+    }
     if (kind === 'scout') {
       const v = await seatAnswer(d.p.idx, () => ask(kind, d, true), `${nm(d.p.idx)} is scouting…`);
       return v && !idleV(v) ? v : 'bottom';
@@ -622,7 +632,7 @@
     if (!E) return;
     if (E.g.over) { if (net) net.over = true; return endScreen(); }
     const g = E.g;
-    if (g.phase === 'main') { const a = g.players[g.turn]; if (human(a) && !g.cfg.bossPlayer) view.focus = g.turn; else if (view.focus == null) view.focus = homeFocus(); }
+    if (g.phase === 'main') { const a = g.players[g.turn]; if (human(a) && !bossMe()) view.focus = g.turn; else if (view.focus == null) view.focus = homeFocus(); }
     render();
   }
   function startTargeting(label, valid, friendly, go) {
@@ -817,7 +827,7 @@
 
   /* ---------- lifecycle ---------- */
   U.battle = function (cfg, link) {
-    cfgLast = cfg; net = link || null;
+    cfgLast = cfg; net = link || null; bossSeat = { auto: false };
     // #149: the idle clock (online only); counters start again with every game
     actsApplied = 0; promptN = 0; idle.key = null; clearInterval(idleIv); idleIv = net ? setInterval(idleTick, 1000) : null; idleBanner(null);
     root = U.show('battle', '');
@@ -841,14 +851,25 @@
     E.start().then(() => { view.busy = false; afterAction(); if (net) net.ready(); }).catch(err => { console.error(err); view.busy = false; U.toast('Error: ' + err.message); });
   };
   async function leave() {
+    if (net && net.spectator) { E.g.over = 'abandon'; E = null; net.leave(); net = null; return U.online(); }
     const v = await U.dialog(`<h3>${E.teams ? 'Leave the match?' : 'Leave the raid?'}</h3><p>Your progress in this fight will be lost.${E.teams && net ? ' The AI takes over your hero.' : ''}</p><div class="acts"><button class="btn ghost" data-v="no">Keep fighting</button><button class="btn primary" data-v="yes">Leave</button></div>`, { dismiss: 'no' });
     if (v === 'yes') { E.g.over = 'abandon'; E = null; if (net) { net.leave(); net = null; return U.title(); } U.setup(); }
+  }
+  // spectators: who won, no rewards
+  function watchEndScreen() {
+    const g = E.g, raid = g.raid;
+    const line = g.pvp ? (g.winTeam == null ? 'Every hero fell. Nobody wins.' : E.ffa ? `${esc(E.teamName(g.winTeam))} wins.` : `The ${esc(E.teamName(g.winTeam))} team wins.`)
+      : g.over === 'win' ? `The heroes defeated ${esc(raid.boss)}.` : `${esc(raid.boss)} wiped the party.`;
+    const el = U.show('end', `<div class="endscreen"><h2>Game over</h2><p class="tagline">${line}</p><div class="stats"><div><b>${g.round}</b>rounds</div></div>
+      <p class="sub">You were watching, so there are no rewards.</p><div class="menu" style="flex-direction:row;justify-content:center"><button class="btn primary" data-act="back">Back to Play online</button></div></div>`);
+    el.onclick = e => { if (e.target.closest('[data-act=back]')) { if (net) { net.leave(); net = null; } U.online(); } };
   }
   function endScreen() {
     const g = E.g, win = g.over === 'win';
     if (g.over === 'abandon') return;
     const raid = g.raid;
-    if (g.cfg.bossPlayer) return bossEndScreen();
+    if (net && net.spectator) return watchEndScreen();
+    if (bossMe()) return bossEndScreen();
     if (g.pvp) return pvpEndScreen();
     if (raid.dungeon) return U.dungeonEnd(g, win, cfgLast, E);
     // #119: a party played entirely by the AI earns nothing: no gold, no treasure pack, no win, no unlocks
@@ -898,9 +919,9 @@
     if (total) { save.gold = (save.gold || 0) + total; save.pvpWins = (save.pvpWins || 0) + (win ? 1 : 0); U.persist(); }
     if (win) { U.sfx.win(); RB.AUDIO.music('victory'); } else { RB.AUDIO.music(null); U.sfx.lose(); }
     const title = nobody ? 'Nobody wins' : win ? 'Victory' : 'Defeat';
-    const line = nobody ? 'Every hero has fallen.' : E.race ? (killBlow ? `The ${esc(E.teamName(g.winTeam))} team landed the killing blow on ${esc(raid.boss)}.` : `The ${esc(E.teamName(1 - g.winTeam))} team was wiped out.`) : `The ${esc(E.teamName(g.winTeam))} team holds the Arena.`;
+    const line = nobody ? 'Every hero has fallen.' : E.ffa ? (E.race && killBlow ? `${esc(E.teamName(g.winTeam))} landed the killing blow on ${esc(raid.boss)}.` : `${esc(E.teamName(g.winTeam))} is the last hero standing.`) : E.race ? (killBlow ? `The ${esc(E.teamName(g.winTeam))} team landed the killing blow on ${esc(raid.boss)}.` : `The ${esc(E.teamName(1 - g.winTeam))} team was wiped out.`) : `The ${esc(E.teamName(g.winTeam))} team holds the Arena.`;
     const mineStats = g.players.filter(q => q.team === mine), dealt = mineStats.reduce((t, q) => t + q.stats.dmg, 0);
-    const stats = `<div class="stats"><div><b>${g.round}</b>rounds</div><div><b>${dealt}</b>damage by your team</div><div><b>${g.players.filter(q => q.team !== mine && q.hero.dead).length}/${g.players.filter(q => q.team !== mine).length}</b>rivals defeated</div>${E.race ? `<div><b>${Math.max(0, E.bossHp())}</b>boss health left</div>` : ''}</div>`;
+    const stats = `<div class="stats"><div><b>${g.round}</b>rounds</div><div><b>${dealt}</b>damage by ${E.ffa ? 'you' : 'your team'}</div><div><b>${g.players.filter(q => q.team !== mine && q.hero.dead).length}/${g.players.filter(q => q.team !== mine).length}</b>rivals defeated</div>${E.race ? `<div><b>${Math.max(0, E.bossHp())}</b>boss health left</div>` : ''}</div>`;
     const goldBox = allAi ? `<div class="goldbox"><div class="gtitle">No rewards</div><div class="gnote">The AI played every hero, so this match pays nothing.</div></div>`
       : `<div class="goldbox"><div class="gtitle">+${total} gold <span>(you have ${save.gold})</span></div><div class="gparts">${parts.map(([k, v]) => v ? `<span>${esc(k)} <b>+${v}</b></span>` : `<span class="gnote">${esc(k)}</span>`).join('')}</div></div>`;
     const el = U.show('end', `<div class="endscreen ${win ? '' : 'lose'}"><h2>${title}</h2><p class="tagline">${line}</p>${stats}${goldBox}

@@ -64,8 +64,8 @@
       const full = cfg.noLands ? seat.deck : seat.deck.filter(e => !RB.isResCard(C[idOf(e)])).concat(RB.landsFor(seat.hero, seat.lands, seat.deck.map(idOf)));
       const deck = shuffle(full.map(e => (typeof e === 'string' ? { uid: uid(), id: e } : { uid: uid(), id: e.id, holo: e.holo })), rnd);
       g.players.push({
-        idx: i, name: seat.name || ('Player ' + (i + 1)), heroId: seat.hero, auto: !!seat.auto || !!cfg.bossPlayer, team: TEAMS ? (seat.team != null ? +seat.team : i % 2) : 0,
-        hero: { master: null, damage: 0, shield: 0, tempAtk: 0, ex: false, elusive: false, taunt: false, powerUsed: false, dead: false, pet: seat.pet || null },
+        idx: i, name: seat.name || ('Player ' + (i + 1)), heroId: seat.hero, auto: !!seat.auto || (!!cfg.bossPlayer && !cfg.online), /* online boss mode: real players control the heroes */ team: TEAMS ? (cfg.ffa ? i : seat.team != null ? +seat.team : i % 2) : 0,
+        hero: { master: null, damage: 0, shield: 0, tempAtk: 0, ex: false, elusive: false, taunt: false, powerUsed: false, dead: false, pet: seat.pet || null, /* free-for-all: earlier seats start a little tougher (later seats otherwise win far more often) */ hpB: cfg.ffa && TEAMS ? (cfg.party.length - 1 - i) * (RB.FFA_SEAT_HP || 0) : 0 },
         deck, hand: [], grave: [], res: [], allies: [], weapon: null, armor: {}, items: [], seeds: [], exile: [], blooms: 0, unearthed: 0,
         resPlayed: false, spareRes: 0, tempRes: 0, threat: 0, stats: { dmg: 0, bossDmg: 0, healed: 0 },
       });
@@ -88,7 +88,7 @@
     raid.deck.forEach(([id, k]) => { for (let i = 0; i < k; i++) bdeck.push(id); });
     g.boss = {
       maxHp, damage: 0, deck: shuffle(bdeck, rnd), grave: [], minions: [], events: [], counter: raid.counter ? (DF.counter || 0) : 0,
-      cardsPerTurn: 1 + Math.floor(DF.cards || 0), cardFrac: (DF.cards || 0) % 1, /* a fraction means an extra card on some turns (0.5 = every other turn) */ strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
+      cardsPerTurn: 1 + Math.floor(DF.cards || 0), cardFrac: (DF.cards || 0) % 1, /* a fraction means an extra card on some turns (0.5 = every other turn) */ strikeBonus: (DF.strike || 0) + ((RACE ? Math.min(n, cfg.ffa ? RB.FFA_RACE_ATK_SEATS || 1 : RB.RACE_ATK_SEATS || 2) : n) - 1), enrageAt: RACE ? Math.min(DF.enrage || RB.ENRAGE_ROUND, RB.RACE_ENRAGE || 18) : DF.enrage || RB.ENRAGE_ROUND, partyStrikes: DF.partyStrikes || null, stunned: false, mark: null, phasesDone: [], lastCard: null,
       level: D ? (cfg.dungeonLevel || 1) : 0, marked: null, turnsTaken: 0, equip: [],
       // #101 Omens: each raid's own deck of signature events, one per boss turn, the next three shown to the party
       omens: raid.omens && !D ? shuffle(raid.omens.slice(), rnd) : [], omenGrave: [], tempStrike: 0,
@@ -153,7 +153,13 @@
     const isActive = p => g.phase === 'main' && g.players[g.turn] === p;
     // a Shrouded hero can't be attacked — until the boss is Enraged: then it sees through the shadows (no fight can stall forever)
     const shrouded = p => p.hero.elusive && !(g.boss && g.boss.enrage);
-    const teamName = k => RB.TEAM_NAMES[k] || ('Team ' + (k + 1));
+    /* free-for-all: every hero is their own team, named after the hero */
+    const FFA = !!cfg.ffa && TEAMS;
+    // free-for-all: the first seat moves one place along each round, so nobody always goes first or always goes last
+    const seatPos = i => FFA ? (i - (g.rot || 0) + g.players.length) % g.players.length : i;
+    const firstSeat = () => { const live = g.players.filter(p => !p.hero.dead); if (!live.length) return -1; return live.reduce((a, b) => seatPos(b.idx) < seatPos(a.idx) ? b : a).idx; };
+    const nextSeat = cur => { const live = g.players.filter(p => !p.hero.dead && seatPos(p.idx) > seatPos(cur)); return live.length ? live.reduce((a, b) => seatPos(b.idx) < seatPos(a.idx) ? b : a).idx : -1; };
+    const teamName = k => { if (FFA) { const q = g.players.find(x => x.team === k); return q ? pdef(q).name : 'Hero ' + (k + 1); } return RB.TEAM_NAMES[k] || ('Team ' + (k + 1)); };
 
     const T = {
       boss: () => ({ t: 'boss' }), minion: m => ({ t: 'minion', m }), hero: p => ({ t: 'hero', p }), ally: (p, a) => ({ t: 'ally', p, a }),
@@ -389,8 +395,9 @@
         await H.anim('heroDeath', { ref: 'hero' + p.idx });
         H.update();
         if (TEAMS) {
-          const left = [0, 1].filter(k => allAlive().some(q => q.team === k));
-          if (left.length === 1) { g.over = 'win'; g.winTeam = left[0]; log(`Every ${teamName(1 - left[0])} hero has fallen. The ${teamName(left[0])} team wins!`, 'win'); await H.anim('banner', { text: `${teamName(left[0])} team wins!`, kind: 'win' }); H.update(); }
+          const left = [...new Set(allAlive().map(q => q.team))];
+          if (left.length === 1 && FFA) { g.over = 'win'; g.winTeam = left[0]; log(`${teamName(left[0])} is the last hero standing and wins!`, 'win'); await H.anim('banner', { text: `${teamName(left[0])} wins!`, kind: 'win' }); H.update(); }
+          else if (left.length === 1) { g.over = 'win'; g.winTeam = left[0]; log(`Every ${teamName(1 - left[0])} hero has fallen. The ${teamName(left[0])} team wins!`, 'win'); await H.anim('banner', { text: `${teamName(left[0])} team wins!`, kind: 'win' }); H.update(); }
           else if (!left.length) { g.over = 'lose'; g.winTeam = null; log('Every hero has fallen. Nobody wins.', 'loss'); H.update(); }
         } else if (!alive().length) { g.over = 'lose'; log('The raid has wiped.', 'loss'); H.update(); }
       }
@@ -810,11 +817,11 @@
       await H.anim('turn', { p: p.idx, name: p.name, hero: pdef(p).name });
       log(`— ${pdef(p).name}'s turn (round ${g.round}) —`, 'turn');
       // #PvP: going second is a disadvantage, so the second team's heroes draw an extra card on their first turn
-      if (TEAMS && g.round === 1 && p.team !== g.players[0].team && RB.PVP_SECOND_BONUS !== 0) { log(`${pdef(p).name} goes second: draws an extra card and gets +1 resource this turn.`, 'def'); await draw(p, 1); p.tempRes += 1; }
+      if (TEAMS && g.round === 1 && (FFA ? false : p.team !== g.players[0].team) && RB.PVP_SECOND_BONUS !== 0) { log(`${pdef(p).name} goes second: draws an extra card and gets +1 resource this turn.`, 'def'); await draw(p, 1); p.tempRes += 1; }
       if (p.hero.stunNext) { p.hero.stunNext = false; p.hero.ex = true; log(`${pdef(p).name} is stunned and can't attack this turn.`, 'loss'); }
       await draw(p, g.drawPerTurn);
       // Arena fatigue goes straight past wards and armor (otherwise a well-armored hero could hold out forever)
-      if (DUEL && g.round >= RB.PVP_FATIGUE && !p.hero.dead) { const k = (g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2); p.hero.damage += k; log(`Arena fatigue: ${pdef(p).name} loses ${k} health (${Math.max(0, heroHp(p))} left).`, 'boss'); await H.anim('dmg', { ref: 'hero' + p.idx, amount: k, kind: 'effect' }); H.update(); await checkDeath(T.hero(p), {}); if (g.over) return; if (p.hero.dead) return endHeroTurn(); }
+      if (DUEL && !FFA && g.round >= RB.PVP_FATIGUE && !p.hero.dead) { const k = (g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2); p.hero.damage += k; log(`Arena fatigue: ${pdef(p).name} loses ${k} health (${Math.max(0, heroHp(p))} left).`, 'boss'); await H.anim('dmg', { ref: 'hero' + p.idx, amount: k, kind: 'effect' }); H.update(); await checkDeath(T.hero(p), {}); if (g.over) return; if (p.hero.dead) return endHeroTurn(); }
       // #164 Disease: each stack deals 1 damage at the start of its owner's turn
       if (p.hero.disease > 0 && !p.hero.dead) { log(`Disease: ${pdef(p).name} takes ${p.hero.disease} damage.`, 'boss'); await dmg(T.hero(p), p.hero.disease, { kind: 'effect', disease: true }); if (g.over) return; }
       for (const a of [...p.allies]) if (a.disease > 0 && p.allies.includes(a)) { await dmg(T.ally(p, a), a.disease, { kind: 'effect', disease: true }); if (g.over) return; }
@@ -848,6 +855,7 @@
       g.stats.turns++;
       let nxt = g.turn + 1;
       while (nxt < g.players.length && g.players[nxt].hero.dead) nxt++;
+      if (FFA) { nxt = nextSeat(g.turn); if (nxt < 0) nxt = g.players.length; }
       if (nxt >= g.players.length) { if (DUEL) await roundEnd(); else await bossTurn(); return; }
       g.turn = nxt;
       await startHeroTurn();
@@ -856,7 +864,18 @@
     async function roundEnd() {
       g.players.forEach(p => p.threat = 0);
       g.round++;
-      g.turn = g.players.findIndex(p => !p.hero.dead);
+      // free-for-all: everyone tires at the same moment, at the start of the round. Turn-by-turn fatigue made the last seat win
+      // most games (the others ran out of health first). The healthiest hero is never finished off by fatigue.
+      if (FFA && DUEL && g.round >= RB.PVP_FATIGUE) {
+        const k = (g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2), live = allAlive();
+        for (const p of live) { p.hero.damage += k; await H.anim('dmg', { ref: 'hero' + p.idx, amount: k, kind: 'effect' }); }
+        log(`Arena fatigue: every hero loses ${k} health.`, 'boss'); H.update();
+        const order = live.slice().sort((a, b) => heroHp(a) - heroHp(b) || a.idx - b.idx), top = order[order.length - 1];
+        if (top && heroHp(top) <= 0) top.hero.damage = heroMax(top) - 1;
+        for (const p of order) { await checkDeath(T.hero(p), {}); if (g.over) return; }
+      }
+      if (FFA) g.rot = ((g.rot || 0) + 1) % g.players.length;
+      g.turn = FFA ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
       H.update();
       await startHeroTurn();
     }
@@ -989,7 +1008,7 @@
       // #101: omens come every boss turn for 3–4 heroes, every other boss turn for 2, every third for a solo hero
       if (B.omens.length && api.omenDue(g.round)) { await revealOmen(); if (g.over) return; }
       let fracCard = 0; if (!D && B.cardFrac) { B.cardAcc = (B.cardAcc || 0) + B.cardFrac; if (B.cardAcc >= 0.999) { B.cardAcc -= 1; fracCard = 1; } }
-      const k = D ? flipCount() : B.cardsPerTurn + fracCard + Math.max(0, (RACE ? Math.min(alive().length, RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
+      const k = D ? flipCount() : B.cardsPerTurn + fracCard + Math.max(0, (RACE ? Math.min(alive().length, FFA ? RB.FFA_RACE_ATK_SEATS || 1 : RB.RACE_ATK_SEATS || 2) : alive().length) - 1); // (#PvP race: the boss acts as against one team)
       if (D) log(`${raid.short} is level ${B.level}: flips ${k} card${k > 1 ? 's' : ''}.`, 'boss');
       const drawBoss = () => { if (!B.deck.length) { B.deck = shuffle(B.grave.splice(0), rnd); log(`${raid.short}'s deck is reshuffled.`, 'boss'); } return B.deck.pop(); };
       if (cfg.bossPlayer && H.ask) {
@@ -1049,7 +1068,18 @@
       B.events = B.events.filter(e => e.turns > 0);
       g.players.forEach(p => p.threat = 0);
       g.round++;
-      g.turn = g.players.findIndex(p => !p.hero.dead);
+      // free-for-all: everyone tires at the same moment, at the start of the round. Turn-by-turn fatigue made the last seat win
+      // most games (the others ran out of health first). The healthiest hero is never finished off by fatigue.
+      if (FFA && DUEL && g.round >= RB.PVP_FATIGUE) {
+        const k = (g.round - RB.PVP_FATIGUE + 1) * (RB.PVP_FATIGUE_STEP || 2), live = allAlive();
+        for (const p of live) { p.hero.damage += k; await H.anim('dmg', { ref: 'hero' + p.idx, amount: k, kind: 'effect' }); }
+        log(`Arena fatigue: every hero loses ${k} health.`, 'boss'); H.update();
+        const order = live.slice().sort((a, b) => heroHp(a) - heroHp(b) || a.idx - b.idx), top = order[order.length - 1];
+        if (top && heroHp(top) <= 0) top.hero.damage = heroMax(top) - 1;
+        for (const p of order) { await checkDeath(T.hero(p), {}); if (g.over) return; }
+      }
+      if (FFA) g.rot = ((g.rot || 0) + 1) % g.players.length;
+      g.turn = FFA ? firstSeat() : g.players.findIndex(p => !p.hero.dead);
       H.update();
       await startHeroTurn();
     }
@@ -1189,7 +1219,7 @@
       g, raid, T, rnd, log, same, refId, nameOf, hpOf, maxHpOf, isAlive, pdef, heroMax, heroHp, heroAtk, allyAtk, allyMax, allyDef, allyKw, minDef, minAtk, minMax, bossHp, available, spellPower, guardians,
       canPlay, canEquip, needsTarget, geared, strikeCost, weaponAtk, costOf, deep, unearthCost, canUnearth, unearthable, plantSeed, growSeeds, bloomAll, bury, drawBlocked, targetsFor, attackTargets, canAttackWith, heroAttackValue, questReady, locationReady, itemReady, isActive, gear,
       playResource, canResource, spareLeft, discardCard, playCard, unearth: (p, inst, target) => playCard(p, inst, target, { unearth: true }), attack, usePower, completeQuest, useLocation, useItem, endHeroTurn,
-      start: async () => { log(DUEL ? `The duel in the Arena begins: ${teamName(0)} against ${teamName(1)}.` : RACE ? `The race on ${raid.name} begins: ${teamName(0)} against ${teamName(1)}, and ${raid.short} against everyone.` : D ? `The party enters ${raid.name}.` : `The raid on ${raid.name} begins.`, 'turn'); for (const p of g.players) await draw(p, openHand(p)); // (heroes no longer start with 2 free resources from the war chest)
+      start: async () => { log(FFA ? `Free-for-all${RACE ? ` on ${raid.name}` : ' in the Arena'}: ${g.players.map(pdef).map(d => d.name).join(', ')}. ${RACE ? `Land the killing blow on ${raid.short}, or be the last hero standing.` : 'The last hero standing wins.'}` : DUEL ? `The duel in the Arena begins: ${teamName(0)} against ${teamName(1)}.` : RACE ? `The race on ${raid.name} begins: ${teamName(0)} against ${teamName(1)}, and ${raid.short} against everyone.` : D ? `The party enters ${raid.name}.` : `The raid on ${raid.name} begins.`, 'turn'); for (const p of g.players) await draw(p, openHand(p)); // (heroes no longer start with 2 free resources from the war chest)
         if (raid.setup) await raid.setup(api); H.update(); g.turn = 0;
         { const st = stageNow(); if (st) { log(`${st.boss} blocks the way.${st.rule ? ` ${st.rule.name}: ${st.rule.text}` : ''}`, 'boss'); if (st.rule && st.rule.onEnter) await st.rule.onEnter(api); H.update(); } }
         for (const p of g.players) { const q = perk(p); if (!q) continue;
@@ -1201,7 +1231,7 @@
         if (D && cfg.dungeonFirst) { log(`${raid.short} acts first!`, 'boss'); await bossTurn(); } else await startHeroTurn(); },
       basicAtk, flipCount, markedHero, stageNow, attackTargets, volleyAttack, coverOptions, reactOptions, reactMatch,
       // #PvP
-      pvp: PV, duel: DUEL, race: RACE, teams: TEAMS, teamName, mates, foesOf, allAlive, pov,
+      pvp: PV, duel: DUEL, race: RACE, teams: TEAMS, ffa: FFA, teamName, mates, foesOf, allAlive, pov,
       allTargets: () => [...(DUEL ? [] : [T.boss(), ...g.boss.minions.map(T.minion)]), ...g.players.map(T.hero), ...g.players.flatMap(q => q.allies.map(a => T.ally(q, a)))],
       kwOf: t => t.t === 'minion' ? (minDef(t.m).kw || []) : t.t === 'ally' ? (allyDef(t.a).kw || []) : [],
       omenEvery: () => { const k = g.players.length; return k >= 3 ? 1 : k === 2 ? 2 : 3; },
@@ -1309,7 +1339,7 @@
       readyHero: p => { p.hero.ex = false; if (p.weapon) p.weapon.ex = false; },
       readyAllies: p => { p.allies.forEach(a => { a.ex = false; a.frozen = false; }); H.update(); },
       gainRes: (p, k) => { p.tempRes += k; H.update(); },
-      mark: (p, k) => { g.boss.mark = { amount: k, by: p.idx, team: TEAMS ? p.team : null }; log(DUEL ? `The ${teamName(1 - p.team)} heroes are marked: +${k} damage taken until ${pdef(p).name}'s next turn.` : `${raid.short} is marked: +${k} damage taken until ${pdef(p).name}'s next turn.`, 'def'); H.update(); },
+      mark: (p, k) => { g.boss.mark = { amount: k, by: p.idx, team: TEAMS ? p.team : null }; log(FFA ? `${pdef(p).name}'s rivals are marked: +${k} damage taken until ${pdef(p).name}'s next turn.` : DUEL ? `The ${teamName(1 - p.team)} heroes are marked: +${k} damage taken until ${pdef(p).name}'s next turn.` : `${raid.short} is marked: +${k} damage taken until ${pdef(p).name}'s next turn.`, 'def'); H.update(); },
       stun: t => { if (t.t === 'boss') g.boss.stunned = true; else if (t.t === 'minion') t.m.stunned = true;
         else if (t.t === 'hero') t.p.hero.stunNext = true; // #PvP: a stunned hero can't attack on their next turn
         else if (t.t === 'ally') { t.a.frozen = true; t.a.ex = true; } // #PvP: a stunned ally sits out its next turn

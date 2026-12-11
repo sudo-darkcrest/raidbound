@@ -1586,3 +1586,27 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
 .bstage img { width: 110px; height: 80px; object-fit: cover; border-radius: 4px; flex: none; }
 .bstage p { margin: .25rem 0 0; font-size: .9rem; }
 @media (max-width: 760px) { .bossview { grid-template-columns: 1fr; } }
+/* free-for-all and boss vs heroes */
+.rival.t2 { background: linear-gradient(180deg, rgba(20, 40, 24, .6), rgba(6, 12, 8, .45)); border-color: rgba(120, 200, 140, .35); }
+.rival.t3 { background: linear-gradient(180deg, rgba(36, 20, 48, .6), rgba(10, 6, 16, .45)); border-color: rgba(190, 150, 230, .35); }
+.chip.bosschip { background: rgba(150, 40, 30, .45); border-color: rgba(230, 120, 90, .6); color: #ffd9c8; }
+.netp.isboss { border-left: 3px solid rgba(230, 110, 80, .85); background: linear-gradient(90deg, rgba(120, 30, 20, .25), transparent); }
+.bossme { display: flex; gap: .8rem; align-items: flex-start; padding: .6rem; border: 1px solid rgba(230, 120, 90, .4); border-radius: 8px; background: rgba(60, 14, 10, .35); }
+.bossme img { width: 150px; aspect-ratio: 300 / 220; object-fit: cover; border-radius: 6px; flex: none; }
+.bossme p { margin: .3rem 0 0; font-size: .9rem; }
+.codein.wide { width: min(420px, 60vw); text-transform: none; letter-spacing: 0; font-family: ui-monospace, monospace; font-size: .85rem; }
+.codebox { width: 100%; min-height: 5rem; font-family: ui-monospace, monospace; font-size: .8rem; word-break: break-all; background: #0b0e1c; color: var(--text); border: 1px solid rgba(212, 166, 74, .4); border-radius: 6px; padding: .5rem; }
+.misslist { max-height: 40vh; overflow: auto; columns: 2; font-size: .9rem; }
+/* Find a game */
+.findbox { margin-top: 1.2rem; }
+.findbox h3 { display: flex; align-items: center; gap: .6rem; }
+.findbox h4 { margin: 1rem 0 .4rem; font-family: var(--f-sc); letter-spacing: .04em; color: var(--gilt, #d4a64a); font-size: .9rem; }
+.quickrow { gap: .4rem; }
+.roomrow { display: flex; align-items: center; gap: .7rem; padding: .45rem .6rem; border: 1px solid rgba(212, 166, 74, .25); border-radius: 6px; background: rgba(12, 14, 28, .6); margin-bottom: .35rem; }
+.roomrow .rheroes { display: flex; }
+.roomrow .rheroes img { width: 34px; height: 34px; object-fit: cover; border-radius: 50%; border: 2px solid #1a1410; margin-left: -8px; }
+.roomrow .rheroes img:first-child { margin-left: 0; }
+.roomrow .rinfo { flex: 1; min-width: 0; }
+.pubtoggle { display: flex; align-items: center; gap: .5rem; margin: .8rem 0 .2rem; font-size: .92rem; cursor: pointer; }
+.chip.watchchip { background: rgba(60, 90, 140, .45); border-color: rgba(140, 180, 240, .6); }
+.turnctl.watching .btn { display: none; }
