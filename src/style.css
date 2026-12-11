@@ -1610,3 +1610,35 @@ body:has(> .overlay:not(.clear)) .cfloat { z-index: 40; }
 .pubtoggle { display: flex; align-items: center; gap: .5rem; margin: .8rem 0 .2rem; font-size: .92rem; cursor: pointer; }
 .chip.watchchip { background: rgba(60, 90, 140, .45); border-color: rgba(140, 180, 240, .6); }
 .turnctl.watching .btn { display: none; }
+/* Social: friends, ranked, trades, leaderboards */
+#social .pagehead .seg { margin-left: .8rem; }
+.tdot { font-style: normal; background: #c0392b; color: #fff; border-radius: 9px; padding: 0 .35rem; font-size: .7rem; margin-left: .2rem; }
+.frow, .traderow { display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem; border: 1px solid rgba(212, 166, 74, .25); border-radius: 6px; background: rgba(12, 14, 28, .6); margin-bottom: .4rem; }
+.frow .finfo, .traderow .finfo { flex: 1; min-width: 0; }
+.frow .facts, .traderow .facts { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; }
+.odot { width: 10px; height: 10px; border-radius: 50%; background: #555; flex: none; }
+.frow.on .odot { background: #4cd07a; box-shadow: 0 0 6px #4cd07a; }
+.addf { display: flex; gap: .4rem; }
+.addf input, .dealbox input, .dealbox select, #social select { font: inherit; padding: .4rem .55rem; border-radius: 5px; border: 1px solid var(--gilt-lo); background: #0c0a08; color: var(--text); }
+.chip.rk.bronze { background: rgba(150, 90, 50, .4); } .chip.rk.silver { background: rgba(170, 180, 200, .3); } .chip.rk.gold { background: rgba(212, 166, 74, .4); }
+.chip.rk.platinum { background: rgba(120, 200, 200, .3); } .chip.rk.diamond { background: rgba(120, 170, 255, .4); }
+.rankcard { text-align: center; padding: 1rem; border-radius: 10px; border: 1px solid rgba(212, 166, 74, .5); background: radial-gradient(circle at 50% 30%, rgba(212, 166, 74, .25), rgba(12, 14, 28, .8)); margin-bottom: 1rem; }
+.rankcard.diamond { background: radial-gradient(circle at 50% 30%, rgba(120, 170, 255, .35), rgba(12, 14, 28, .8)); border-color: rgba(140, 190, 255, .6); }
+.rankcard.platinum { background: radial-gradient(circle at 50% 30%, rgba(120, 200, 200, .3), rgba(12, 14, 28, .8)); }
+.rankcard.silver { background: radial-gradient(circle at 50% 30%, rgba(190, 200, 220, .25), rgba(12, 14, 28, .8)); }
+.rankcard.bronze { background: radial-gradient(circle at 50% 30%, rgba(160, 100, 60, .3), rgba(12, 14, 28, .8)); }
+.rkname { font-family: var(--f-display, serif); font-size: 1.8rem; color: var(--gilt, #d4a64a); }
+.rkrating { font-size: 2.6rem; font-weight: 700; line-height: 1; margin: .2rem 0 .4rem; }
+.ranktable, .ladder { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ranktable td, .ranktable th, .ladder td, .ladder th { padding: .3rem .5rem; border-bottom: 1px solid rgba(212, 166, 74, .18); text-align: left; }
+.ladder tr.me { background: rgba(212, 166, 74, .15); }
+.bheroes img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: -4px; border: 1px solid #000; }
+.dealbox h4 { margin: .8rem 0 .3rem; }
+.dealitem { display: flex; justify-content: space-between; align-items: center; padding: .2rem .4rem; border-bottom: 1px solid rgba(212, 166, 74, .15); }
+.dealpick { max-height: 50vh; overflow: auto; margin-top: .4rem; display: flex; flex-direction: column; gap: .2rem; }
+.pickrow { display: flex; justify-content: space-between; gap: .5rem; text-align: left; padding: .35rem .55rem; background: rgba(12, 14, 28, .7); border: 1px solid rgba(212, 166, 74, .2); border-radius: 5px; color: var(--text); font: inherit; cursor: pointer; }
+.pickrow:hover { border-color: rgba(232, 184, 74, .6); }
+#cardsearch { width: 100%; margin-top: .5rem; }
+.invitepop { position: fixed; left: 1rem; bottom: 1rem; z-index: 9999; max-width: 320px; padding: .8rem 1rem; border-radius: 8px; background: #141020; border: 1px solid var(--gilt, #d4a64a); box-shadow: 0 8px 30px rgba(0, 0, 0, .6); color: var(--text); }
+.invitepop .row { display: flex; gap: .4rem; margin-top: .5rem; }
+.rankres, .boardres { margin-top: .6rem; }

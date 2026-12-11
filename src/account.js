@@ -186,5 +186,7 @@
     return r;
   };
   A.sync = push; A.startup = startup;
+  // for the social screen (friends, ranked, trades, leaderboards)
+  A.api = api; A.user = () => (on() && logged() ? acct.user : null); A.on = on;
   setTimeout(startup, 300);
 })(globalThis.RB);

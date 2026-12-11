@@ -21,3 +21,9 @@ Handy commands
 
 Data: /home/dude/raidbound-accounts/data  (users/ and saves/; each save also keeps the previous version as *.prev.json)
 Back this folder up now and then. Passwords are stored only as scrypt hashes.
+
+Updating (new features need the newest accounts.js)
+  On kilo04, one line:
+     curl -fsSL https://raidbound.onrender.com/server-update/accounts.js -o /home/dude/raidbound-accounts/accounts.js && sudo systemctl restart raidbound-accounts
+  Then check: curl http://127.0.0.1:8787/api/health   -> {"ok":true,"v":2}
+  Your users and saves stay where they are. New data folders (social, trades, boards, ranked.json) appear by themselves.

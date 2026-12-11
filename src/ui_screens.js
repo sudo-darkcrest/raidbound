@@ -12,6 +12,7 @@
     setup: '<path d="M5 3l7 8-2 2-7-8zM19 3l-7 8 2 2 7-8zM3 19l4-4 2 2-4 4zM21 19l-4-4-2 2 4 4z"/>',
     dungeons: '<path d="M4 21V11a8 8 0 0116 0v10h-4v-9a4 4 0 00-8 0v9z"/><path d="M10 21v-6h4v6z" opacity=".55"/>',
     online: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6zM12 20c0-3 1.5-5 4-6 3 0 6 2 6 6z"/>',
+    social: '<path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z"/>',
     market: '<path d="M9 3h6l-1.5 3h-3z"/><path d="M12 6c-5 0-8 4-8 9 0 4 3 6 8 6s8-2 8-6c0-5-3-9-8-9zm0 4.2l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/>',
     collection: '<path d="M3 7l9-3 2 6-9 3z" opacity=".55"/><path d="M8 6h11v15H8z"/>',
     vault: '<path d="M3 10a9 5 0 0118 0v2H3z"/><path d="M3 13h18v8H3zm7 2v3h4v-3z"/>',
@@ -19,12 +20,12 @@
     settings: '<path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>',
   };
   const NAV = [['title', 'Home', 'Home'], ['dungeons', 'Dungeons', 'Dungeons'], ['setup', 'Raids', 'Raids'], // #122: Dungeons before Raids
-     ['online', 'Play online', 'Online'], ['market', 'Market', 'Market'],
+     ['online', 'Play online', 'Online'], ['social', 'Social', 'Social'], ['market', 'Market', 'Market'],
     ['collection', 'Collection', 'Cards'], ['vault', 'The Vault', 'Vault'], ['rules', 'How to play', 'Guide'], ['settings', 'Settings', 'Settings']];
-  const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'market', 'collection', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
+  const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'social', 'market', 'collection', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
   U.navHTML = function (cur) {
     const free = save.freeCore > 0 ? `<i class="navdot" title="${save.freeCore} free pack${save.freeCore > 1 ? 's' : ''}">${save.freeCore}</i>` : '';
-    return `<nav class="topnav" aria-label="Menu"><div class="navin">${NAV.map(([id, full, short]) => `<button class="${id === cur ? 'on' : ''}" data-nav="${id}"${id === cur ? ' aria-current="page"' : ''} title="${full}"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span class="nfull">${full}</span><span class="nshort">${short}</span>${id === 'market' ? `<span class="goldchip">${save.gold}</span>${free}` : ''}</button>`).join('')}</div></nav>`;
+    return `<nav class="topnav" aria-label="Menu"><div class="navin">${NAV.map(([id, full, short]) => `<button class="${id === cur ? 'on' : ''}" data-nav="${id}"${id === cur ? ' aria-current="page"' : ''} title="${full}"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span class="nfull">${full}</span><span class="nshort">${short}</span>${id === 'market' ? `<span class="goldchip">${save.gold}</span>${free}` : ''}${id === 'social' && U.socialBadge ? `<i class="navdot" title="Friend requests and trade offers">${U.socialBadge}</i>` : ''}</button>`).join('')}</div></nav>`;
   };
   // one listener for every page: runs before each page's own click handler
   document.addEventListener('click', e => {

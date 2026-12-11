@@ -7,7 +7,7 @@ fonts = [('Grenze Gotisch', 500, 'normal', 'grenze-gotisch-latin-500-normal.woff
          ('Alegreya SC', 700, 'normal', 'alegreya-sc-latin-700-normal.woff2'), ('Alegreya SC', 800, 'normal', 'alegreya-sc-latin-800-normal.woff2')]
 ff = ''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-style:{s};font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode((src/f).read_bytes()).decode()}) format('woff2');}}\n" for n, w, s, f in fonts)
 css = (src/'style.css').read_text()
-js_rest = '\n'.join((src/f).read_text() for f in ['art_core.js', 'art_fig.js', 'art_obj.js', 'art_hero.js', 'art_wild.js', 'data.js', 'engine.js', 'ai.js', 'cardpower.js', 'frontier.js', 'packs.js', 'expansion.js', 'treasure.js', 'armory.js', 'wildbloom.js', 'sunscorch.js', 'grandcore.js', 'skins.js', 'masters.js', 'dungeons.js', 'raids2.js', 'raids3.js', 'ui_core.js', 'audio.js', 'ui_screens.js', 'ui_battle.js', 'online.js', 'ui_treasure.js', 'market.js', 'ui_dungeon.js', 'account.js'])
+js_rest = '\n'.join((src/f).read_text() for f in ['art_core.js', 'art_fig.js', 'art_obj.js', 'art_hero.js', 'art_wild.js', 'data.js', 'engine.js', 'ai.js', 'cardpower.js', 'frontier.js', 'packs.js', 'expansion.js', 'treasure.js', 'armory.js', 'wildbloom.js', 'sunscorch.js', 'grandcore.js', 'skins.js', 'masters.js', 'dungeons.js', 'raids2.js', 'raids3.js', 'ui_core.js', 'audio.js', 'ui_screens.js', 'ui_battle.js', 'online.js', 'ui_treasure.js', 'market.js', 'ui_dungeon.js', 'account.js', 'social.js'])
 TPL = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,3 +49,5 @@ idx = page(art_module({k: 'art/' + f for k, f in man.items()}), 'globalThis.RB.W
 (web / 'index.html').write_text(idx)
 print(web / 'index.html', round(len(idx) / 1024), 'KB + art', round(sum((web / 'art' / f).stat().st_size for f in set(man.values())) / 1024), 'KB')
 shutil.copy2(out, web / 'Raidbound.html')  # the website also offers the offline download
+# the accounts server's latest code, so kilo04 can fetch an update with one curl command (see accounts/README.txt)
+(web / 'server-update').mkdir(exist_ok=True); shutil.copy2('accounts/accounts.js', web / 'server-update' / 'accounts.js')

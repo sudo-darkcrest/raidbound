@@ -33,7 +33,7 @@ function balanceTeams(room) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/version') { res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); return res.end('pvp3'); }
+  if (req.url === '/version') { res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); return res.end('pvp4'); }
   // Find a game: parties that are open to anyone (waiting for players), and games in progress anyone may watch
   if (req.url.split('?')[0] === '/rooms') {
     const list = [];
@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
       if (!r.public || !r.players.some(p => !p.bot && p.ws && p.ws.readyState === 1)) continue;
       const host = r.players.find(p => p.id === r.host);
       list.push({ code: r.code, mode: r.mode, raid: r.raid, diff: r.diff, n: r.players.length, max: cap(r), host: host ? host.name : '', started: !!r.start, watchers: (r.watchers || []).length,
-        heroes: r.players.map(p => p.hero), age: Math.round((Date.now() - (r.opened || r.touched)) / 1000) });
+        ranked: !!r.ranked, heroes: r.players.map(p => p.hero), age: Math.round((Date.now() - (r.opened || r.touched)) / 1000) });
     }
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
     return res.end(JSON.stringify({ rooms: list.slice(0, 60) }));
@@ -53,8 +53,8 @@ const wss = new WebSocketServer({ server });
 
 function send(ws, msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
 function lobbyState(room) {
-  return { t: 'lobby', code: room.code, host: room.host, started: !!room.start, mode: room.mode, raid: room.raid, diff: room.diff, max: cap(room), public: !!room.public, watchers: (room.watchers || []).map(w => w.name),
-    players: room.players.map(p => ({ id: p.id, name: p.name, hero: p.hero, deckMode: p.deckMode, ready: !!p.deck, online: !!p.bot || !!(p.ws && p.ws.readyState === 1), ai: !!p.ai, bot: !!p.bot, team: p.team === 1 ? 1 : 0, boss: !!p.boss })) };
+  return { t: 'lobby', code: room.code, host: room.host, started: !!room.start, mode: room.mode, ranked: !!room.ranked, raid: room.raid, diff: room.diff, max: cap(room), public: !!room.public, watchers: (room.watchers || []).map(w => w.name),
+    players: room.players.map(p => ({ id: p.id, name: p.name, hero: p.hero, deckMode: p.deckMode, ready: !!p.deck, online: !!p.bot || !!(p.ws && p.ws.readyState === 1), ai: !!p.ai, bot: !!p.bot, team: p.team === 1 ? 1 : 0, boss: !!p.boss, acct: p.acct || null })) };
 }
 function broadcast(room, msg) { for (const p of room.players) send(p.ws, msg); for (const w of room.watchers || []) send(w.ws, msg); }
 // Chat: plain text only, kept apart from the game's command list so it can never knock players out of step.
@@ -78,11 +78,13 @@ wss.on('connection', ws => {
     if (m.t === 'ping') return send(ws, { t: 'pong' });
     // Quick Match: join the fullest open party of that kind, or open a new one that others can find
     if (m.t === 'quick') {
-      const mode = MODES.includes(m.mode) ? m.mode : 'raid';
-      const open = [...rooms.values()].filter(r => r.public && !r.start && r.mode === mode && r.players.length < cap(r) && r.players.some(p => !p.bot && p.ws && p.ws.readyState === 1))
+      const rankedQ = m.mode === 'ranked';
+      if (rankedQ && !m.acct) return send(ws, { t: 'error', why: 'Log in to play ranked.' });
+      const mode = rankedQ ? 'duel1' : MODES.includes(m.mode) ? m.mode : 'raid';
+      const open = [...rooms.values()].filter(r => r.public && !r.start && r.mode === mode && !!r.ranked === rankedQ && !(rankedQ && r.players.some(p => p.acct && String(p.acct).toLowerCase() === String(m.acct).toLowerCase())) && r.players.length < cap(r) && r.players.some(p => !p.bot && p.ws && p.ws.readyState === 1))
         .sort((a, b) => b.players.filter(p => !p.bot).length - a.players.filter(p => !p.bot).length);
       if (open.length) m = { t: 'join', code: open[0].code, name: m.name, hero: m.hero };
-      else m = { t: 'create', name: m.name, hero: m.hero, mode, public: true, raid: m.raid };
+      else m = { t: 'create', name: m.name, hero: m.hero, mode, public: true, raid: m.raid, ranked: rankedQ };
     }
     // spectators: watch a game (by its code) without playing. They get everything the players get but can't send moves.
     if (m.t === 'watch') {
@@ -106,7 +108,7 @@ wss.on('connection', ws => {
     if (ws.watcher) return;
     if (m.t === 'create') {
       const code = newCode();
-      room = { code, host: null, players: [], mode: MODES.includes(m.mode) ? m.mode : 'raid', raid: m.raid ? String(m.raid) : m.mode === 'dungeon' ? 'thornwood' : 'crypt', diff: m.mode === 'dungeon' ? 'novice' : 'normal', start: null, cmds: [], chat: [], chatN: 0, touched: Date.now(), opened: Date.now(), public: !!m.public, watchers: [] };
+      room = { code, host: null, players: [], mode: MODES.includes(m.mode) ? m.mode : 'raid', raid: m.raid ? String(m.raid) : m.mode === 'dungeon' ? 'thornwood' : 'crypt', diff: m.mode === 'dungeon' ? 'novice' : 'normal', start: null, cmds: [], chat: [], chatN: 0, touched: Date.now(), opened: Date.now(), public: !!m.public, watchers: [], ranked: !!m.ranked };
       rooms.set(code, room);
       me = { id: newId(), name: (m.name || 'Hero').slice(0, 24), hero: m.hero || 'aldric', deckMode: 'starter', deck: null, ws, team: 0 };
       room.host = me.id; room.players.push(me); balanceTeams(room);
@@ -149,10 +151,12 @@ wss.on('connection', ws => {
       me.deck = Array.isArray(m.deck) ? m.deck.slice(0, 90) : null; // decks are 50 cards (plus 10 resources); room to spare
       me.lands = Array.isArray(m.lands) ? m.lands.slice(0, 10).map(String) : null; // #125: the hero's ten lands (the game checks them)
       me.pet = m.pet || null;
+      me.acct = typeof m.acct === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(m.acct) ? m.acct : null; // logged-in account name (ranked matches)
       if (m.name) me.name = String(m.name).slice(0, 24);
       return broadcast(room, lobbyState(room));
     }
     if (m.t === 'settings' && me.id === room.host && !room.start) {
+      if (room.ranked && m.mode && m.mode !== 'duel1') return send(ws, { t: 'error', why: 'This is a ranked 1v1 lobby. Leave it to play something else.' });
       if (MODES.includes(m.mode)) {
         const want = PVP[m.mode] ? PVP[m.mode].size : m.mode === 'dungeon' ? 3 : 4;
         if (room.players.length > want) return send(ws, { t: 'error', why: `${m.mode === 'dungeon' ? 'Dungeons take' : m.mode === 'duel1' ? 'A 1v1 duel takes' : 'That mode takes'} up to ${want} heroes. Remove a hero first.` });
@@ -179,6 +183,7 @@ wss.on('connection', ws => {
     }
     // #35: the host can fill empty seats with AI heroes
     if (m.t === 'addbot' && me.id === room.host && !room.start) {
+      if (room.ranked) return send(ws, { t: 'error', why: 'Ranked matches are between two players. No AI heroes.' });
       if (room.players.length >= cap(room)) return send(ws, { t: 'error', why: `The party is full (${cap(room)} heroes).` });
       room.players.push({ id: 'bot-' + newId(), bot: true, ai: true, ws: null, name: String(m.name || 'AI hero').slice(0, 24), hero: String(m.hero || 'aldric'), deckMode: 'starter', deck: Array.isArray(m.deck) ? m.deck.slice(0, 60) : null, team: m.team === 0 || m.team === 1 ? (teamCount(room, m.team) < cap(room) / 2 ? m.team : 1 - m.team) : smallerTeam(room) });
       return broadcast(room, lobbyState(room));
@@ -206,6 +211,11 @@ wss.on('connection', ws => {
         if (!boss) return send(ws, { t: 'error', why: 'Someone has to play the raid boss.' });
         if (room.players.length < 2) return send(ws, { t: 'error', why: 'The boss needs at least one hero to fight. Add an AI hero or wait for a friend.' });
       }
+      if (room.ranked) {
+        const hum = room.players.filter(p => !p.bot);
+        if (hum.length !== 2 || room.players.length !== 2) return send(ws, { t: 'error', why: 'A ranked match needs two players.' });
+        if (hum.some(p => !p.acct) || hum[0].acct.toLowerCase() === hum[1].acct.toLowerCase()) return send(ws, { t: 'error', why: 'Both players must be logged in to different accounts.' });
+      }
       if (pv && pv.ffa && room.players.length < pv.min) return send(ws, { t: 'error', why: `A free-for-all needs ${pv.min} or 4 heroes. Add an AI hero to fill a seat.` });
       if (pv && !pv.ffa) {
         balanceTeams(room);
@@ -219,7 +229,8 @@ wss.on('connection', ws => {
       let order = bossP ? room.players.filter(p => p !== bossP) : room.players;
       if (pv && !pv.ffa) { const t0 = room.players.filter(p => p.team === 0), t1 = room.players.filter(p => p.team === 1); order = []; t0.forEach((p, i) => { order.push(p); if (t1[i]) order.push(t1[i]); }); }
       const cfg = { raid: room.raid, difficulty: pv && pv.pvp === 'duel' ? 'normal' : room.diff, seed, online: true, speed: sp > 0 && sp <= 1 ? sp : 0.55, pvp: pv ? pv.pvp : undefined,
-        party: order.map((p, i) => ({ hero: p.hero, deck: p.deck, lands: p.bot ? null : p.lands || null, name: p.name, pet: p.bot ? null : p.pet || null, owner: p.bot ? null : p.id, auto: !!p.bot, team: pv ? (pv.ffa ? i : p.team) : undefined })) };
+        party: order.map((p, i) => ({ hero: p.hero, deck: p.deck, lands: p.bot ? null : p.lands || null, name: p.name, pet: p.bot ? null : p.pet || null, owner: p.bot ? null : p.id, auto: !!p.bot, team: pv ? (pv.ffa ? i : p.team) : undefined, acct: p.bot ? null : p.acct || null })) };
+      if (room.ranked) cfg.ranked = true;
       if (pv && pv.ffa) cfg.ffa = true;
       if (bossP) Object.assign(cfg, { bossPlayer: true, bossOwner: bossP.id, bossName: bossP.name });
       room.order = pv || bossP ? order : null;

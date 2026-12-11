@@ -871,7 +871,7 @@
     if (net && net.spectator) return watchEndScreen();
     if (bossMe()) return bossEndScreen();
     if (g.pvp) return pvpEndScreen();
-    if (raid.dungeon) return U.dungeonEnd(g, win, cfgLast, E);
+    if (raid.dungeon) { const r = U.dungeonEnd(g, win, cfgLast, E); if (win && U.onRaidWin && !(g.cfg.party || []).every(s => s && s.auto)) { const en = document.querySelector('#end'), gb = en && en.querySelector('.goldbox'); if (gb) gb.insertAdjacentHTML('afterend', '<p class="boardres sub"></p>'); U.onRaidWin(E, en); } return r; }
     // #119: a party played entirely by the AI earns nothing: no gold, no treasure pack, no win, no unlocks
     if ((g.cfg.party || []).length && g.cfg.party.every(s => s && s.auto)) {
       if (win) { U.sfx.win(); RB.AUDIO.music('victory'); } else { RB.AUDIO.music(null); U.sfx.lose(); }
@@ -902,6 +902,7 @@
       if (a.dataset.act === 'title') return U.title();
     };
     el.onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.act === 'open') e.target.click(); };
+    if (win && U.onRaidWin) { const gb = el.querySelector('.goldbox'); if (gb) gb.insertAdjacentHTML('afterend', '<p class="boardres sub"></p>'); U.onRaidWin(E, el); } // weekly leaderboards (logged in)
   }
   // #PvP: which team won, a little gold (more against real players), no treasure packs
   function pvpEndScreen() {
@@ -924,8 +925,9 @@
     const stats = `<div class="stats"><div><b>${g.round}</b>rounds</div><div><b>${dealt}</b>damage by ${E.ffa ? 'you' : 'your team'}</div><div><b>${g.players.filter(q => q.team !== mine && q.hero.dead).length}/${g.players.filter(q => q.team !== mine).length}</b>rivals defeated</div>${E.race ? `<div><b>${Math.max(0, E.bossHp())}</b>boss health left</div>` : ''}</div>`;
     const goldBox = allAi ? `<div class="goldbox"><div class="gtitle">No rewards</div><div class="gnote">The AI played every hero, so this match pays nothing.</div></div>`
       : `<div class="goldbox"><div class="gtitle">+${total} gold <span>(you have ${save.gold})</span></div><div class="gparts">${parts.map(([k, v]) => v ? `<span>${esc(k)} <b>+${v}</b></span>` : `<span class="gnote">${esc(k)}</span>`).join('')}</div></div>`;
-    const el = U.show('end', `<div class="endscreen ${win ? '' : 'lose'}"><h2>${title}</h2><p class="tagline">${line}</p>${stats}${goldBox}
+    const el = U.show('end', `<div class="endscreen ${win ? '' : 'lose'}"><h2>${title}</h2><p class="tagline">${line}</p>${stats}${goldBox}${g.cfg.ranked ? '<p class="rankres newvault"></p>' : ''}
       <div class="menu" style="flex-direction:row;justify-content:center"><button class="btn primary" data-act="retry">${cfgLast.online ? 'Back to the lobby' : 'Play again'}</button><button class="btn" data-act="market">Market</button><button class="btn ghost" data-act="title">Title</button></div></div>`);
+    if (g.cfg.ranked && U.onRankedEnd) U.onRankedEnd(E, el);
     el.onclick = e => {
       const a = e.target.closest('[data-act]'); if (!a) return;
       if (a.dataset.act === 'retry') return cfgLast.online ? U.online() : U.battle(JSON.parse(JSON.stringify(cfgLast)));
@@ -955,7 +957,7 @@
       <div class="menu" style="flex-direction:row;justify-content:center"><button class="btn primary" data-act="retry">Play again</button><button class="btn" data-act="party">Change heroes</button><button class="btn" data-act="market">Market</button><button class="btn ghost" data-act="title">Title</button></div></div>`);
     el.onclick = e => {
       const a = e.target.closest('[data-act]'); if (!a) return;
-      if (a.dataset.act === 'retry') return U.battle(JSON.parse(JSON.stringify(cfgLast)));
+      if (a.dataset.act === 'retry') return cfgLast.online ? U.online() : U.battle(JSON.parse(JSON.stringify(cfgLast)));
       if (a.dataset.act === 'party') return U.setup();
       if (a.dataset.act === 'market') return U.market();
       if (a.dataset.act === 'title') return U.title();

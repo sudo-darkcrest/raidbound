@@ -105,6 +105,7 @@
   U.unlockText = c => {
     const [k, r] = c.get.split(':'), raid = r && RB.RAIDS[r];
     if (k === 'default') return 'Owned from the start';
+    if (k === 'ranked') return `Finish a ranked season at ${r} rank or higher (Social → Ranked)`;
     if (k === 'loot') return c.via ? 'Bonus with the ' + RB.COSMETICS[c.via].name + ' loot code' : 'Redeem its loot code from a treasure pack';
     if (k === 'win') return 'Defeat ' + raid.short + ' in ' + raid.name;
     if (k === 'heroic') return 'Defeat ' + raid.short + ' on Heroic';

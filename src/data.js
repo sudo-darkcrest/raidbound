@@ -509,6 +509,10 @@
     board_banners: { kind: 'board', name: 'Hall of Banners', get: 'loot', desc: 'A great hall hung with crimson and gold banners.' },
     board_sky: { kind: 'board', name: 'Skyward', get: 'loot', via: 'pet_kite', desc: 'Above the clouds among floating islands. Comes free with the Paper Wyrm code.' },
     board_treasury: { kind: 'board', name: 'Dragon\'s Hoard', get: 'allraids', desc: 'A cavern of gold, crowns and jewels, with a dragon asleep on the pile.' },
+    // ranked season rewards (handed out by the accounts server at the end of each month)
+    back_laurel: { kind: 'back', name: 'Champion\'s Laurel', get: 'ranked:Gold', desc: 'A golden laurel wreath around two crossed swords on deep crimson.' },
+    board_arena: { kind: 'board', name: 'The Grand Arena', get: 'ranked:Platinum', desc: 'A torch-lit stone arena floor ringed by banners and a roaring crowd.' },
+    back_diamond: { kind: 'back', name: 'Diamond Crest', get: 'ranked:Diamond', desc: 'A blue-white diamond crest blazing with light on midnight black.' },
     // #49: geometric playmats — four free from the start, three earned by opening booster packs
     board_lattice: { kind: 'board', name: 'Midnight Lattice', get: 'default', desc: 'Deep navy cloth with a gold art-deco lattice and a starburst medallion.' },
     board_arcane: { kind: 'board', name: 'Arcane Circle', get: 'default', desc: 'A glowing summoning circle of rings, runes and star polygons on a violet night.' },
