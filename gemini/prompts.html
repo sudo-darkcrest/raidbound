@@ -35,7 +35,7 @@ const ITEMS=[{"sec": "New raid: The Ogre's Larder", "file": "beezer.png", "refs"
 let done={};try{done=JSON.parse(localStorage.getItem('rb_gemini_done')||'{}')}catch(e){}
 // Each new page version clears ticks on pictures that aren't actually in the game yet
 // (everything you've made gets added before the page is republished, so a leftover tick is a mistake).
-const VER='f5e0319249';let oldVer='';try{oldVer=localStorage.getItem('rb_gemini_ver')||''}catch(e){}
+const VER='bf910c7f90';let oldVer='';try{oldVer=localStorage.getItem('rb_gemini_ver')||''}catch(e){}
 if(oldVer!==VER){const keep={};ITEMS.forEach(it=>{if(it.have)keep[it.file]=true});done=keep;try{localStorage.setItem('rb_gemini_ver',VER);localStorage.setItem('rb_gemini_done',JSON.stringify(done))}catch(e){}}
 ITEMS.forEach(it=>{if(it.have)done[it.file]=true});
 let hideDone=false;const save=()=>{try{localStorage.setItem('rb_gemini_done',JSON.stringify(done))}catch(e){}};

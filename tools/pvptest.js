@@ -101,14 +101,16 @@ const ally = async (E, p, id) => { const c = give(p, id); E.g.turn = p.idx; awai
     ok(E.g.over === 'win' && E.g.winTeam === A.team, 'race: the team that lands the killing blow wins');
   }
   {
-    // a team wipe ends the game
+    // a team wipe doesn't end the race: the survivors still have to beat the boss (user's rule, Dec 11)
     const E = await setup('race', heroes.slice(0, 4), 'crypt');
     const [A, B, A2, B2] = E.g.players;
     E.g.turn = 0;
     B2.hero.dead = true;
     B.hero.damage = E.heroMax(B) - 1; B.armor = {}; B.hero.shield = 0; B.res = []; B.items = [];
     await E.dmg(E.T.hero(B), 5, { p: A, kind: 'spell' });
-    ok(E.g.over === 'win' && E.g.winTeam === A.team, 'race: wiping the other team wins too');
+    ok(!E.g.over && E.g.lastSide === A.team, 'race: wiping the other team is not a win yet');
+    const fb2 = give(A, 'fireball'); E.g.boss.damage = E.g.boss.maxHp - 1; await E.playCard(A, fb2, E.T.boss());
+    ok(E.g.over === 'win' && E.g.winTeam === A.team, 'race: the last team wins once it beats the boss');
   }
 
   /* ---------- all-AI games ---------- */
