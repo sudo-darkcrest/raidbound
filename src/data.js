@@ -513,6 +513,15 @@
     back_laurel: { kind: 'back', name: 'Champion\'s Laurel', get: 'ranked:Gold', desc: 'A golden laurel wreath around two crossed swords on deep crimson.' },
     board_arena: { kind: 'board', name: 'The Grand Arena', get: 'ranked:Platinum', desc: 'A torch-lit stone arena floor ringed by banners and a roaring crowd.' },
     back_diamond: { kind: 'back', name: 'Diamond Crest', get: 'ranked:Diamond', desc: 'A blue-white diamond crest blazing with light on midnight black.' },
+    // the user's achievement rewards (Dec 11): five card backs and three tables
+    back_archive: { kind: 'back', name: 'The Grand Archive', get: 'collectall', desc: 'A great open tome ringed by every kind of card, bound in gold.' },
+    back_mythic: { kind: 'back', name: 'Mythic Crown', get: 'mythicall', desc: 'A violet-flamed crown above crossed blades, for those who beat every raid on Mythic.' },
+    back_deepdelve: { kind: 'back', name: 'Lord of the Depths', get: 'dlegendall', desc: 'A torch-lit dungeon gate and a skeleton key, for the master of every dungeon on Legendary.' },
+    back_ascendant: { kind: 'back', name: 'Diamond Ascendant', get: 'rankpeak:Diamond', desc: 'A winged diamond rising on a starry field, for reaching Diamond in Ranked.' },
+    back_hoard: { kind: 'back', name: 'Dragon\'s Ransom', get: 'gold:5000', desc: 'A heap of gold coins and jewels spilling across emerald velvet.' },
+    board_mythic: { kind: 'board', name: 'Hall of Mythic Legends', get: 'mythicall', desc: 'A vast hall of violet fire where the trophies of every raid boss hang.' },
+    board_deepdelve: { kind: 'board', name: 'The Deepest Vault', get: 'dlegendall', desc: 'The treasure chamber at the bottom of the deepest dungeon, lit by lanterns.' },
+    board_ascendant: { kind: 'board', name: 'Diamond Summit', get: 'rankpeak:Diamond', desc: 'A crystal mountaintop above the clouds, under a sky of stars.' },
     // #49: geometric playmats — four free from the start, three earned by opening booster packs
     board_lattice: { kind: 'board', name: 'Midnight Lattice', get: 'default', desc: 'Deep navy cloth with a gold art-deco lattice and a starburst medallion.' },
     board_arcane: { kind: 'board', name: 'Arcane Circle', get: 'default', desc: 'A glowing summoning circle of rings, runes and star polygons on a violet night.' },

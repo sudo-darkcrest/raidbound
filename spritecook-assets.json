@@ -725,5 +725,13 @@
  "gg_engulf": "8ac529db-09d1-4e7b-b82d-6d59893b40ab",
  "cos_back_laurel": "1bddec8f-cbf6-4542-bf5b-b86b35d917cd",
  "cos_back_diamond": "1f772946-ba4f-4023-a18f-ea4c88ffc889",
- "cos_board_arena": "39f0c5c5-1b01-41cc-a952-724f10578d31"
+ "cos_board_arena": "39f0c5c5-1b01-41cc-a952-724f10578d31",
+ "cos_back_archive": "00392ea8-f6aa-4f25-a3dc-525d141e8f99",
+ "cos_back_mythic": "c5997409-01e6-476c-88fe-6efca15368ed",
+ "cos_back_deepdelve": "2894ff3f-b99d-4cf2-be32-22bcba0c5838",
+ "cos_back_ascendant": "787ce90c-f847-4341-b165-54997cf12e70",
+ "cos_back_hoard": "5fb411e7-61a3-41e8-bee6-b8d3589307a6",
+ "cos_board_mythic": "4c239696-6da4-43ad-9a3e-ad7806cdb4fb",
+ "cos_board_deepdelve": "84d8c829-93ba-4d84-8654-2e036e66df6a",
+ "cos_board_ascendant": "90903322-478c-4365-bece-50f1ac978d79"
 }

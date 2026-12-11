@@ -65,6 +65,7 @@
     for (let i = 0; i < 3; i++) {
       try {
         const r = await A.api('POST', '/api/ranked/report', { match, players, winTeam: E.g.winTeam });
+        if (r.rating > (save.rankPeak || 0)) { save.rankPeak = r.rating; U.persist(); }
         show(r.applied ? `<b>Rating ${r.rating}</b> (${r.delta >= 0 ? '+' : ''}${r.delta}) · ${esc(r.rank)} · ${r.w} wins, ${r.l} losses` : `Result sent. It counts as soon as your opponent's game confirms it (or in 10 minutes). Your rating: <b>${r.rating}</b> · ${esc(r.rank)}`);
         return;
       } catch (e) { if (e.offline) { await new Promise(res => setTimeout(res, 3000)); continue; } show(esc(e.message)); return; }
@@ -91,7 +92,7 @@
     S.err = '';
     try {
       if (what === 'friends') S.friends = await A.api('GET', '/api/friends');
-      if (what === 'ranked') { const [me, top] = await Promise.all([user() ? A.api('GET', '/api/ranked/me') : null, A.api('GET', '/api/ranked/top')]); S.me = me; S.top = top; }
+      if (what === 'ranked') { const [me, top] = await Promise.all([user() ? A.api('GET', '/api/ranked/me') : null, A.api('GET', '/api/ranked/top')]); S.me = me; S.top = top; if (me && me.rating > (save.rankPeak || 0)) { save.rankPeak = me.rating; U.persist(); } }
       if (what === 'trades') { const [t, f] = await Promise.all([A.api('GET', '/api/trades'), A.api('GET', '/api/friends')]); S.trades = t; S.friends = f; }
       if (what === 'boards') S.boards = await A.api('GET', `/api/boards?raid=${encodeURIComponent(S.board.raid)}&diff=${encodeURIComponent(S.board.diff)}&week=${S.board.week}`);
     } catch (e) { S.err = e.status === 404 ? 'The account server on the DL380 needs its update before this part works.' : e.message; }

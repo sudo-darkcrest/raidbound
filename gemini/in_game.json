@@ -664,5 +664,13 @@
  "pl_seal",
  "cos_back_laurel",
  "cos_back_diamond",
- "cos_board_arena"
+ "cos_board_arena",
+ "cos_back_archive",
+ "cos_back_mythic",
+ "cos_back_deepdelve",
+ "cos_back_ascendant",
+ "cos_back_hoard",
+ "cos_board_mythic",
+ "cos_board_deepdelve",
+ "cos_board_ascendant"
 ]

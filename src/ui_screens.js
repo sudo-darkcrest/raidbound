@@ -433,6 +433,7 @@
 
   /* ---------------- vault ---------------- */
   U.vault = function (msg) {
+    if (U.checkUnlocks && U.checkUnlocks().length) U.persist(); // anything earned shows as owned straight away
     const KINDS = [
       ['back', 'Card backs', 'Change the design on the back of every face-down card: your resource row, and the cards in treasure packs before you flip them.'],
       ['board', 'Table themes', 'Change the scene behind the battlefield during raids.'],
