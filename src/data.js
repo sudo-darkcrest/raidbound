@@ -524,8 +524,8 @@
     board_ascendant: { kind: 'board', name: 'Diamond Summit', get: 'rankpeak:Diamond', desc: 'A crystal mountaintop above the clouds, under a sky of stars.' },
     // #49: geometric playmats — four free from the start, three earned by opening booster packs
     board_lattice: { kind: 'board', name: 'Midnight Lattice', get: 'default', desc: 'Deep navy cloth with a gold art-deco lattice and a starburst medallion.' },
-    board_arcane: { kind: 'board', name: 'Arcane Circle', get: 'default', desc: 'A glowing summoning circle of rings, runes and star polygons on a violet night.' },
-    board_hexstone: { kind: 'board', name: 'Hexstone Floor', get: 'default', desc: 'Bevelled slate hexagon tiles around an inlaid brass compass.' },
+    board_arcane: { kind: 'board', name: 'Arcane Circle', get: 'dlevel:3', desc: 'A glowing summoning circle of rings, runes and star polygons on a violet night.' },
+    board_hexstone: { kind: 'board', name: 'Hexstone Floor', get: 'pvpwins:3', desc: 'Bevelled slate hexagon tiles around an inlaid brass compass.' },
     board_felt: { kind: 'board', name: 'Verdant Felt', get: 'default', desc: 'Green card-table baize framed by a woven gold border and knotwork corners.' },
     board_emberfall: { kind: 'board', name: 'Emberfall Mosaic', get: 'packs:ember:5', desc: 'A blazing sunburst of fire-coloured mosaic tiles.' },
     board_frostwing: { kind: 'board', name: 'Frostwing Crystal', get: 'packs:frost:5', desc: 'A great six-armed snowflake on faceted blue ice.' },
@@ -535,7 +535,7 @@
     board_guinevere: { kind: 'board', name: 'Guinevere\'s Flight', get: 'packs:frost:10', desc: 'Guinevere, the Prism Dragon, soars over snowy peaks on rainbow crystal wings. The Frostwing legendary.' },
     board_darkcrest: { kind: 'board', name: 'Darkcrest\'s Vigil', get: 'packs:void:10', desc: 'Sir Darkcrest, Void Knight, stands in a glowing violet rune circle among drifting stars. The Voidshade legendary.' },
     // #54
-    board_tapestry: { kind: 'board', name: 'Royal Tapestry', get: 'default', desc: 'Crimson damask woven with gold, under a crowned royal crest.' },
+    board_tapestry: { kind: 'board', name: 'Royal Tapestry', get: 'heroicany', desc: 'Crimson damask woven with gold, under a crowned royal crest.' },
     back_sigil: { kind: 'back', name: 'Runic Sigil', get: 'default', desc: 'A gold summoning sigil of rings and runes on deep crimson.' },
     back_dragonscale: { kind: 'back', name: 'Dragonscale', get: 'packtotal:10', desc: 'Emerald dragon scales around a gold-set ruby.' },
     pet_gryphon: { kind: 'pet', name: 'Spectral Gryphon', get: 'loot', also: 'back_aether', desc: 'A ghostly gryphon made of pale blue light.' },

@@ -109,6 +109,8 @@
     if (k === 'mythicall') { const l = Object.keys(RB.RAIDS), n = l.filter(x => ((save.mythicWins || {})[x] || 0) > 0).length; return `Beat every raid on Mythic (${n}/${l.length})`; }
     if (k === 'dlegendall') { const l = Object.keys(RB.DUNGEONS || {}), n = l.filter(x => (((save.dclearsBy || {})[x] || {}).legendary || 0) > 0).length; return `Clear every dungeon on Legendary (${n}/${l.length})`; }
     if (k === 'rankpeak') return `Reach Diamond rank (1550 rating) in Ranked 1v1${save.rankPeak ? ` (your best: ${save.rankPeak})` : ''}`;
+    if (k === 'pvpwins') return `Win ${r} PvP matches (duels, races or free-for-alls) (${Math.min(+r, save.pvpWins || 0)}/${r})`;
+    if (k === 'heroicany') return 'Defeat any raid boss on Heroic';
     if (k === 'gold') return `Have ${(+r).toLocaleString()} gold at once (you have ${(save.gold || 0).toLocaleString()})`;
     if (k === 'ranked' && r === 'Champion') return 'Finish a ranked season as #1 on the ladder (Social → Ranked)';
     if (k === 'ranked') return `Finish a ranked season at ${r} rank or higher (Social → Ranked)`;
@@ -131,7 +133,7 @@
     for (const [id, c] of Object.entries(RB.COSMETICS)) {
       if (save.cos.includes(id)) continue;
       const [k, r] = c.get.split(':');
-      const ok = k === 'dclear' ? ((save.dclears || {})[r] || 0) > 0 : k === 'dlevel' ? RB.dungeonLevel(save.dxp || 0) >= +r : k === 'dlegend' ? (save.dlegend || 0) > 0 : k === 'card' ? (save.owned[r] || 0) > 0 : k === 'packtotal' ? Object.values(save.packs || {}).reduce((a, b) => a + b, 0) >= +r : k === 'collect' ? Object.values(C).filter(d => save.owned[d.id] > 0).length >= +r : k === 'packs' ? ((save.packs || {})[r] || 0) >= +c.get.split(':')[2] : k === 'win' ? (save.wins[r] || 0) > 0 : k === 'heroic' ? (save.heroicWins[r] || 0) > 0 : k === 'allraids' ? Object.keys(RB.RAIDS).every(x => (save.wins[x] || 0) > 0) : k === 'collectall' ? Object.values(C).every(d => (save.owned[d.id] || 0) > 0) : k === 'mythicall' ? Object.keys(RB.RAIDS).every(x => ((save.mythicWins || {})[x] || 0) > 0) : k === 'dlegendall' ? Object.keys(RB.DUNGEONS || {}).every(x => (((save.dclearsBy || {})[x] || {}).legendary || 0) > 0) : k === 'rankpeak' ? (save.rankPeak || 0) >= 1550 : k === 'gold' ? (save.gold || 0) >= +r : false;
+      const ok = k === 'dclear' ? ((save.dclears || {})[r] || 0) > 0 : k === 'dlevel' ? RB.dungeonLevel(save.dxp || 0) >= +r : k === 'dlegend' ? (save.dlegend || 0) > 0 : k === 'card' ? (save.owned[r] || 0) > 0 : k === 'packtotal' ? Object.values(save.packs || {}).reduce((a, b) => a + b, 0) >= +r : k === 'collect' ? Object.values(C).filter(d => save.owned[d.id] > 0).length >= +r : k === 'packs' ? ((save.packs || {})[r] || 0) >= +c.get.split(':')[2] : k === 'win' ? (save.wins[r] || 0) > 0 : k === 'heroic' ? (save.heroicWins[r] || 0) > 0 : k === 'allraids' ? Object.keys(RB.RAIDS).every(x => (save.wins[x] || 0) > 0) : k === 'collectall' ? Object.values(C).every(d => (save.owned[d.id] || 0) > 0) : k === 'mythicall' ? Object.keys(RB.RAIDS).every(x => ((save.mythicWins || {})[x] || 0) > 0) : k === 'dlegendall' ? Object.keys(RB.DUNGEONS || {}).every(x => (((save.dclearsBy || {})[x] || {}).legendary || 0) > 0) : k === 'rankpeak' ? (save.rankPeak || 0) >= 1550 : k === 'gold' ? (save.gold || 0) >= +r : k === 'pvpwins' ? (save.pvpWins || 0) >= +r : k === 'heroicany' ? Object.values(save.heroicWins || {}).some(n => n > 0) : false;
       if (ok) { save.cos.push(id); got.push(id); }
     }
     if (got.length) U.persist();
