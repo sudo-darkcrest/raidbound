@@ -36,13 +36,14 @@
     hooks = hooks || {};
     const rnd = cfg.seed != null ? RB.ART.rng(cfg.seed) : Math.random;
     const PV = cfg.pvp === 'duel' || cfg.pvp === 'race' ? cfg.pvp : null, DUEL = PV === 'duel', RACE = PV === 'race', TEAMS = !!PV;
-    const baseRaid = DUEL ? RB.ARENA : RB.RAIDS[cfg.raid] || (RB.DUNGEONS || {})[cfg.raid];
+    const baseRaid = DUEL ? RB.ARENA : RB.RAIDS[cfg.raid] || (RB.DUNGEONS || {})[cfg.raid] || (cfg.raid === 'tutorial' ? RB.TUTORIAL : null);
     // #92: a dungeon with stages is a gauntlet (two under-bosses, then the main boss, in one fight). The game keeps its own
     // copy of the dungeon so the current boss's name, art, strike and retaliation can change mid-fight.
     const raid = baseRaid && baseRaid.stages ? Object.assign({}, baseRaid, {
       phases: [],
       stages: baseRaid.stages.map(st => st.main ? Object.assign({ boss: baseRaid.boss, short: baseRaid.short, art: baseRaid.art, strike: baseRaid.strike, retaliation: baseRaid.retaliation, intro: baseRaid.intro }, st) : st),
     }) : baseRaid;
+    const WK = cfg.weekly && RB.WEEKLY_RULES ? RB.WEEKLY_RULES[cfg.weekly] : null; // weekly raid challenge rule twist
     const D = !!raid.dungeon; // #63 Dungeon mode: the boss runs itself, flips cards by level, marks a random hero
     let uidN = 1;
     const uid = () => 'x' + (uidN++);
@@ -121,7 +122,7 @@
     const ownerOf = a => g.players.find(q => q.allies.includes(a)) || null;
     const gear = p => [p.weapon, ...Object.values(p.armor), ...p.items].filter(Boolean);
     const deep = p => p.grave.length >= 10; // Sunscorch: 10 or more cards in your discard pile
-    const spellPower = p => gear(p).reduce((s, e) => s + (C[e.c.id].spell || 0) + (deep(p) ? (C[e.c.id].spellDeep || 0) : 0), 0) + (p.hero.master ? (C[p.hero.master].spell || 0) : 0);
+    const spellPower = p => gear(p).reduce((s, e) => s + (C[e.c.id].spell || 0) + (deep(p) ? (C[e.c.id].spellDeep || 0) : 0), 0) + (p.hero.master ? (C[p.hero.master].spell || 0) : 0) + (WK && WK.spell || 0);
     const itemSum = (p, key) => p.items.reduce((s, e) => s + (C[e.c.id][key] || 0), 0);
     // Set 4 (The Armory): Geared = the hero has a weapon and at least 2 pieces of armor
     const geared = p => !!p && !!p.weapon && Object.keys(p.armor).length >= 2;
@@ -141,7 +142,7 @@
     // a card's cost after discounts (Brooch of Quick Casting, Quick Change)
     const costOf = (p, d) => { let c = d.cost || 0; if (d.type === 'ability' && !p.abTurn) c -= gearSum(p, 'firstAbilityOff'); if ((d.type === 'weapon' || d.type === 'armor') && p.quickChange) c -= p.quickChange; return Math.max(0, c); };
     const hasKw = (d, k) => (d.kw || []).includes(k);
-    const allyKw = (p, a, k) => hasKw(allyDef(a), k) || (k === 'ferocity' && p.hero.master && C[p.hero.master].allyFerocity);
+    const allyKw = (p, a, k) => hasKw(allyDef(a), k) || (k === 'ferocity' && p.hero.master && C[p.hero.master].allyFerocity) || (k === 'ferocity' && !!(WK && WK.allSwift));
     // (#PvP: in team games a card's "minion" can be an enemy player's ally, so these also accept an ally)
     const isAllyObj = m => TEAMS && !g.boss.minions.includes(m) && !!ownerOf(m);
     const minDef = m => isAllyObj(m) ? def(m.id) : TK[m.id];
@@ -317,6 +318,22 @@
       }
       return h;
     }
+        // Mulligan: before the first turn each hero may put any cards from the opening hand back and draw that many again
+    async function mulligan(p) {
+      if (!p.hand.length || p.hero.dead) return;
+      let ids;
+      if (p.auto || cfg.allAuto || !H.ask) ids = RB.AI.chooseMulligan ? RB.AI.chooseMulligan(api, p) : [];
+      else ids = await H.ask('mulligan', { p });
+      const back = p.hand.filter(c => (ids || []).includes(c.uid));
+      if (!back.length) return;
+      for (const c of back) p.hand.splice(p.hand.indexOf(c), 1);
+      p.deck.push(...back); shuffle(p.deck, rnd);
+      for (let i = 0; i < back.length && p.deck.length; i++) p.hand.push(p.deck.pop());
+      log(`${pdef(p).name} puts ${back.length} card${back.length > 1 ? 's' : ''} back and draws again.`, '');
+      H.update();
+    }
+    // Six Paths: allies that react to any death on the table (Grave Acolyte, Ghorvax)
+    async function deathNear(dead) { for (const q of allAlive()) for (const b of [...q.allies]) { if (b === dead) continue; const bd = allyDef(b); if (bd.onDeathNear && q.allies.includes(b) && !g.over) await asP(q, () => bd.onDeathNear(api, q, b)); } }
     async function checkDeath(t, src) {
       if (!isAlive(t)) return;
       if (hpOf(t) > 0) return;
@@ -336,6 +353,7 @@
         H.update();
         if (d.onDeath) await d.onDeath(api, { m: t.m });
         for (const q of allAlive()) for (const e of [...q.items]) { const ed = C[e.c.id]; if (ed.onMinionDeath && !g.over) await asP(q, () => ed.onMinionDeath(api, q)); } // #161 Signet of the Grave Lord
+        await deathNear(null);
         return;
       }
       if (t.t === 'ally') {
@@ -349,6 +367,7 @@
         if (TEAMS && src && src.p && src.p.team !== p.team) { g.minionsKilled++; for (const q of foesOf(p)) for (const e of [...q.items]) { const ed = C[e.c.id]; if (ed.onMinionDeath && !g.over) await asP(q, () => ed.onMinionDeath(api, q)); } }
         if (d.onDeath) await asP(p, () => d.onDeath(api, { p, a }));
         if (raid.onAllyDeath) await raid.onAllyDeath(api, p, a);
+        await deathNear(a);
         if (perkIs(p, 'allyDraw') && !p.hero.petUsed && !p.hero.dead) { p.hero.petUsed = true; log(`${petName(p)} gathers the fallen soul: ${pdef(p).name} draws a card.`, 'def'); await draw(p, 1); }
         return;
       }
@@ -644,6 +663,7 @@
             if (perkIs(p, 'firstAlly')) { a.atkB += 1; a.hpB += 1; log(`${petName(p)} bounds alongside ${d.name}: +1 ATK and +1 health.`, 'def'); }
             else { a.sick = false; log(`${petName(p)} rouses ${d.name}: it can attack right away.`, 'def'); }
           }
+          p.stats.allies = (p.stats.allies || 0) + 1;
           p.allies.push(a); H.update();
           await H.anim('summon', { ref: a.uid });
           if (d.onEnter) await d.onEnter(api, ctx);
@@ -839,7 +859,9 @@
       if (p.hero.petRes) { p.tempRes += p.hero.petRes; log(`${petName(p)} brings a tailwind: +${p.hero.petRes} resource this turn.`, 'def'); p.hero.petRes = 0; H.update(); }
       { const q = perkIs(p, 'trickle'); if (q && p.hero.petN < q.n && p.hero.damage > 0) { p.hero.petN++; await heal(T.hero(p), 1); } }
       if (p.hero.master && C[p.hero.master].mstart) await C[p.hero.master].mstart(api, p);
-      for (const a of [...p.allies]) { const d = allyDef(a); if (d.start && p.allies.includes(a)) await d.start(api, p); if (g.over) return; }
+      { const hd0 = HEROES[p.heroId]; if (hd0 && hd0.heroStart && !p.hero.dead) { await hd0.heroStart(api, p); if (g.over) return; } }
+      if (WK && WK.heroStart && !p.hero.dead) { await WK.heroStart(api, p); if (g.over) return; } // Six Paths: class traits (Warlock: Fel Vigor)
+      for (const a of [...p.allies]) { const d = allyDef(a); if (d.start && p.allies.includes(a)) await d.start(api, p, a); if (g.over) return; }
       // #103 Tend: each Tend ally heals 1 from its hero's most wounded friend (hero or ally)
       for (const a of [...p.allies]) {
         if (!(hasKw(allyDef(a), 'tend') || a.tend) || !p.allies.includes(a) || p.hero.dead) continue;
@@ -1240,6 +1262,8 @@
           await H.anim('banner', { text: `Coin flip: ${who} goes first`, kind: 'turn' });
         }
         { const st = stageNow(); if (st) { log(`${st.boss} blocks the way.${st.rule ? ` ${st.rule.name}: ${st.rule.text}` : ''}`, 'boss'); if (st.rule && st.rule.onEnter) await st.rule.onEnter(api); H.update(); } }
+        if (WK) { log(`Weekly challenge: ${WK.name}. ${WK.text}`, 'turn'); if (WK.setup) await WK.setup(api); H.update(); }
+        if (!cfg.noMulligan) for (const p of g.players) await mulligan(p);
         for (const p of g.players) { const q = perk(p); if (!q) continue;
           log(`${pdef(p).name}'s companion, ${petName(p)}: ${q.text}`, 'def');
           if (q.k === 'ward') { p.hero.shield += q.n; H.update(); }

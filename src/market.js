@@ -109,7 +109,7 @@
           ${open ? '<span class="chip ok">Unlocked — pick them in raid setup</span>' : buy ? `<button class="btn small ${save.gold >= buy ? 'primary' : ''}" data-buyhero="${id}" ${save.gold >= buy ? '' : 'disabled'}>Buy for ${buy} gold</button>` : `<span class="chip">To unlock: ${esc(h.unlock.text)}</span>`}</div></div>`;
       }).join('');
       const G = A.GEN || {}, SP = RB.SKIN_PRICE;
-      const skins = Object.entries(RB.SKINS).map(([sid, s]) => {
+      const skins = Object.entries(RB.SKINS).filter(([, s]) => !s.level).map(([sid, s]) => {
         const h = RB.HEROES[s.hero], own = U.ownsSkin(sid), using = U.heroSkin(s.hero) === sid, open = U.heroOpen(s.hero);
         return `<div class="skin ${using ? 'using' : ''}"><div class="skinimg"><img alt="" src="${G['skin_' + sid] || ''}">${using ? '<span class="eq">In use</span>' : ''}</div><h4>${esc(s.name)}</h4><p class="cdesc">${esc(s.desc)}</p>
           ${!open ? `<span class="chip">Unlock ${esc(h.name.split(' ')[0])} first</span>` : !own ? `<button class="btn small ${save.gold >= SP ? 'primary' : ''}" data-skinbuy="${sid}" ${save.gold >= SP ? '' : 'disabled'}>Buy — ${SP} gold</button>` : using ? `<button class="btn small ghost" data-skinoff="${s.hero}">Use the original look</button>` : `<button class="btn small" data-skinuse="${sid}">Use this skin</button>`}</div>`;
@@ -131,7 +131,7 @@
       if (cr) { const d = C[cr.dataset.craft]; if (!craftable(d)) return; const [dc, gc] = CRAFT[d.rarity] || CRAFT.c; if (save.dust < dc || save.gold < gc) return; save.dust -= dc; save.gold -= gc; grant(d.id); U.persist(); U.sfx.quest(); U.toast(`Crafted ${d.name}!`); return U.market({ keep: true }); }
       const ss = e.target.closest('[data-wsset]'); if (ss) { U._ws.set = ss.dataset.wsset; return U.market({ keep: true }); }
       const sb = e.target.closest('[data-skinbuy]');
-      if (sb) { const sid = sb.dataset.skinbuy; if (!RB.SKINS[sid] || !U.heroOpen(RB.SKINS[sid].hero) || save.gold < RB.SKIN_PRICE || U.ownsSkin(sid)) return; save.gold -= RB.SKIN_PRICE; (save.skinsOwned = save.skinsOwned || []).push(sid); (save.skins = save.skins || {})[RB.SKINS[sid].hero] = sid; U.persist(); U.sfx.quest(); U.toast(`${RB.SKINS[sid].name} unlocked and in use.`); return U.market({ keep: true }); }
+      if (sb) { const sid = sb.dataset.skinbuy; if (!RB.SKINS[sid] || RB.SKINS[sid].level || !U.heroOpen(RB.SKINS[sid].hero) || save.gold < RB.SKIN_PRICE || U.ownsSkin(sid)) return; save.gold -= RB.SKIN_PRICE; (save.skinsOwned = save.skinsOwned || []).push(sid); (save.skins = save.skins || {})[RB.SKINS[sid].hero] = sid; U.persist(); U.sfx.quest(); U.toast(`${RB.SKINS[sid].name} unlocked and in use.`); return U.market({ keep: true }); }
       const su = e.target.closest('[data-skinuse]'); if (su) { const sid = su.dataset.skinuse; (save.skins = save.skins || {})[RB.SKINS[sid].hero] = sid; U.persist(); U.sfx.flip(); return U.market({ keep: true }); }
       const so = e.target.closest('[data-skinoff]'); if (so) { delete (save.skins || {})[so.dataset.skinoff]; U.persist(); U.sfx.flip(); return U.market({ keep: true }); }
       // #137: turn chosen spares into dust, one card or one stack at a time (never below the copies a deck can hold)

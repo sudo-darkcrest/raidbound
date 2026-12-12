@@ -15,14 +15,15 @@
     social: '<path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z"/>',
     market: '<path d="M9 3h6l-1.5 3h-3z"/><path d="M12 6c-5 0-8 4-8 9 0 4 3 6 8 6s8-2 8-6c0-5-3-9-8-9zm0 4.2l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/>',
     collection: '<path d="M3 7l9-3 2 6-9 3z" opacity=".55"/><path d="M8 6h11v15H8z"/>',
+    heroes: '<path d="M12 2l3 5 5 1-3.5 4 1 5.5L12 15l-5.5 2.5 1-5.5L4 8l5-1z" opacity=".55"/><circle cx="12" cy="10" r="3"/><path d="M6 22c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5z"/>',
     vault: '<path d="M3 10a9 5 0 0118 0v2H3z"/><path d="M3 13h18v8H3zm7 2v3h4v-3z"/>',
     rules: '<path d="M3 5c3-1 6-1 8.5 1v14C9 18 6 18 3 19zM21 5c-3-1-6-1-8.5 1v14c2.5-2 5.5-2 8.5-1z"/>',
     settings: '<path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>',
   };
   const NAV = [['title', 'Home', 'Home'], ['dungeons', 'Dungeons', 'Dungeons'], ['setup', 'Raids', 'Raids'], // #122: Dungeons before Raids
      ['online', 'Play online', 'Online'], ['social', 'Social', 'Social'], ['market', 'Market', 'Market'],
-    ['collection', 'Collection', 'Cards'], ['vault', 'The Vault', 'Vault'], ['rules', 'How to play', 'Guide'], ['settings', 'Settings', 'Settings']];
-  const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'social', 'market', 'collection', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
+    ['collection', 'Collection', 'Cards'], ['heroes', 'Heroes', 'Heroes'], ['vault', 'The Vault', 'Vault'], ['rules', 'How to play', 'Guide'], ['settings', 'Settings', 'Settings']];
+  const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'social', 'market', 'collection', 'heroes', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
   U.navHTML = function (cur) {
     const free = save.freeCore > 0 ? `<i class="navdot" title="${save.freeCore} free pack${save.freeCore > 1 ? 's' : ''}">${save.freeCore}</i>` : '';
     return `<nav class="topnav" aria-label="Menu"><div class="navin">${NAV.map(([id, full, short]) => `<button class="${id === cur ? 'on' : ''}" data-nav="${id}"${id === cur ? ' aria-current="page"' : ''} title="${full}"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span class="nfull">${full}</span><span class="nshort">${short}</span>${id === 'market' ? `<span class="goldchip">${save.gold}</span>${free}` : ''}${id === 'social' && U.socialBadge ? `<i class="navdot" title="Friend requests and trade offers">${U.socialBadge}</i>` : ''}</button>`).join('')}</div></nav>`;
@@ -64,10 +65,11 @@
     const el = U.show('title', `<img class="bgart" alt="" src="${bg}"><div class="veil"></div>
       <div class="center"><h1 class="logo">Raidbound</h1><p class="tagline">Gather your party. Build your deck. Bring down the raid boss.</p>
       <div class="menu"><div class="row"><button class="btn primary" data-go="dungeons">Dungeons</button><button class="btn primary" data-go="setup">Raid</button><button class="btn primary" data-go="online">Play online</button></div>
-      <div class="row"><button class="btn" data-go="market">Market <span class="goldchip">${save.gold}</span>${save.freeCore > 0 ? `<span class="freebadge">${save.freeCore} free pack${save.freeCore > 1 ? 's' : ''}</span>` : ''}</button><button class="btn" data-go="collection">Collection</button><button class="btn" data-go="vault">The Vault</button></div>
+      <div class="row"><button class="btn" data-go="market">Market <span class="goldchip">${save.gold}</span>${save.freeCore > 0 ? `<span class="freebadge">${save.freeCore} free pack${save.freeCore > 1 ? 's' : ''}</span>` : ''}</button><button class="btn" data-go="collection">Collection</button><button class="btn" data-go="heroes">Heroes</button><button class="btn" data-go="vault">The Vault</button></div>
       <div class="row"><button class="btn ghost" data-go="rules">How to play</button><button class="btn ghost" data-go="settings">Settings</button></div></div>
+      ${U.weeklyCardHTML ? U.weeklyCardHTML('ontitle') : ''}
       <div class="traids">${raids}</div>
-      ${wins ? `<div class="wins">Raids conquered: ${wins} · Cards collected: ${Object.keys(save.owned).filter(k => save.owned[k] > 0).length}</div>` : ''}</div>`);
+      ${wins ? `<div class="wins">${save.title ? `<b class="ptitle">${esc(save.title)}</b> · ` : ''}Raids conquered: ${wins} · Cards collected: ${Object.keys(save.owned).filter(k => save.owned[k] > 0).length}</div>` : ''}</div>`);
     el.classList.toggle('alt', alt);
     el.onclick = e => {
       const r = e.target.closest('[data-raid]'); if (r) { U.setupState.raid = r.dataset.raid; return U.setup(); }
@@ -99,6 +101,7 @@
       <h3 class="sec">${setup.asBoss ? 'The heroes you will face' : 'Your party'}</h3><p class="lede">${setup.asBoss ? 'Pick one to four heroes for the AI to play against you. More heroes means a tougher fight — and the boss gets more health and plays more cards each turn to match.' : 'Play solo or bring up to four heroes. You take every hero\'s turn yourself (pass-and-play), or hand any of them to the AI. The boss scales with your party size.'}</p>
       <div class="seats">${seats}</div>
       ${U.bossScale(setup.raid, setup.seats.length, setup.diff, setup.asBoss)}
+      ${U.weeklySetupHTML ? U.weeklySetupHTML(setup) : ''}
       <p class="ainote neterr" ${!setup.asBoss && setup.seats.every(x => x.auto) ? '' : 'hidden'}>The AI is playing every hero. You can watch, but an all-AI party earns no gold, treasure or wins.</p>
       <div class="startbar"><span class="summary">${esc(R[setup.raid].name)} · ${setup.seats.length} hero${setup.seats.length > 1 ? 'es' : ''} · ${RB.RAID_DIFFS[setup.diff].name}${setup.asBoss ? ' · You are the boss' : ''}</span><button class="btn primary" data-act="go">${setup.asBoss ? 'Take the throne' : 'Enter the raid'}</button></div></div>`, keep === true);
     el.onclick = e => {
@@ -119,6 +122,7 @@
         case 'edit': seat.custom = true; seat.autoD = false; return U.deckbuilder(seat.hero, () => U.setup(true));
         case 'auto': { seat.auto = a.checked; const nt = $('#setup .ainote'); if (nt) nt.hidden = setup.asBoss || !setup.seats.every(x => x.auto); return; }
         case 'go': return U.startRaid();
+        case 'weekly': setup.weekly = a.checked; return U.setup(true);
         case 'heroAuto': return;
       }
     };
@@ -160,7 +164,7 @@
       const deck = ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; });
       return { hero: s.hero, auto: s.auto, deck, lands: autos[i] ? RB.autoSide(s.hero, setup.raid, save.owned) : custom ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null };
     });
-    U.battle({ raid: setup.raid, difficulty: setup.diff, party, bossPlayer: !!setup.asBoss, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
+    U.battle({ raid: setup.raid, difficulty: setup.diff, party, bossPlayer: !!setup.asBoss, weekly: U.weeklyFor ? U.weeklyFor(setup) : null, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
   };
 
   /* ---------------- auto deck (#23) ---------------- */
@@ -521,6 +525,9 @@
         <section><h4>Who can use which cards</h4><p>A card goes in a hero's deck only if it passes all of these checks. Each card in your Collection shows who can use it, for example <i>Clans only · Warrior or Paladin</i>.</p><ul><li><b>Faction:</b> Silver Concord heroes can't use Ember Clans cards, and Clans heroes can't use Concord cards. <b>Neutral</b> cards work for every hero.</li><li><b>Class:</b> some cards are made for certain classes only.</li><li><b>Weapons and armor</b> depend on the hero's class (a few special weapons work for any class):</li></ul><table class="ruletable"><tr><th>Class</th><th>Weapons</th><th>Armor</th></tr>${Object.values(RB.CLASSES).map(c => `<tr><td><b>${c.name}</b></td><td>${c.weapons.map(w => w[0].toUpperCase() + w.slice(1)).join(', ')}</td><td>${c.armor.map(w => w[0].toUpperCase() + w.slice(1)).join(', ')}</td></tr>`).join('')}</table><ul><li><b>Professions:</b> a few crafted cards need a profession the hero has, like Blacksmithing.</li><li><b>Master Hero</b> cards belong to one hero only.</li><li><b>Copies:</b> up to 2 of a card in a deck, or 1 if it is Unique or a Master Hero.</li></ul></section>
         <section><h4>Resources</h4><p>Once per turn you may play one card from your hand as a resource. You begin with none. Every deck carries <b>${RB.LAND_COUNT} resource cards</b> on top of its ${RB.DECK_SIZE} normal cards: any mix of lands, quests and locations. <b>Lands</b> are free and each does one small thing as it arrives (a little healing, a ward, a point of damage). You may also turn any other card face-down into a resource, but only <b>${RB.SPARE_RES} times in a fight</b>, so choose which cards to give up. To play a card, exhaust resources equal to its cost. <b>All your resources ready again at the start of your turn</b>, so a resource you leave unspent can pay for an Instant or a React card during the boss's turn at no cost to your next turn. Quests and locations are always played as resources, never count against those ${RB.SPARE_RES}, and keep their special abilities. They share the ten resource slots with your lands, so each one you bring means one land fewer.</p>
         ${fgEx(fgU('', '◆ ◆ ◆ ◆', '4 ready') + fgA('spend 2 on your turn') + fgU('', '◆ ◆ ◇ ◇', '2 still ready') + fgA('the boss attacks') + fgU(ca('laststand'), 'Last Stand', 'costs 2 · played as a React', 'ok'), 'End your turn with 2 resources ready and Last Stand is waiting for the boss. Next turn, all 4 ready again.')}</section>
+        <section><h4>Your opening hand (mulligan)</h4><p>Before the first turn you see your opening hand. Tap any cards you want to put back: they are shuffled into your deck and you draw that many new ones. You get one try, so keep cheap cards you can play early.</p></section>
+        <section><h4>Hero levels, achievements and the weekly challenge</h4><p>Every fight you play gives your heroes XP. Levels pay gold, titles and new looks (skins) for that hero, and reaching level 5 with one hero of a new class unlocks its third hero. Achievements pay gold and titles. Each week one raid has a rule twist; your first win of the week pays extra. See the <b>Heroes</b> page.</p></section>
+        <section><h4>The six new classes</h4><p><b>Druids</b> plant seeds and take bear and cat form. <b>Warlocks</b> pay health for power with <b>Pact</b> cards (a Pact never takes you below 1 health) and heal 2 each turn. <b>Shamans</b> set down <b>Totems</b> that work from the back row. <b>Hunters</b> lead Beasts and set traps that snap when a minion attacks. <b>Necromancers</b> raise skeletons and feed on every death. <b>Bards</b> sing songs that lift the whole party. Their cards come in The Six Paths booster.</p></section>
         <section><h4>Your turn</h4><p>Ready everything, draw two cards, then act in any order: play one resource, play cards, attack, use items, complete quests, use your location and use your hero power. Press <b>End turn</b> when you're done, or <b>Auto-play turn</b> to let the AI finish it for you.</p></section>
         <section><h4>Card types</h4><ul><li><b>Allies</b> fight beside you. They can attack the turn after they arrive, unless they have Swift.</li><li><b>Abilities</b> take effect at once. Basic abilities are played on your turn. <b>Instants</b> can also be played when a boss card is revealed, and <b>React</b> cards when their trigger happens.</li><li><b>Weapons</b> add attack. Pay the strike cost each time you use one.</li><li><b>Armor</b> goes in a slot (head, chest, hands, legs, feet or off-hand). When your hero would take damage, exhaust it and pay its cost to block.</li><li><b>Items</b> are rings, potions and trinkets with lasting or one-shot effects.</li><li><b>Quests</b> are resources you can complete for a reward; they then turn face down.</li><li><b>Locations</b> are resources with an ability you can use once per turn. You control one at a time.</li><li><b>Master Heroes</b> replace your hero. Damage and gear carry over, but your original power does not.</li><li><b>Loot cards</b> play like normal cards and hide a scratch-off code for the Vault.</li></ul></section>` },
       { id: 'combat', icon: '⚔', title: 'Steel and blood', html: `
@@ -600,8 +607,8 @@
     });
   };
   U.rules = function () {
-    const el = U.show('rules', `<div class="page"><div class="pagehead"><h2>The Raider's Field Guide</h2></div>${U.guideHTML(U.guideChapters())}</div>`);
+    const el = U.show('rules', `<div class="page"><div class="pagehead"><h2>The Raider's Field Guide</h2><span class="sp"></span><button class="btn primary" data-act="tutorial">Guided first fight</button></div>${U.guideHTML(U.guideChapters())}</div>`);
     U.guideWire(el);
-    el.onclick = e => { if (e.target.closest('[data-act=back]')) U.title(); };
+    el.onclick = e => { if (e.target.closest('[data-act=back]')) U.title(); if (e.target.closest('[data-act=tutorial]') && U.tutorial) U.tutorial(); };
   };
 })(globalThis.RB);

@@ -329,6 +329,18 @@
   async function ask(kind, d, local) {
     if (net && !local) return netAsk(kind, d);
     flush();
+    if (kind === 'mulligan') { // opening hand: tap the cards to put back, then keep the rest
+      const p = d.p, picked = new Set();
+      const v = await U.dialog(`<h3>${esc(E.pdef(p).name)}: your opening hand</h3><p>Tap any cards you want to put back. They are shuffled into your deck and you draw that many new cards. You can only do this once, before the first turn.</p>
+        <div class="cards mullcards">${p.hand.map(c => `<div class="mpick" data-m="${c.uid}" role="button" tabindex="0" aria-pressed="false">${U.cardHTML(c.id)}</div>`).join('')}</div>
+        <div class="acts"><button class="btn primary" data-v="go" id="mullgo">Keep this hand</button></div>`, { cls: 'wide mulligan', onMount: (o) => {
+          const sync = () => { const b = o.querySelector('#mullgo'); b.textContent = picked.size ? `Put back ${picked.size} and draw ${picked.size}` : 'Keep this hand'; };
+          const tog = el => { const k = p.hand.find(c => String(c.uid) === String(el.dataset.m)); if (!k) return; if (picked.has(k.uid)) picked.delete(k.uid); else picked.add(k.uid); el.classList.toggle('on', picked.has(k.uid)); el.setAttribute('aria-pressed', picked.has(k.uid)); sync(); };
+          o.addEventListener('click', e => { const el = e.target.closest('[data-m]'); if (el) tog(el); });
+          o.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('[data-m]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tog(el); } });
+        } });
+      return v === 'go' ? [...picked] : [];
+    }
     if (kind === 'scout') {
       const v = await U.dialog(`<h3>Scouting report</h3><p>The next card in ${esc(E.raid.short)}'s deck is revealed.</p><div class="cards">${U.cardHTML(d.id)}</div><div class="acts"><button class="btn ghost" data-v="top">Leave it on top</button><button class="btn primary" data-v="bottom">Send it to the bottom</button></div>`);
       return v;
@@ -588,6 +600,10 @@
       const v = await seatAnswer(-1, async () => { const r = await ask(kind, d, true); return r == null ? 'auto' : r; },
         `${esc(E.g.cfg.bossName || 'The raid boss')} is ${kind === 'bossPick' ? `choosing ${esc(E.raid.short)}'s next card` : `choosing who ${esc(d.from)} hits`}…`);
       return v == null || v === 'auto' || idleV(v) ? null : +v;
+    }
+    if (kind === 'mulligan') {
+      const v = await seatAnswer(d.p.idx, async () => (await ask(kind, d, true)) || [], `${nm(d.p.idx)} is choosing an opening hand…`);
+      return Array.isArray(v) ? v : (RB.AI.chooseMulligan ? RB.AI.chooseMulligan(E, d.p) : []);
     }
     if (kind === 'scout') {
       const v = await seatAnswer(d.p.idx, () => ask(kind, d, true), `${nm(d.p.idx)} is scouting…`);
@@ -864,9 +880,24 @@
       <p class="sub">You were watching, so there are no rewards.</p><div class="menu" style="flex-direction:row;justify-content:center"><button class="btn primary" data-act="back">Back to Play online</button></div></div>`);
     el.onclick = e => { if (e.target.closest('[data-act=back]')) { if (net) { net.leave(); net = null; } U.online(); } };
   }
+  // hero XP, achievements and the weekly challenge, shown under the gold on every end screen
   function endScreen() {
+    endScreen0();
+    try {
+      const g = E.g; if (!U.afterFight || g.over === 'abandon' || g.cfg.tutorial || (net && net.spectator) || bossMe()) return;
+      if ((g.cfg.party || []).length && g.cfg.party.every(s => s && s.auto)) return;
+      const mine = g.players.filter(p => human(p) && !p.wasAi);
+      const win = g.pvp ? g.winTeam != null && g.winTeam === myTeam() : g.over === 'win';
+      const vsHumans = !!(g.cfg.online && (g.cfg.party || []).some((s, i) => s && !s.auto && s.owner && g.players[i] && g.players[i].team !== myTeam() && !g.players[i].wasAi));
+      const html = U.afterFight(E, mine, win, { vsHumans, blow: !!(E.race && g.blowTeam === myTeam()) });
+      const en = document.querySelector('#end .endscreen'); if (!html || !en) return;
+      const gb = en.querySelector('.goldbox'); if (gb) gb.insertAdjacentHTML('afterend', html); else { const m = en.querySelector('.menu'); if (m) m.insertAdjacentHTML('beforebegin', html); else en.insertAdjacentHTML('beforeend', html); }
+    } catch (e) { console.error(e); }
+  }
+  function endScreen0() {
     const g = E.g, win = g.over === 'win';
     if (g.over === 'abandon') return;
+    if (g.cfg.tutorial && U.tutorialEnd) return U.tutorialEnd(E, win);
     const raid = g.raid;
     if (net && net.spectator) return watchEndScreen();
     if (bossMe()) return bossEndScreen();

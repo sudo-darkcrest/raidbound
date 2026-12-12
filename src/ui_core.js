@@ -164,6 +164,7 @@
     prof: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#3a2a10" stroke="#d4a64a"/><path d="M6 15h12v3H6zM8 10h8l2 5H6z" fill="#d4a64a"/></svg>',
 
   };
+  Object.assign(IC, RB.CLASS_ICONS || {}); // Six Paths class icons
   U.IC = IC;
   const profIcon = p => `<svg viewBox="0 0 24 24"><title>${RB.PROFS[p]}</title><rect x="2" y="2" width="20" height="20" rx="4" fill="#3a2a10" stroke="#d4a64a"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#f6dc95">${RB.PROFS[p][0]}</text></svg>`;
 
@@ -172,8 +173,8 @@
   U.cardArt = id => { const d = C[id] || RB.TOKENS[id] || RB.BOSSCARDS[id] || RB.HEROES[id]; return d && d.art ? A.uri(d.art, 'c:' + id) : ''; };
   // #45: a hero's chosen skin replaces their painting everywhere it is shown
   U.ownsSkin = sid => (save.skinsOwned || []).includes(sid);
-  U.heroSkin = hid => { const sid = save.skins && save.skins[hid]; return sid && RB.SKINS && RB.SKINS[sid] && U.ownsSkin(sid) && GEN()['skin_' + sid] ? sid : ''; };
-  { const base = U.cardArt; U.cardArt = id => { const sid = RB.HEROES[id] && U.heroSkin(id); return sid ? GEN()['skin_' + sid] : base(id); }; }
+  U.heroSkin = hid => { const sid = save.skins && save.skins[hid]; return sid && RB.SKINS && RB.SKINS[sid] && U.ownsSkin(sid) && (GEN()['skin_' + sid] || RB.SKINS[sid].art) ? sid : ''; };
+  { const base = U.cardArt; U.cardArt = id => { const sid = RB.HEROES[id] && U.heroSkin(id); return sid ? (GEN()['skin_' + sid] || A.uri(RB.SKINS[sid].art, 'skin:' + sid)) : base(id); }; }
 
   /* ---------- rules text ---------- */
   function kwText(d) { return (d.kw || []).filter(k => k !== 'unique' || true).map(k => `<b class="kw">${RB.KEYWORDS[k] ? RB.KEYWORDS[k][0] : k}.</b>`).join(' '); }
@@ -204,7 +205,7 @@
     const kws = (d.type === 'weapon' ? (d.kw || []).filter(k => k !== 'longrange') : (d.kw || [])).map(k => `<b class="kw">${RB.KEYWORDS[k][0]}.</b>`).join(' ');
     if (kws) h += kws + ' ';
     if (d.react && RB.REACT[d.react]) h += `<b class="kw react">React</b> — ${RB.REACT[d.react]}. `; // #99
-    if (d.text) h += esc(d.text).replace(/\b(Taunt|Bulwark|Swift|Shrouded|Volley|Skyward|Guardian|Ambush|Crushing|Frenzy|Thick Hide|Tend|Soak|Use|Complete|Geared|Grow \d|Bloom|Unearth \d|Plant)\b(?=[: .,])/g, '<b class="kw">$1</b>');
+    if (d.text) h += esc(d.text).replace(/\b(Taunt|Bulwark|Swift|Shrouded|Volley|Skyward|Guardian|Ambush|Crushing|Frenzy|Thick Hide|Tend|Soak|Use|Complete|Geared|Grow \d|Bloom|Unearth \d|Plant|Pact \d|Totem)\b(?=[: .,])/g, '<b class="kw">$1</b>');
     if (d.loot) h += ` <span class="fl" style="font-style:normal;color:#6a3a08">Scratch-off code inside: ${esc(d.loot.label)}.</span>`;
     if (d.flavor && !d.loot) h += `<span class="fl">${esc(d.flavor)}</span>`; // loot cards show their code line instead (room for the text)
     return h;

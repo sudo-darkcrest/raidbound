@@ -704,3 +704,7 @@ _RW2 = {
 for _k, _v in _RW2.items():
     S[_k] = (S[_k][0], _v)
 ANATOMY = 'Correct anatomy: every person has exactly two arms, two hands, two legs and two feet; every animal has its correct number of legs; no extra, missing, merged or floating body parts.'
+
+# ---- Dec 12 2026: The Six Paths (six new classes) ----
+from subjects_paths import P as _PATHS
+S.update(_PATHS)

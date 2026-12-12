@@ -135,6 +135,7 @@
   }
   function scoreCard0(E, p, inst) {
     const d = C[inst.id];
+    if (d.pact && E.heroHp(p) - d.pact < 12) return { s: -1 }; // Six Paths: don't pay a Pact that leaves the hero in danger
     if (d.aiScore) { const v = d.aiScore(E, p); if (typeof v === 'number') return { s: v, target: d.target && d.target !== 'none' ? E.autoTarget(p, d) : null }; } // a card can judge itself
     const sp = E.spellPower(p);
     const hpPct = E.heroHp(p) / E.heroMax(p);
@@ -252,6 +253,9 @@
       else if (tags.includes('healAll')) { let tot = 0; for (const t of E.friendlyChars()) tot += healWorth(E, t, 6) / 1.4; s = tot >= 14 ? 30 : -1; }
       else if (tags.includes('buff')) s = (E.g.round >= 4 && (p.weapon || E.heroAtk(p) > 0)) ? 16 : -1;
       else if (tags.includes('draw')) s = (p.hand.length <= 2 || E.heroHp(p) <= 10) ? 18 : -1;
+      else if (tags.includes('summon')) s = E.g.round >= 2 || E.minions().length >= 2 ? 20 : -1; // Six Paths: powers that call allies
+      else if (tags.includes('aoeMinion') || tags.includes('stunAll')) { const n = E.minions().length; s = n >= 2 ? 16 + n * 4 : -1; }
+      if (pw.pact && E.heroHp(p) - pw.pact < 12) s = -1;
       if (s > 0) acts.push({ s, go: () => E.usePower(p, target) });
     }
     // cards
@@ -532,6 +536,12 @@
   };
 
   /* ---------- deck building ---------- */
+  // Mulligan: put back expensive cards when the opening hand has little to do early (at most 3)
+  RB.AI.chooseMulligan = function (E, p) {
+    const cost = c => (C[c.id] && C[c.id].cost) || 0, cheap = p.hand.filter(c => cost(c) <= 3).length;
+    if (cheap >= 3) return [];
+    return p.hand.filter(c => cost(c) >= 5).sort((a, b) => cost(b) - cost(a)).slice(0, 3).map(c => c.uid);
+  };
   RB.legalFor = function (heroId, d) {
     const h = RB.HEROES[heroId];
     if (!d || d.type === 'hero') return false;

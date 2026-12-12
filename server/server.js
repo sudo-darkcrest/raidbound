@@ -54,7 +54,7 @@ const wss = new WebSocketServer({ server });
 function send(ws, msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
 function lobbyState(room) {
   return { t: 'lobby', code: room.code, host: room.host, started: !!room.start, mode: room.mode, ranked: !!room.ranked, raid: room.raid, diff: room.diff, max: cap(room), public: !!room.public, watchers: (room.watchers || []).map(w => w.name),
-    players: room.players.map(p => ({ id: p.id, name: p.name, hero: p.hero, deckMode: p.deckMode, ready: !!p.deck, online: !!p.bot || !!(p.ws && p.ws.readyState === 1), ai: !!p.ai, bot: !!p.bot, team: p.team === 1 ? 1 : 0, boss: !!p.boss, acct: p.acct || null })) };
+    players: room.players.map(p => ({ id: p.id, name: p.name, hero: p.hero, deckMode: p.deckMode, ready: !!p.deck, online: !!p.bot || !!(p.ws && p.ws.readyState === 1), ai: !!p.ai, bot: !!p.bot, team: p.team === 1 ? 1 : 0, boss: !!p.boss, acct: p.acct || null, title: p.title || '' })) };
 }
 function broadcast(room, msg) { for (const p of room.players) send(p.ws, msg); for (const w of room.watchers || []) send(w.ws, msg); }
 // Chat: plain text only, kept apart from the game's command list so it can never knock players out of step.
@@ -153,6 +153,7 @@ wss.on('connection', ws => {
       me.pet = m.pet || null;
       me.acct = typeof m.acct === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(m.acct) ? m.acct : null; // logged-in account name (ranked matches)
       if (m.name) me.name = String(m.name).slice(0, 24);
+      me.title = typeof m.title === 'string' ? m.title.slice(0, 32) : ''; // a title earned in the game (shown next to the name)
       return broadcast(room, lobbyState(room));
     }
     if (m.t === 'settings' && me.id === room.host && !room.start) {
