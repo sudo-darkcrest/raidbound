@@ -12,12 +12,14 @@ async def main():
         await pg.goto((root / 'dist' / 'raidbound.html').as_uri()); await pg.wait_for_timeout(1500)
         jobs = await pg.evaluate("""() => { const out = [];
           for (const h of RB.PATH_HEROES) out.push(['c:' + h, h, RB.HEROES[h].art]);
-          for (const [k, s] of Object.entries(RB.LEVEL_SKINS)) if (s.art) out.push(['skin:' + k, 'skin_' + k, s.art]);
+          for (const [k, s] of Object.entries(RB.LEVEL_SKINS)) if (s.art) out.push(['skin:' + k, 'skin_' + k, s.art, s.hero]);
           for (const d of Object.values(RB.CARDS)) if (d.pack === 'paths') out.push(['c:' + d.id, d.id, d.art]);
           return out; }""")
         n = 0
-        for key, name, spec in jobs:
+        for job in jobs:
+            key, name, spec = job[:3]
             f = gen / f'{name}.webp'
+            if len(job) > 3 and job[3] in painted: continue  # painted heroes get their skins from skins/make_exalted.py
             if name in painted or (f.exists() and '--force' not in sys.argv and not name.startswith('skin_')): continue
             data = await pg.evaluate("""async ([key, spec]) => { const svg = RB.ART.svg(Object.assign({}, spec, { img: false }), key);
               const m = svg.match(/viewBox="0 0 (\\d+) (\\d+)"/); const W = +m[1], H = +m[2], k = 3;
