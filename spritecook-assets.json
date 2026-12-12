@@ -733,5 +733,240 @@
  "cos_back_hoard": "5fb411e7-61a3-41e8-bee6-b8d3589307a6",
  "cos_board_mythic": "4c239696-6da4-43ad-9a3e-ad7806cdb4fb",
  "cos_board_deepdelve": "84d8c829-93ba-4d84-8654-2e036e66df6a",
- "cos_board_ascendant": "90903322-478c-4365-bece-50f1ac978d79"
+ "cos_board_ascendant": "90903322-478c-4365-bece-50f1ac978d79",
+ "sh_spiritshield": {
+  "asset_id": "9a473215-b43e-4ff4-9846-03450461796d",
+  "sha12": "a70fb8d39e33",
+  "label": "sh_spiritshield"
+ },
+ "dr_cudgel": {
+  "asset_id": "bb72e7f0-4d0e-4b1c-9bc2-cff3fb6b4740",
+  "sha12": "cc6f86d37aed",
+  "label": "dr_cudgel"
+ },
+ "dr_oldgrovestaff": {
+  "asset_id": "c0a6229b-e746-47b9-8633-2324bfb38a7b",
+  "sha12": "6bc09875f617",
+  "label": "dr_oldgrovestaff"
+ },
+ "dr_bearhide": {
+  "asset_id": "66fbea8e-0992-4541-aaa2-2083eda4ef22",
+  "sha12": "7ed3d04bb39a",
+  "label": "dr_bearhide"
+ },
+ "wl_pactrobe": {
+  "asset_id": "8ead46f2-f1bd-4dbf-ab21-28893c65960f",
+  "sha12": "5e433220450f",
+  "label": "wl_pactrobe"
+ },
+ "wl_soulstone": {
+  "asset_id": "97ee04b8-6dca-4a99-9e4a-5121e285b535",
+  "sha12": "482875ce4032",
+  "label": "wl_soulstone"
+ },
+ "sh_stormhammer": {
+  "asset_id": "08000d2b-c1f2-4852-ba77-759223f0790d",
+  "sha12": "dc18fe7914d2",
+  "label": "sh_stormhammer"
+ },
+ "ne_plague": {
+  "asset_id": "9c5b26f7-f18b-4acd-94f3-87ba778a67c5",
+  "sha12": "825cb7c7a4de",
+  "label": "ne_plague"
+ },
+ "hu_explosive": {
+  "asset_id": "dcd8ed01-2f5b-43c1-9947-70413d1e1b35",
+  "sha12": "b4463a84ce11",
+  "label": "hu_explosive"
+ },
+ "wl_hellfire": {
+  "asset_id": "793acb43-d597-4587-9ec4-f18f47fb5951",
+  "sha12": "bd0a2ba6eadf",
+  "label": "wl_hellfire"
+ },
+ "sh_chain": {
+  "asset_id": "507126e0-9a98-4e08-b4a0-d4b5408d1b85",
+  "sha12": "41d0ccd46269",
+  "label": "sh_chain"
+ },
+ "sh_feralspirit": {
+  "asset_id": "e7ff14e2-4a0f-4268-b222-5526e93dbdd8",
+  "sha12": "6620a9e260d0",
+  "label": "sh_feralspirit"
+ },
+ "dr_moonfire": {
+  "asset_id": "dd3fb6cd-c5ec-42f4-af88-f3dbb3ac1589",
+  "sha12": "8649a98d4fa0",
+  "label": "dr_moonfire"
+ },
+ "sh_bolt": {
+  "asset_id": "dd1dc78f-3ea5-4269-9835-65e86cdf061b",
+  "sha12": "8dc1df51cf05",
+  "label": "sh_bolt"
+ },
+ "ne_bonegolem": {
+  "asset_id": "9628bf58-2536-4440-a210-f46a5f6e66bc",
+  "sha12": "e028d15160ae",
+  "label": "ne_bonegolem"
+ },
+ "ne_ghoul": {
+  "asset_id": "4ff2f9ad-00d2-4711-87e2-c680330b85fb",
+  "sha12": "9c4e1d323288",
+  "label": "ne_ghoul"
+ },
+ "sh_windfury": {
+  "asset_id": "607078c2-420e-458e-8bf4-820c8e2cf6c1",
+  "sha12": "eb8d96059055",
+  "label": "sh_windfury"
+ },
+ "hu_boar": {
+  "asset_id": "c40467e4-c03c-448d-b0e7-155ddea795c1",
+  "sha12": "82ec9c009451",
+  "label": "hu_boar"
+ },
+ "hu_ironbear": {
+  "asset_id": "61d62b4f-4e35-410e-bef3-5d91048cbe0f",
+  "sha12": "fcbc59511e87",
+  "label": "hu_ironbear"
+ },
+ "hu_hawk": {
+  "asset_id": "d87ba6d1-f32a-48fd-855f-a5b5bb64ddf4",
+  "sha12": "9453cb9a3071",
+  "label": "hu_hawk"
+ },
+ "sh_fireelem": {
+  "asset_id": "736fe85a-6a19-4153-9925-03dbe02110d5",
+  "sha12": "e4549a2ae071",
+  "label": "sh_fireelem"
+ },
+ "hu_hound": {
+  "asset_id": "db9b8d8d-29dc-4f16-9c5e-6386b9fbf7bb",
+  "sha12": "1eba98e31ff6",
+  "label": "hu_hound"
+ },
+ "sh_earthelem": {
+  "asset_id": "05d92563-f630-4681-b399-8c2984e79aee",
+  "sha12": "09df1f021318",
+  "label": "sh_earthelem"
+ },
+ "wl_felhound": {
+  "asset_id": "eccbdeb2-5e36-4532-a33f-78b545fdebc3",
+  "sha12": "99b57859677c",
+  "label": "wl_felhound"
+ },
+ "wl_voidwalker": {
+  "asset_id": "375e9581-a787-415c-bec5-2a516284eb2f",
+  "sha12": "96c975576b72",
+  "label": "wl_voidwalker"
+ },
+ "dr_ancientoak": {
+  "asset_id": "acb121f9-5802-4f52-aab7-3d53fc37c7f5",
+  "sha12": "424c095952f7",
+  "label": "dr_ancientoak"
+ },
+ "dr_moonstag": {
+  "asset_id": "f664653e-e8c2-477a-a8d3-25e6973283c5",
+  "sha12": "f803f6cd5731",
+  "label": "dr_moonstag"
+ },
+ "dr_thornboar": {
+  "asset_id": "84bd2180-860b-43b1-acdb-476aa992b6c7",
+  "sha12": "c43c10acb1c1",
+  "label": "dr_thornboar"
+ },
+ "ba_performance": {
+  "asset_id": "c0d724a6-9cac-4c16-8932-ca5d7ffbdaa0",
+  "sha12": "26dd3b16b8bc",
+  "label": "ba_performance"
+ },
+ "ne_barrow": {
+  "asset_id": "3d884332-301c-48ef-9cd4-2ca15845c104",
+  "sha12": "5bbfddd207cf",
+  "label": "ne_barrow"
+ },
+ "hu_greathunt": {
+  "asset_id": "febd8998-aa7a-4174-b372-3b871d6034ae",
+  "sha12": "f16eed8893bf",
+  "label": "hu_greathunt"
+ },
+ "sh_elements": {
+  "asset_id": "6cf24ed1-8f7c-4a17-adfc-a9c682095cc5",
+  "sha12": "76895cde7017",
+  "label": "sh_elements"
+ },
+ "wl_blackaltar": {
+  "asset_id": "16977cbc-d72c-49fa-ba40-99b3e7ddbff9",
+  "sha12": "e774673574d2",
+  "label": "wl_blackaltar"
+ },
+ "dr_sacredgrove": {
+  "asset_id": "2024f401-4034-4b44-a97f-88782613c71e",
+  "sha12": "88bda19bd909",
+  "label": "dr_sacredgrove"
+ },
+ "sh_stoneclaw": {
+  "asset_id": "2218cf09-ac11-4084-aa37-d46fdd30d670",
+  "sha12": "f1372283891d",
+  "label": "sh_stoneclaw"
+ },
+ "sh_healstream": {
+  "asset_id": "4192af78-2b06-4e72-aaeb-cc1af21ce173",
+  "sha12": "befa90351477",
+  "label": "sh_healstream"
+ },
+ "sh_searing": {
+  "asset_id": "40436c9a-7a45-4a6d-a895-0062dbaa7ff5",
+  "sha12": "1141dbf91c5b",
+  "label": "sh_searing"
+ },
+ "land_crossroads": {
+  "asset_id": "ef7dc913-4ff1-41af-a4d7-de42cb2adc5c",
+  "sha12": "c6ab6c602ddb",
+  "label": "land_crossroads"
+ },
+ "ba_cloak": {
+  "asset_id": "db8f3447-b45b-42f6-aa20-5d3d80a4175c",
+  "sha12": "7dae62a1bb1b",
+  "label": "ba_cloak"
+ },
+ "ba_lute": {
+  "asset_id": "64277ec2-583f-4a1c-b16e-2dc1a09bb497",
+  "sha12": "2c512e10a6a6",
+  "label": "ba_lute"
+ },
+ "ba_rapier": {
+  "asset_id": "05f3102c-87a8-45c4-9eb8-21bb990e7e6d",
+  "sha12": "c19df570d90b",
+  "label": "ba_rapier"
+ },
+ "ne_bonecharm": {
+  "asset_id": "b350323c-0f5e-4606-96d1-d7bc052c7b97",
+  "sha12": "b0bf5d7f5841",
+  "label": "ne_bonecharm"
+ },
+ "ne_bonestaff": {
+  "asset_id": "23abaf5f-c28f-4428-86a4-4339a651b93b",
+  "sha12": "71e4a4255615",
+  "label": "ne_bonestaff"
+ },
+ "hu_trapkit": {
+  "asset_id": "d3f05426-6d09-4fa6-a94e-7e571ce2bf1b",
+  "sha12": "9213a28d84f6",
+  "label": "hu_trapkit"
+ },
+ "sh_thundermail": {
+  "asset_id": "108f57cd-919d-4616-89c2-ba1e714d1584",
+  "sha12": "0f53e8315636",
+  "label": "sh_thundermail"
+ },
+ "hu_recurve": {
+  "asset_id": "c5e73d0a-2153-40b8-b80a-f7a064b701a3",
+  "sha12": "f4edf10f6531",
+  "label": "hu_recurve"
+ },
+ "wl_wand": {
+  "asset_id": "a80a7115-c8a2-4094-8206-be81bfc964c7",
+  "sha12": "a3e8ed942d26",
+  "label": "wl_wand"
+ }
 }
