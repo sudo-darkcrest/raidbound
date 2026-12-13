@@ -157,3 +157,29 @@ P = {
 }
 for k, (sec, subj) in list(P.items()):
     P[k] = (sec, subj + A)
+
+# Dec 13, 2026: Ascended (master hero) pictures for the 18 Six Paths heroes. Each is an edit of the user's own hero painting.
+ASC_LEAD = ('Repaint the attached character as their ascended master form. Keep the same face, race, skin colour, hair, build and overall look so they are clearly the same person, '
+            'but make them grander and more powerful: ')
+ASC_TAIL = (' Heroic, epic and glowing with power. Correct anatomy: exactly two arms, two hands, two legs and two feet; no extra, missing or merged body parts; anything held is gripped firmly. '
+            'Keep the same painted fantasy card-art style with dark ink outlines and rich colour.')
+ASC_PATHS = {
+'fenna':   ('Fenna, Bloom of the First Spring', 'a crown of blossoming branches in her hair, flowing robes woven from living leaves and spring flowers with gold-green trim, a soft golden-green aura around her, petals and glowing seeds swirling in the air, and flowers bursting into bloom on the ground at her feet, in a sunrise forest glade'),
+'murgo':   ('Murgo, the Great Bear', 'now huge and mighty, wearing a great bear pelt as a mantle with the bear\'s head over his own, armour of bark and bone with amber runes, and a giant glowing amber spirit bear rising up behind him and roaring, in a wild dark forest'),
+'briar':   ('Briar, the Wood Awakened', 'her horns grown into tall living branches with new green leaves, a cloak of moss, roots and wildflowers, a gnarled staff sprouting leaves, a warm green-gold aura, and two small walking tree-guardians made of bark and moss standing beside her, in an ancient forest'),
+'morvane': ('Morvane, Keeper of the Ledger', 'grand black and deep-green robes with gold filigree and a high collar, a huge open ledger floating in front of him with pages of glowing green runes turning by themselves, ghostly green soul-flames drifting around him on thin chains of light, and a green fel aura, in a dark candlelit vault'),
+'grizzik': ('Grizzik, Imp King', 'a small crown of green fire on his head, a tattered royal red mantle, a sceptre topped with a glowing green gem, standing proudly on a heap of gleeful little red imps with bat wings who cheer him on, orange and green fire all around, in a volcanic cavern'),
+'xalthera':('Xal\'thera, the Void Unbound', 'floating off the ground with her hair drifting upward, cracks of glowing violet-green void light running across her skin and robes, tendrils of dark void energy curling around her, and broken stars and shattered space swirling behind her'),
+'torvak':  ('Torvak, Eye of the Storm', 'wearing storm-forged armour etched with lightning runes, his eyes blazing with white-blue lightning, standing in the calm eye of a huge hurricane with lightning arcing all around him and crackling along his weapon, dark storm clouds swirling'),
+'bryn':    ('Bryn, Mountain\'s Voice', 'wearing armour of living stone with glowing orange magma veins, a stone and gold crown, standing on a mountain peak as carved stone totems rise from the rock around her and molten light shines up through cracks in the ground'),
+'kaelo':   ('Kaelo, Rider of the Ancestors', 'in grand ceremonial shaman garb with feathers and blue spirit paint, riding a huge glowing translucent blue spirit bison of the ancestors across the open plains, ghostly ancestor spirits and strong winds swirling around them'),
+'kessa':   ('Kessa, Queen of the Wild', 'a crown of antlers and feathers, regal hunting leathers trimmed with gold and fur, a glowing bow, a warm golden aura, and her loyal beasts gathered proudly around her: a great wolf, a hawk on her arm and a large spotted wild cat, in a sunlit forest'),
+'drogg':   ('Drogg, the Unstoppable Charge', 'in gilded war armour, riding his huge armoured war-bear in a full thundering charge straight at the viewer, dust and stones flying, a golden aura of momentum streaming behind them, on a battlefield'),
+'sylvi':   ('Sylvi, Warden of the Snares', 'in elegant silver-green leaf armour, drawing a bow with a glowing silver arrow, with glowing silver vines and rune circles of magical snares spread across the forest floor around her, fireflies and moonlight in a dark forest'),
+'hagra':   ('Hagra, Mother of Bones', 'a tall crown and mantle made of carved bones, glowing teal eyes, a bone staff raised high, and an army of armoured skeleton warriors rising out of the earth around her in teal light, in a misty graveyard with headstones carved with runes (no crosses)'),
+'gub':     ('Gub, the Walking Plague', 'grinning with glee inside a swirling cloud of sickly green plague mist, a bandolier of bubbling green flasks across his chest, a rattling bone staff, little plague rats scurrying at his feet, in a ruined swampy village, not gory'),
+'morwen':  ('Morwen, Queen of the Dusk', 'a pale silver crown, a flowing gown of dusk-violet and midnight blue with silver filigree, pale glowing eyes, ghostly translucent warriors returning to her side, under a deep purple twilight sky with the first stars'),
+'pell':    ('Pell, the Song Everlasting', 'a rich doublet trimmed with gold, playing a radiant golden lute, ribbons of glowing golden musical notes spiralling all around him, standing on a grand stage bathed in golden light with a cheering crowd'),
+'brokka':  ('Brokka, Thunder of the Plains', 'in grand war-drummer gear, pounding a huge war drum crackling with lightning, rings of thunder shockwaves rolling out across the open plains, a charging warband behind him and storm clouds above'),
+'lirael':  ('Lirael, Voice of Legend', 'in flowing silver-white robes with gold filigree, singing with a glowing silver harp, shimmering protective ward-light around her, and ghostly golden images of legendary heroes forming in the light of her song, in an ancient moonlit hall'),
+}

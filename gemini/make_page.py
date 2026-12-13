@@ -16,13 +16,16 @@ hero_th['ref_sentinel'] = thumb(refs / 'ref_sentinel.png', 120)
 hero_th['ref_gnarlroot'] = thumb(root / 'gen/raw/thw_crush.jpg', 120)
 hero_th['ref_gorrash'] = thumb(root / 'gen/raw/bfw_cleave.jpg', 120)
 hero_th['ref_hrimgar'] = thumb(root / 'gen/raw/boss_hrimgar.jpg', 120)
+from subjects_paths import ASC_PATHS, ASC_LEAD, ASC_TAIL
+for h in ASC_PATHS: hero_th['ref_' + h] = thumb(root / f'gen/raw/{h}.jpg', 120)
 for k in REDO_EDIT: hero_th['ref_' + k] = thumb(root / f'gen/raw/{k}.jpg', 120)
 REDO_SEC = 'Redo (do these first, top to bottom)'
 PREFIX = 'Painted digital fantasy card art for a high-fantasy collectible card game, matching the style of the attached reference images: rich painterly colour, dark ink outlines, dramatic lighting, lots of detail. '
 SUFFIX = ' Wide 16:9 landscape image, full-bleed to every edge. No text, no letters, no logo, no border, no frame, no card layout, no watermark. Do not include any real-world logos, emblems, crests or symbols from existing games, films or brands; invent original designs.'
 DBOSS_SEC = 'Dungeon bosses (new: each gets its own picture)'
 NEW_SECS = ["New raid: The Ogre's Larder", "New raid treasure: The Ogre's Larder", 'New raid: The Broodmaw Caverns', 'New raid treasure: The Broodmaw Caverns', 'New dungeon: Ravenhold Keep', 'New dungeon: The Frostfang Den', 'New raid: Greywater, the Quarantine City', 'New raid treasure: Greywater, the Quarantine City', 'New dungeon: Stormcrag Aerie', 'New dungeon: Glimmercap Grotto', 'New dungeon: The Twilight Court', 'New dungeon: The Serpent Sun Temple']
-PATH_SECS = ['New heroes: the Six Paths', 'New class: Druid', 'New class: Warlock', 'New class: Shaman', 'New class: Hunter', 'New class: Necromancer', 'New class: Bard', 'The Six Paths: land and guide']
+ASC_SEC = "Ascended heroes: the Six Paths (attach that hero's painting)"
+PATH_SECS = ['New heroes: the Six Paths', ASC_SEC, 'New class: Druid', 'New class: Warlock', 'New class: Shaman', 'New class: Hunter', 'New class: Necromancer', 'New class: Bard', 'The Six Paths: land and guide']
 ORDER = [REDO_SEC, *PATH_SECS, *NEW_SECS, 'Land cards (new: 21 resource cards)', DBOSS_SEC, 'Omen: Crypt of the Hollow King', 'Omen: The Molten Spire', 'Omen: The Sunken Cathedral', 'Legendaries', 'Emberfall set (fire, forge and fury)', 'Frostwing set (ice, beasts and the far north)', 'Voidshade set (shadow, stars and secrets)', 'Core set',
          'Raid treasure: Crypt of the Hollow King', 'Raid treasure: The Molten Spire', 'Raid treasure: The Sunken Cathedral', 'Loot card (rare prize)', 'Dungeon under-boss', 'Dungeon boss card: Thornwood Hollow', 'Dungeon boss card: Bloodfang Warcamp', 'Dungeon boss card: The Runebound Vault', 'Summoned creatures & minions', 'Boss cards']
 items = []
@@ -56,6 +59,10 @@ for sid, sk in skins.items():
 for h in HEROES:
     items.append(dict(sec="Ascended heroes (attach that hero's picture)", file='asc_' + h + '.png', refs='hero_' + h, title=names[h] + ' (Ascended)', have=('asc_' + h) in in_game,
                       prompt='Repaint the attached character as an ascended, empowered version of themselves: the same character, face and pose, now wearing grander ornate armour or robes with gold filigree, surrounded by a radiant glowing aura and light rays, floating sparkles, epic and heroic. Keep the same painted fantasy card-art style.' + SUFFIX))
+for h, (nm, desc) in ASC_PATHS.items():
+    items.append(dict(sec=ASC_SEC, file='asc_' + h + '.png', refs='style', refimg='ref_' + h, title=nm + ' (Ascended)', have=('asc_' + h) in in_game,
+                      refnote='your own painting of this hero (shown here) first, plus the 4 style pictures',
+                      prompt=ASC_LEAD + desc + '.' + ASC_TAIL + SUFFIX))
 items.append(dict(sec='The Six Paths: land and guide', file='pack_paths.png', refs='style', title='Booster pack wrapper: The Six Paths (tall 9:16)', have='pack_paths' in in_game,
                   prompt='Painted front of a fantasy booster pack wrapper for a high-fantasy collectible card game, matching the style of the attached reference images: rich painterly colour, dark ink outlines, lots of detail. Tall 9:16 portrait image. Six heroes of six different paths stand together at a crossroads under a violet twilight sky: an elf druid with a staff of living wood, a hooded warlock with green fire in one hand, an orc shaman with lightning around a stone axe, a huntress with a longbow and a lynx at her side, a pale necromancer with a skull-topped staff, and a bard with a lute. Keep the top fifth and the bottom fifth of the picture calm and simple (a logo and a ribbon go there). Correct anatomy: every person has exactly two arms, two hands, two legs and two feet; weapons held firmly by the grip. No text, no letters, no logo, no border, no frame, no watermark. Do not include any real-world logos, emblems, crests or symbols from existing games, films or brands.'))
 # Vault items still drawn by code: card backs (tall), table themes (wide) and companions (cut out from a green background)
