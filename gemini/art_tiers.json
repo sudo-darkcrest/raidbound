@@ -74,7 +74,11 @@
   "wl_darkpact",
   "wl_drainlife",
   "wl_summonimps",
-  "wl_terror"
+  "wl_terror",
+  "wl_impcaller",
+  "dr_cenwyn",
+  "dr_wildshifter",
+  "dr_grovetender"
  ],
  "8_credit_after_portrait": [],
  "gemini_page": [],
