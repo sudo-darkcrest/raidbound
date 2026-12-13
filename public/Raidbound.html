@@ -1742,6 +1742,15 @@ b.ptitle { font-style: normal; }
 @media (max-width: 760px) { .coach { bottom: auto; top: 3.2rem; } }
 .tcgpack.v-paths { --trim: #f0e0ff; --trim2: #7a4ac8; --glow: rgba(190, 150, 255, .55); }
 .tcgpack.v-paths .plogo { top: 3%; } .tcgpack.v-paths .ribbon { top: auto; bottom: 4%; }
+/* Collection: search, type, class, owned and sort filters */
+.colfilters { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: .6rem 0 1rem; padding: .6rem .7rem; border: 1px solid rgba(212, 166, 74, .3); border-radius: 12px; background: rgba(0, 0, 0, .28); }
+.colfilters .colsearch { flex: 1 1 260px; min-width: 200px; padding: .5rem .75rem; border-radius: 9px; border: 1px solid var(--gilt-lo); background: #120c06; color: var(--text); font: inherit; }
+.colfilters .colsearch:focus { outline: 2px solid var(--gilt-hi); outline-offset: 1px; }
+.colfilters .coltypes { flex-wrap: wrap; }
+.colfilters label { display: inline-flex; gap: .35rem; align-items: center; color: var(--muted); font-size: .9rem; }
+.colfilters select { background: #120c06; color: var(--text); border: 1px solid var(--gilt-lo); border-radius: 8px; padding: .3rem .4rem; font: inherit; }
+.colfilters .colcount { margin-left: auto; color: var(--gilt-hi); font-family: var(--f-sc); }
+.nomatch { grid-column: 1 / -1; padding: 1.5rem; text-align: center; }
 
 </style>
 </head>
@@ -11938,6 +11947,7 @@ b.ptitle { font-style: normal; }
 
   /* ---------------- collection ---------------- */
   U.collection = function (startView) {
+    const F = { q: '', type: 'all', cls: 'all', own: 'all', sort: 'type' }; // search, card type, class, owned and sort for the card browser
     let set = 'all', view = startView === 'decks' || startView === 'bosses' ? startView : 'cards', newHero = '', bossSel = '';
     const viewSeg = () => `<span class="seg colview"><button class="${view === 'cards' ? 'on' : ''}" data-view="cards">Cards</button><button class="${view === 'decks' ? 'on' : ''}" data-view="decks">Decks (${DK.list().length})</button><button class="${view === 'bosses' ? 'on' : ''}" data-view="bosses">Bosses</button></span>`;
     /* user: a page for each boss with every card that belongs to it (boss deck, omens, minions, treasure) */
@@ -12032,13 +12042,23 @@ b.ptitle { font-style: normal; }
         }
       };
     }
-    const sets = { all: 'All cards', core: 'Core set', ember: 'Emberfall packs', frost: 'Frostwing packs', void: 'Voidshade packs', armory: 'The Armory packs', wild: 'Wildbloom packs', sun: 'Sunscorch packs', ogre: 'Ogre\'s Larder treasure', crypt: 'Crypt treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure', molten: 'Molten Spire treasure', tide: 'Sunken Cathedral treasure', loot: 'Loot cards' };
-    function draw() {
+    const sets = { all: 'All cards', core: 'Core set', ember: 'Emberfall packs', frost: 'Frostwing packs', void: 'Voidshade packs', armory: 'The Armory packs', wild: 'Wildbloom packs', sun: 'Sunscorch packs', paths: 'The Six Paths packs', ogre: 'Ogre\'s Larder treasure', crypt: 'Crypt treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure', molten: 'Molten Spire treasure', tide: 'Sunken Cathedral treasure', loot: 'Loot cards' };
+    function draw(keep) {
       if (view === 'decks') return drawDecks();
       if (view === 'bosses') return drawBosses();
       const inCol = (d, k) => k === 'all' || d.set === k || d.pack === k || (k === 'core' && d.set === 'grandcore'); // #161: Grand Core cards sit in the Core set
       const colRank = d => d.set === 'grandcore' ? 2 : d.set === 'core' ? 1 : 0; // #161: Grand Core cards come last in the Core set, after a divider
-      const list = Object.values(C).filter(d => inCol(d, set)).sort((a, b) => colRank(a) - colRank(b) || a.type.localeCompare(b.type) || a.cost - b.cost);
+      const TYPES = { ally: ['ally'], ability: ['ability'], weapon: ['weapon'], armor: ['armor'], item: ['item'], quest: ['quest', 'location'], land: ['land'], master: ['master'] };
+      const RANK = { l: 0, r: 1, u: 2, c: 3 };
+      let words = [];
+      const hay = d => [d.name, d.text, d.race, d.flavor, d.type, d.wtype, d.atype, d.slot, ...(d.kw || []).map(k => (RB.KEYWORDS[k] || [k])[0]), ...(d.cls || []).map(c => (RB.CLASSES[c] || {}).name)].filter(Boolean).join(' ').toLowerCase();
+      const match = d => (F.type === 'all' || (TYPES[F.type] || []).includes(d.type)) && (F.cls === 'all' || (F.cls === 'neutral' ? !(d.cls && d.cls.length) : (d.cls || []).includes(F.cls)))
+        && (F.own === 'all' || (F.own === 'have' ? save.owned[d.id] > 0 : !(save.owned[d.id] > 0))) && (!words.length || (h => words.every(w => h.includes(w)))(hay(d)));
+      const SORTS = { type: (a, b) => colRank(a) - colRank(b) || a.type.localeCompare(b.type) || a.cost - b.cost, cost: (a, b) => a.cost - b.cost || a.name.localeCompare(b.name), costd: (a, b) => b.cost - a.cost || a.name.localeCompare(b.name),
+        name: (a, b) => a.name.localeCompare(b.name), rarity: (a, b) => (RANK[a.rarity] ?? 4) - (RANK[b.rarity] ?? 4) || a.name.localeCompare(b.name), owned: (a, b) => (save.owned[b.id] || 0) - (save.owned[a.id] || 0) || a.name.localeCompare(b.name),
+        atk: (a, b) => (b.atk || 0) - (a.atk || 0) || a.cost - b.cost, hp: (a, b) => (b.hp || b.def || 0) - (a.hp || a.def || 0) || a.cost - b.cost };
+      const listFor = () => (words = F.q.trim().toLowerCase().split(/\s+/).filter(Boolean), Object.values(C).filter(d => inCol(d, set) && match(d)).sort(SORTS[F.sort] || SORTS.type));
+      const list = listFor();
       const total = Object.values(C).length, have = Object.values(C).filter(d => save.owned[d.id] > 0).length;
       // #62: unscratched or unredeemed codes are shown in full; redeemed ones shrink to a compact list (Loot tab only)
       const lootTile = (l, i) => `<div class="cos"><h4>${esc(C[l.id].name)}</h4><p style="margin:.2rem 0;color:var(--muted);font-size:.9rem">${esc(C[l.id].loot.label)}</p><div class="scratch" data-loot="${i}"><span>${l.code}</span>${l.scratched ? '' : '<canvas></canvas>'}</div><p style="font-size:.85rem;color:var(--muted)">${l.scratched ? 'Enter this code in the Vault.' : 'Scratch the silver panel to reveal your code.'}</p>${l.scratched ? `<button class="btn small" data-redeem="${i}">Redeem now</button>` : ''}</div>`;
@@ -12048,15 +12068,25 @@ b.ptitle { font-style: normal; }
       // #116: how much of each set you have collected (a card counts once you own at least one copy)
       const inSet = k => Object.values(C).filter(d => inCol(d, k));
       const prog = k => { const l = inSet(k), h = l.filter(d => save.owned[d.id] > 0).length; return { h, t: l.length, pct: l.length ? Math.round(100 * h / l.length) : 0 }; };
-      const SHORT = { ember: 'Emberfall', frost: 'Frostwing', void: 'Voidshade', armory: 'Armory', wild: 'Wildbloom', sun: 'Sunscorch', molten: 'Molten treasure', tide: 'Cathedral treasure', ogre: 'Larder treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure' };
+      const SHORT = { paths: 'Six Paths', ember: 'Emberfall', frost: 'Frostwing', void: 'Voidshade', armory: 'Armory', wild: 'Wildbloom', sun: 'Sunscorch', molten: 'Molten treasure', tide: 'Cathedral treasure', ogre: 'Larder treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure' };
       const setBtn = (k, v) => { const p = prog(k), done = p.t && p.h === p.t;
         return `<button class="btn small setbtn ${set === k ? '' : 'ghost'} ${done ? 'done' : ''}" data-set="${k}" title="${esc(v)}: ${p.h} of ${p.t} collected"><span class="sn">${esc(SHORT[k] || v)}${done ? ' <b class="sdone">&#10003;</b>' : ''}</span><span class="sc">${p.h} / ${p.t}</span><i class="sbar"><b style="width:${p.pct}%"></b></i></button>`; };
       const cur = prog(set), setLine = `<p class="setline">${set === 'all' ? 'You have collected' : `${esc(sets[set])}: you have`} <b>${cur.h} of ${cur.t}</b> cards (${cur.pct}%).${cur.h === cur.t ? ' <b class="sdone">Set complete!</b>' : ` ${cur.t - cur.h} still to find.`}</p>`;
+      const poolHTML = list => list.length ? list.map((d, i) => { const o = save.owned[d.id] || 0; return `${F.sort === 'type' && d.set === 'grandcore' && (i === 0 || list[i - 1].set !== 'grandcore') ? '<div class="coldiv"><span>Grand Core</span><small>Special cards found only in the 20-card Grand Core Booster</small></div>' : ''}<div class="slot cardslot ${o ? '' : 'dim'}">${o > 0 ? `<span class="count">${o}</span>` : ''}${U.cardHTML(d.id, { holo: (save.holo[d.id] || 0) > 0 })}<div class="owned">${o ? `Own ${o}${save.holo[d.id] ? ` · ${save.holo[d.id]} holofoil` : ''}` : (d.type === 'master' ? `Comes with ${esc(((RB.HEROES[d.hero] || {}).name || 'its hero').split(',')[0])} when you can play them` : d.set === 'core' ? 'Found in Raidbound Core packs (Market)' : d.set === 'grandcore' ? 'Only in Grand Core Boosters (Market, 20-card Core pack)' : d.mythic ? `Mythic: beat ${esc((R[d.set] || {}).short || 'the boss')} on Mythic` : d.set === 'frontier' ? `Found in ${RB.PACK_SETS[d.pack] ? RB.PACK_SETS[d.pack].name : 'Frontier'} booster packs (Market)` : d.set === 'loot' ? 'Rare drop from treasure packs' : 'Win it from ' + (Object.values(R).find(r => r.treasure.includes(d.id)) || { name: 'a raid' }).name)}</div><div class="usable">${esc(U.usableBy(d))}</div></div>`; }).join('') : '<p class="sub nomatch">No cards match. Try fewer words or clear the filters.</p>';
       const el = U.show('collection', `<div class="page"><div class="pagehead"><h2>Collection</h2>${viewSeg()}<span class="sp"></span><span class="chip">${have} / ${total} cards discovered</span></div>
         <div class="filters setfilters">${Object.entries(sets).map(([k, v]) => setBtn(k, v)).join('')}</div>${setLine}
         ${showLoot ? `<h3 class="sec">Your loot codes</h3>${lootRows}<h3 class="sec">Cards</h3>` : ''}
-        <div class="pool colpool">${list.map((d, i) => { const o = save.owned[d.id] || 0; return `${d.set === 'grandcore' && (i === 0 || list[i - 1].set !== 'grandcore') ? '<div class="coldiv"><span>Grand Core</span><small>Special cards found only in the 20-card Grand Core Booster</small></div>' : ''}<div class="slot cardslot ${o ? '' : 'dim'}">${o > 0 ? `<span class="count">${o}</span>` : ''}${U.cardHTML(d.id, { holo: (save.holo[d.id] || 0) > 0 })}<div class="owned">${o ? `Own ${o}${save.holo[d.id] ? ` · ${save.holo[d.id]} holofoil` : ''}` : (d.type === 'master' ? `Comes with ${esc(((RB.HEROES[d.hero] || {}).name || 'its hero').split(',')[0])} when you can play them` : d.set === 'core' ? 'Found in Raidbound Core packs (Market)' : d.set === 'grandcore' ? 'Only in Grand Core Boosters (Market, 20-card Core pack)' : d.mythic ? `Mythic: beat ${esc((R[d.set] || {}).short || 'the boss')} on Mythic` : d.set === 'frontier' ? `Found in ${RB.PACK_SETS[d.pack] ? RB.PACK_SETS[d.pack].name : 'Frontier'} booster packs (Market)` : d.set === 'loot' ? 'Rare drop from treasure packs' : 'Win it from ' + (Object.values(R).find(r => r.treasure.includes(d.id)) || { name: 'a raid' }).name)}</div><div class="usable">${esc(U.usableBy(d))}</div></div>`; }).join('')}</div></div>`);
-      el.onclick = e => { const rd = e.target.closest('[data-redeem]'); if (rd) { const l = save.loot[+rd.dataset.redeem]; U.vault(); const inp = $('#code'); if (inp) { inp.value = l.code; document.querySelector('#vault [data-act=redeem]').click(); } return; } const vw = e.target.closest('[data-view]'); if (vw) { view = vw.dataset.view; return draw(); } const s = e.target.closest('[data-set]'); if (s) { set = s.dataset.set; draw(); } if (e.target.closest('[data-act=back]')) U.title(); };
+        <div class="colfilters"><input type="search" id="colsearch" class="colsearch" placeholder="Search names, rules, races, keywords…" value="${esc(F.q)}" aria-label="Search cards" autocomplete="off">
+          <div class="seg coltypes">${[['all', 'All'], ['ally', 'Allies'], ['ability', 'Abilities'], ['weapon', 'Weapons'], ['armor', 'Armor'], ['item', 'Items'], ['quest', 'Quests & locations'], ['land', 'Lands'], ['master', 'Ascended']].map(([k, v]) => `<button class="${F.type === k ? 'on' : ''}" data-ftype="${k}">${v}</button>`).join('')}</div>
+          <label>Class <select data-fsel="cls" aria-label="Class"><option value="all">All classes</option><option value="neutral" ${F.cls === 'neutral' ? 'selected' : ''}>Any class (no class)</option>${Object.entries(RB.CLASSES).map(([k, c]) => `<option value="${k}" ${F.cls === k ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+          <label>Show <select data-fsel="own" aria-label="Owned"><option value="all">All cards</option><option value="have" ${F.own === 'have' ? 'selected' : ''}>Cards I own</option><option value="missing" ${F.own === 'missing' ? 'selected' : ''}>Cards I'm missing</option></select></label>
+          <label>Sort by <select data-fsel="sort" aria-label="Sort">${[['type', 'Card type'], ['cost', 'Cost, low to high'], ['costd', 'Cost, high to low'], ['name', 'Name'], ['rarity', 'Rarity'], ['owned', 'Copies owned'], ['atk', 'Attack'], ['hp', 'Health or armor']].map(([k, v]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <span class="colcount" id="colcount">${list.length} card${list.length === 1 ? '' : 's'}</span>${F.q || F.type !== 'all' || F.cls !== 'all' || F.own !== 'all' ? '<button class="btn small ghost" data-fclear="1">Clear filters</button>' : ''}</div>
+        <div class="pool colpool">${poolHTML(list)}</div></div>`, keep === true);
+      el.onclick = e => { const rd = e.target.closest('[data-redeem]'); if (rd) { const l = save.loot[+rd.dataset.redeem]; U.vault(); const inp = $('#code'); if (inp) { inp.value = l.code; document.querySelector('#vault [data-act=redeem]').click(); } return; } const vw = e.target.closest('[data-view]'); if (vw) { view = vw.dataset.view; return draw(); } const s = e.target.closest('[data-set]'); if (s) { set = s.dataset.set; draw(); } const ft = e.target.closest('[data-ftype]'); if (ft) { F.type = ft.dataset.ftype; return draw(true); } if (e.target.closest('[data-fclear]')) { Object.assign(F, { q: '', type: 'all', cls: 'all', own: 'all' }); return draw(true); } if (e.target.closest('[data-act=back]')) U.title(); };
+      el.onchange = e => { const sl = e.target.closest('[data-fsel]'); if (sl) { F[sl.dataset.fsel] = sl.value; draw(true); } };
+      // search as you type: only the card grid is redrawn, so the box keeps its focus
+      const si = $('#colsearch', el); if (si) si.oninput = () => { F.q = si.value; const l = listFor(); $('.colpool', el).innerHTML = poolHTML(l); $('#colcount', el).textContent = `${l.length} card${l.length === 1 ? '' : 's'}`; };
       hoverPreview(el);
       $$('.scratch[data-loot]', el).forEach(box => { const cv = $('canvas', box); if (cv) U.scratchable(cv, () => { save.loot[+box.dataset.loot].scratched = true; U.persist(); setTimeout(draw, 600); }); });
     }

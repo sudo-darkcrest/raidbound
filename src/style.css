@@ -1721,3 +1721,12 @@ b.ptitle { font-style: normal; }
 @media (max-width: 760px) { .coach { bottom: auto; top: 3.2rem; } }
 .tcgpack.v-paths { --trim: #f0e0ff; --trim2: #7a4ac8; --glow: rgba(190, 150, 255, .55); }
 .tcgpack.v-paths .plogo { top: 3%; } .tcgpack.v-paths .ribbon { top: auto; bottom: 4%; }
+/* Collection: search, type, class, owned and sort filters */
+.colfilters { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: .6rem 0 1rem; padding: .6rem .7rem; border: 1px solid rgba(212, 166, 74, .3); border-radius: 12px; background: rgba(0, 0, 0, .28); }
+.colfilters .colsearch { flex: 1 1 260px; min-width: 200px; padding: .5rem .75rem; border-radius: 9px; border: 1px solid var(--gilt-lo); background: #120c06; color: var(--text); font: inherit; }
+.colfilters .colsearch:focus { outline: 2px solid var(--gilt-hi); outline-offset: 1px; }
+.colfilters .coltypes { flex-wrap: wrap; }
+.colfilters label { display: inline-flex; gap: .35rem; align-items: center; color: var(--muted); font-size: .9rem; }
+.colfilters select { background: #120c06; color: var(--text); border: 1px solid var(--gilt-lo); border-radius: 8px; padding: .3rem .4rem; font: inherit; }
+.colfilters .colcount { margin-left: auto; color: var(--gilt-hi); font-family: var(--f-sc); }
+.nomatch { grid-column: 1 / -1; padding: 1.5rem; text-align: center; }
