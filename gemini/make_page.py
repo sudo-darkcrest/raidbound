@@ -17,7 +17,7 @@ hero_th['ref_gnarlroot'] = thumb(root / 'gen/raw/thw_crush.jpg', 120)
 hero_th['ref_gorrash'] = thumb(root / 'gen/raw/bfw_cleave.jpg', 120)
 hero_th['ref_hrimgar'] = thumb(root / 'gen/raw/boss_hrimgar.jpg', 120)
 from subjects_paths import ASC_PATHS, ASC_LEAD, ASC_TAIL
-for h in ASC_PATHS: hero_th['ref_' + h] = thumb(root / f'gen/raw/{h}.jpg', 120)
+for h in ASC_PATHS: hero_th['ref_' + h] = hero_th[h] = thumb(root / f'gen/raw/{h}.jpg', 120)
 for k in REDO_EDIT: hero_th['ref_' + k] = thumb(root / f'gen/raw/{k}.jpg', 120)
 REDO_SEC = 'Redo (do these first, top to bottom)'
 PREFIX = 'Painted digital fantasy card art for a high-fantasy collectible card game, matching the style of the attached reference images: rich painterly colour, dark ink outlines, dramatic lighting, lots of detail. '
@@ -55,7 +55,7 @@ items.sort(key=lambda it: (ORDER.index(it['sec']) if it['sec'] in ORDER else 99,
 names = {'aldric':'Aldric','thorgrim':'Thorgrim','lyssara':'Lyssara','grukka':'Grukka','hruna':'Hruna','snix':'Snix','vaelith':'Vaelith','brannoc':'Brannoc','tavra':'Tavra','zizzik':'Zizzik','seraphine':'Seraphine','korga':'Korga','dawnarchon':'Archon of the Dawn','redwarlord':'Warlord of the Red Moon','tempestavatar':'Avatar of the Tempest'}
 for sid, sk in skins.items():
     items.append(dict(sec="Hero skins (attach that hero's picture)", file='skin_' + sid + '.png', refs='hero_' + sk['hero'], title=sk['name'], have=('skin_' + sid) in in_game,
-                      prompt=SKINS_PROMPT[sid.split('_', 1)[1]] + ' Keep the same painted fantasy card-art style.' + SUFFIX))
+                      prompt=SKINS_PROMPT.get(sid.split('_', 1)[1], 'Repaint the attached character exactly (same pose, face, composition and background), but restyle their outfit: ' + sk['desc'] + ' Keep their skin, fur, hair and face exactly as painted.') + ' Keep the same painted fantasy card-art style.' + SUFFIX))
 for h in HEROES:
     items.append(dict(sec="Ascended heroes (attach that hero's picture)", file='asc_' + h + '.png', refs='hero_' + h, title=names[h] + ' (Ascended)', have=('asc_' + h) in in_game,
                       prompt='Repaint the attached character as an ascended, empowered version of themselves: the same character, face and pose, now wearing grander ornate armour or robes with gold filigree, surrounded by a radiant glowing aura and light rays, floating sparkles, epic and heroic. Keep the same painted fantasy card-art style.' + SUFFIX))

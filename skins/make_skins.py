@@ -30,6 +30,9 @@ def hue_in(h, lo, hi, soft=0.03):
         d = np.where((h >= lo) | (h <= hi), -1.0, np.minimum(np.abs(h - lo), np.abs(h - hi)))
     return np.clip(1 - np.maximum(d, 0) / soft, 0, 1)
 
+def yy_frac(shape):
+    H, W = shape; return np.mgrid[0:H, 0:W][0] / H
+
 def figure_mask(shape, cx, cy, rx, ry):
     H, W = shape; yy, xx = np.mgrid[0:H, 0:W]
     d = ((xx / W - cx) / rx) ** 2 + ((yy / H - cy) / ry) ** 2
@@ -44,6 +47,12 @@ def metal_recolor(h, s, v, kind):
         hi = np.clip((v - 0.9) / 0.1, 0, 1); ns = ns * (1 - hi) + 0.25 * hi; nv = nv + hi * 0.12
     elif kind == 'gilded':
         nv = np.clip(0.12 + v * 1.02, 0, 1); nh = np.full_like(h, 0.115); ns = 0.72 - np.clip((v - 0.85) / 0.15, 0, 1) * 0.45
+    elif kind == 'crimson':  # Dec 13: deep red enamel plate
+        nv = np.clip(0.08 + v * 0.72, 0, 1); nh = np.full_like(h, 0.99); ns = 0.72 - np.clip((v - 0.9) / 0.1, 0, 1) * 0.3
+    elif kind == 'steelblue':  # Dec 13: blued steel
+        nv = np.clip(0.14 + v * 0.95, 0, 1); nh = np.full_like(h, 0.6); ns = np.full_like(s, 0.4)
+    elif kind == 'dawn':  # Dec 13: pale dawn gold and blue (white robes)
+        nv = np.clip(0.2 + v * 0.85, 0, 1); nh = np.where(v > 0.7, 0.12, 0.58); ns = np.full_like(s, 0.28)
     else:  # frost
         nv = np.clip(0.25 + v * 0.9, 0, 1); nh = np.full_like(h, 0.55); ns = np.full_like(s, 0.30)
     return rgb(nh, ns, nv)
@@ -58,6 +67,15 @@ def skin(src, cfg):
         metal = np.clip((lim - s) / 0.14, 0, 1) * np.clip((v - cfg.get('metalV', 0.18)) / 0.15, 0, 1) * fm
         if cfg.get('noSky'): metal *= 1 - hue_in(h, 0.5, 0.68) * np.clip((v - 0.5) / 0.1, 0, 1)
         out = out * (1 - metal[..., None]) + metal_recolor(h, s, v, cfg['metal']) * metal[..., None]
+    if cfg.get('allcloth'):  # Dec 13: every saturated cloth in the figure takes one new colour (skin, fur and orc/goblin green stay)
+        if cfg.get('green'): sk = ((h > 0.14) & (h < 0.42) & (s > 0.15)).astype(float)  # orcs/goblins: only the green skin is kept, so brown leathers recolour too
+        else: sk = ((h > 0.0) & (h < 0.11) & (s > 0.2) & (s < 0.6) & (v > 0.35)).astype(float)
+        if cfg.get('keepred'): sk = np.maximum(sk, (((h < 0.075) | (h > 0.97)) & (s > 0.45) & (v > 0.3)).astype(float) * np.clip((yy_frac(h.shape) < cfg['keepred']) * 1.0, 0, 1))
+        th, sm, vm = cfg['allcloth']; cm = np.clip((s - 0.16) / 0.12, 0, 1) * fm * (1 - sk)
+        if cfg.get('onlyhue'): cm = cm * hue_in(h, *cfg['onlyhue'])
+        if cfg.get('vmax'): cm = cm * np.clip((cfg['vmax'] - v) / 0.08, 0, 1)
+        rec = rgb(np.full_like(h, th), np.clip(s * sm, 0, 1), np.clip(v * vm, 0, 1))
+        out = out * (1 - cm[..., None] * 0.92) + rec * cm[..., None] * 0.92
     for lo, hi, th, sm, vm in cfg.get('cloth', []):
         cs = cfg.get('clothSat', 0.14); m = hue_in(h, lo, hi) * np.clip((s - cs) / 0.1, 0, 1) * fm * np.clip((cfg.get('clothVmax', 1.1) - v) / 0.1, 0, 1)
         rec = rgb(np.full_like(h, th), np.clip(s * sm, 0, 1), np.clip(v * vm, 0, 1))
@@ -88,6 +106,72 @@ SKINS = {
     'dawnarchon_eclipse': dict(hero='dawnarchon', src='archon', name='Eclipse Archon', desc='Radiant plate and wings dimmed to obsidian and violet, like the sun in eclipse.', metal='eclipse', metalSat=0.42, fig=(0.48, 0.45, 0.46, 0.7)),
     'redwarlord_gilded': dict(hero='redwarlord', src='warlord', name='Warlord of the Gilded Moon', desc='Black plate gilded in plundered gold.', metal='gilded', fig=(0.58, 0.5, 0.3, 0.66)),
 }
+
+# Dec 13, 2026: every hero gets two Market skins. Top-ups for the older heroes that had fewer than two:
+SKINS.update({
+    'vaelith_crimson': dict(hero='vaelith', name='Bloodbloom Vaelith', desc='Leathers dyed deep crimson.', cloth=[(0.62, 0.86, 0.985, 1.1, 0.85)], fig=(0.55, 0.55, 0.32, 0.6)),
+    'brannoc_shadow': dict(hero='brannoc', name='Brannoc Ironshadow', desc='Blackened steel and a tabard of deep violet.', metal='shadow', cloth=[(0.55, 0.72, 0.77, 1.0, 0.7)], fig=(0.5, 0.55, 0.3, 0.62)),
+    'tavra_frost': dict(hero='tavra', name='Silverhorn Tavra', desc='Her golden plate turned to winter silver.', cloth=[(0.06, 0.16, 0.57, 0.2, 1.15)], fig=(0.4, 0.55, 0.24, 0.6)),
+    'korga_shadow': dict(hero='korga', name='Korga Nightfang', desc='Black leathers for hunting under the moon.', allcloth=(0.74, 0.35, 0.5), green=True, onlyhue=(0.96, 0.09), vmax=0.5, fig=(0.47, 0.42, 0.12, 0.36)),
+    'zizzik_jade': dict(hero='zizzik', name='Jadeweave Zizzik', desc='His singed orange robe swapped for jade green.', cloth=[(0.03, 0.12, 0.40, 0.9, 0.8)], fig=(0.5, 0.6, 0.3, 0.6)),
+    'seraphine_gilded': dict(hero='seraphine', name='Seraphine of the Dawn', desc='Robes and charms gilded like the first light of morning.', metal='gilded', metalSat=0.5, metalV=0.3, fig=(0.47, 0.58, 0.17, 0.52)),
+    'dawnarchon_frost': dict(hero='dawnarchon', src='archon', name='Archon of the Frozen Dawn', desc='Radiant plate and wings turned to pale ice-blue silver.', metal='frost', metalSat=0.42, fig=(0.48, 0.45, 0.46, 0.7)),
+    'redwarlord_frost': dict(hero='redwarlord', src='warlord', name='Warlord of the Pale Moon', desc='Black plate turned to cold moonlit silver.', metal='frost', metalV=0.04, metalSat=0.38, fig=(0.58, 0.5, 0.3, 0.66)),
+    'tempestavatar_ember': dict(hero='tempestavatar', src='tempest', name='Avatar of the Ember Storm', desc='Its storm burns orange, like a wildfire sky.', cloth=[(0.48, 0.72, 0.06, 1.6, 1.3)], fig=(0.5, 0.52, 0.34, 0.62)),
+    'tempestavatar_void': dict(hero='tempestavatar', src='tempest', name='Avatar of the Void Storm', desc='Its storm crackles deep violet, torn from the night.', cloth=[(0.48, 0.72, 0.78, 1.0, 0.85)], fig=(0.5, 0.52, 0.34, 0.62)),
+})
+# ...and two each for the 18 Six Paths heroes (allcloth = hue, saturation x, brightness x for every cloth colour)
+GRN = {'murgo', 'grizzik', 'torvak', 'drogg', 'hagra', 'gub'}
+PFIG = {'fenna': (0.5, 0.55, 0.22, 0.55), 'murgo': (0.42, 0.56, 0.28, 0.55), 'briar': (0.45, 0.56, 0.24, 0.55), 'morvane': (0.45, 0.6, 0.3, 0.55),
+        'grizzik': (0.45, 0.56, 0.22, 0.52), 'xalthera': (0.5, 0.62, 0.3, 0.55), 'torvak': (0.5, 0.58, 0.3, 0.55), 'bryn': (0.45, 0.56, 0.22, 0.55),
+        'kaelo': (0.45, 0.66, 0.2, 0.42), 'kessa': (0.34, 0.56, 0.2, 0.52), 'drogg': (0.42, 0.45, 0.2, 0.4), 'sylvi': (0.45, 0.52, 0.2, 0.48),
+        'hagra': (0.48, 0.64, 0.2, 0.46), 'gub': (0.45, 0.68, 0.2, 0.42), 'morwen': (0.5, 0.62, 0.2, 0.55), 'pell': (0.45, 0.62, 0.26, 0.55),
+        'brokka': (0.48, 0.58, 0.26, 0.55), 'lirael': (0.45, 0.62, 0.2, 0.55)}
+RED = {'fenna': 0.42, 'bryn': 0.4, 'kessa': 0.35}  # red hair kept above this height
+def _p(hid, key, name, desc, cl, metal=None):
+    d = dict(hero=hid, name=name, desc=desc, allcloth=cl, green=hid in GRN, fig=PFIG[hid])
+    if hid in RED: d['keepred'] = RED[hid]
+    if hid == 'pell': d.pop('allcloth'); d['cloth'] = [(0.82, 0.995) + cl]
+    if metal: d['metal'] = metal
+    SKINS[hid + '_' + key] = d
+for a in [
+    ('fenna', 'frost', 'Moonglade Fenna', 'Leaves and robes silvered by moonlight.', (0.58, 0.45, 1.35), 'frost'),
+    ('fenna', 'crimson', 'Bloodthorn Fenna', 'Robes the deep red of thorn berries.', (0.98, 1.1, 0.85)),
+    ('murgo', 'frost', 'Murgo Frostpelt', 'Frost-white hides, like a bear of the far north.', (0.56, 0.6, 1.7), 'frost'),
+    ('murgo', 'gilded', 'Goldmane Murgo', 'Golden hides and gilded claws.', (0.11, 1.6, 1.4), 'gilded'),
+    ('briar', 'frost', 'Frostbough Briar', 'Robes white with the first frost of winter.', (0.55, 0.4, 1.35), 'frost'),
+    ('briar', 'violet', 'Nightbloom Briar', 'Robes of deep violet, like flowers that open at night.', (0.78, 0.9, 0.75)),
+    ('morvane', 'gilded', 'Morvane the Gilded', 'Gold-chased robes of a very rich soul-broker.', (0.98, 0.6, 0.55), 'gilded'),
+    ('morvane', 'void', 'Voidbound Morvane', 'Robes of deep void violet.', (0.76, 1.0, 0.7), 'shadow'),
+    ('grizzik', 'gilded', 'Grizzik Goldgrin', 'Gold coat, gold goggles, gold everything.', (0.12, 0.9, 1.1), 'gilded'),
+    ('grizzik', 'crimson', 'Redcoat Grizzik', 'A crimson coat to match his imps.', (0.99, 1.1, 0.95)),
+    ('xalthera', 'frost', "Xal'thera of the Pale Star", 'Robes of white starlight and pale blue.', (0.6, 0.25, 1.4), 'frost'),
+    ('xalthera', 'gilded', "Gilded Xal'thera", 'Silver turned to gold: her hair, her trim and her charms.', (0.05, 1.6, 1.15), 'gilded'),
+    ('torvak', 'frost', 'Torvak Frostcaller', 'Ice-blue garb and frosted steel.', (0.55, 0.6, 1.25), 'frost'),
+    ('torvak', 'gilded', 'Goldtusk Torvak', 'Deep red garb and gilded charms.', (0.99, 1.0, 0.85), 'gilded'),
+    ('bryn', 'shadow', 'Bryn Coalheart', 'Coal-black garb and blackened mail.', (0.0, 0.2, 0.5), 'shadow'),
+    ('bryn', 'storm', 'Bryn Stormbraid', 'Storm-blue garb and silver mail.', (0.6, 0.9, 1.0), 'frost'),
+    ('kaelo', 'gilded', 'Kaelo Sunhide', 'Robes the gold of the plains at sunset.', (0.12, 0.9, 1.15), 'gilded'),
+    ('kaelo', 'violet', 'Kaelo Nightwind', 'Robes the violet of the sky after dusk.', (0.75, 0.8, 0.7), 'shadow'),
+    ('kessa', 'shadow', 'Kessa Shadowmane', 'Charcoal leathers for hunting by night.', (0.75, 0.3, 0.55), 'shadow'),
+    ('kessa', 'gilded', 'Kessa Sunstalker', 'Golden leathers for the savanna hunt.', (0.11, 0.9, 1.15), 'gilded'),
+    ('drogg', 'crimson', 'Drogg Bloodhide', 'Blood-red furs and blackened iron.', (0.99, 1.0, 0.8), 'shadow'),
+    ('drogg', 'frost', 'Drogg Frostride', 'White winter furs and frosted steel.', (0.56, 0.5, 1.3), 'frost'),
+    ('sylvi', 'violet', 'Sylvi Duskleaf', 'A hood and leathers of dusk violet.', (0.78, 0.9, 0.75)),
+    ('sylvi', 'ember', 'Sylvi Emberleaf', 'A hood and leathers of autumn orange.', (0.06, 1.1, 1.0)),
+    ('hagra', 'gilded', 'Hagra Gravegold', 'Black robes hung with gilded bones.', (0.08, 0.4, 0.5), 'gilded'),
+    ('hagra', 'crimson', 'Hagra Bloodbone', 'Robes dyed blood red.', (0.99, 1.1, 0.8)),
+    ('gub', 'gilded', 'Gub the Gilded Rat', 'Somehow, all of it is gold now.', (0.12, 0.9, 1.1), 'gilded'),
+    ('gub', 'frost', 'Frostbite Gub', 'Rags frozen pale blue.', (0.55, 0.6, 1.3), 'frost'),
+    ('morwen', 'crimson', 'Morwen Bloodmoon', 'A gown of deep blood red.', (0.98, 1.1, 0.85)),
+    ('morwen', 'frost', 'Morwen Starlace', 'A gown of silver-blue starlight.', (0.6, 0.3, 1.4), 'frost'),
+    ('pell', 'emerald', 'Pell in Emerald', 'A doublet of rich emerald green.', (0.36, 1.0, 0.85)),
+    ('pell', 'sapphire', 'Pell in Sapphire', 'A doublet of royal sapphire blue.', (0.62, 1.0, 0.9)),
+    ('brokka', 'shadow', 'Brokka Ashhide', 'Ash-black fur and a blackened harness.', (0.0, 0.2, 0.55), 'shadow'),
+    ('brokka', 'gilded', 'Brokka Golddrum', 'A golden harness and gilded drum.', (0.12, 0.9, 1.1), 'gilded'),
+    ('lirael', 'rose', 'Lirael Rosesong', 'Robes of soft rose pink.', (0.94, 0.8, 1.05)),
+    ('lirael', 'gilded', 'Lirael Goldenvoice', 'Robes of shining gold.', (0.12, 0.8, 1.15), 'gilded'),
+]: _p(*a)
 
 if __name__ == '__main__':
     import json

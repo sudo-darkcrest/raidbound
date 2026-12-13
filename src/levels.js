@@ -25,12 +25,21 @@
     necromancer: { tag: 'Bonewhite', desc: 'Bleached bone robes and a sickly violet light.', look: { cloth: '#d8d0b8', trim: '#b88aff', hoodCol: '#c8c0a8', glowL: '#b88aff', glowR: '#b88aff', wGlow: '#b88aff', eye: '#b88aff' }, glow: '#b88aff' },
     bard: { tag: 'Midnight', desc: 'Midnight-blue silks with silver stars stitched in.', look: { cloth: '#1a2a6a', trim: '#e8e8ff', capeCol: '#0a1030', hatCol: '#14204a' }, pal: { sky: '#0a0a24' }, glow: '#c8d0ff' },
   };
+  // Dec 13, 2026: the older classes get Veteran looks too (recoloured paintings, gen/skin_<id>_veteran.webp, made by skins/make_exalted.py oldvet)
+  Object.assign(VET, {
+    paladin: { tag: 'Crusader', desc: 'Crimson tabard and crimson-enamelled plate.' },
+    warrior: { tag: 'Ironclad', desc: 'Blued steel and sea-blue cloth from a hundred campaigns.' },
+    ranger: { tag: 'Wildwood', desc: 'Forest-green leathers for the deep woods.' },
+    mage: { tag: 'Spellweaver', desc: 'Robes of deep arcane teal.' },
+    priest: { tag: 'Dawnlight', desc: 'Robes the pale gold and blue of first light.' },
+    rogue: { tag: 'Bloodshadow', desc: 'Leathers dyed the red of old blood.' },
+  });
   const EXALT = { look: { cloth: '#f0e6c8', trim: '#ffe27a', hoodCol: '#e8dcb8', capeCol: '#fff0c0', metal: '#f0d890', glowL: '#fff6c0', glowR: '#fff6c0', wGlow: '#fff6c0', plumeCol: '#fff6e0' }, glow: '#fff0b0' };
   const reskin = (art, sk) => ({ s: art.s, pal: Object.assign({}, art.pal || {}, sk.pal || {}), img: false, L: [['glow', { x: 150, y: 110, r: 120, c: sk.glow, op: 0.4 }], ...art.L.map(L => L[0] === 'fig' ? ['fig', Object.assign({}, L[1], sk.look)] : L)] });
   RB.LEVEL_SKINS = {};
   for (const hid of Object.keys(H)) {
     const h = H[hid];
-    if (isNew(hid)) { const v = VET[h.cls]; RB.LEVEL_SKINS[hid + '_veteran'] = { hero: hid, level: 5, name: `${v.tag} ${first(h)}`, desc: v.desc + ' Earned at hero level 5.', art: reskin(h.art, v) }; }
+    { const v = VET[h.cls]; if (v) RB.LEVEL_SKINS[hid + '_veteran'] = { hero: hid, level: 5, name: `${v.tag} ${first(h)}`, desc: v.desc + ' Earned at hero level 5.', art: isNew(hid) ? reskin(h.art, v) : null }; }
     RB.LEVEL_SKINS[hid + '_exalted'] = { hero: hid, level: 10, name: `Exalted ${first(h)}`, desc: 'Radiant white and gold. Earned at hero level 10.', art: isNew(hid) ? reskin(h.art, EXALT) : null };
   }
   // the older heroes' Exalted looks are recoloured paintings (gen/skin_<id>_exalted.webp, made by skins/make_skins.py)
@@ -43,7 +52,7 @@
       case 2: return { gold: 50 };
       case 3: return { title: h.spec };
       case 4: return { gold: 75 };
-      case 5: return isNew(hid) ? { skin: hid + '_veteran' } : { gold: 150 };
+      case 5: return RB.LEVEL_SKINS[hid + '_veteran'] ? { skin: hid + '_veteran' } : { gold: 150 };
       case 6: return { gold: 100 };
       case 7: return { title: `Veteran ${RB.CLASSES[h.cls].name}` };
       case 8: return { gold: 150 };
@@ -57,6 +66,12 @@
     if (r.gold) save.gold = (save.gold || 0) + r.gold;
     if (r.title) { save.titles = save.titles || []; if (!save.titles.includes(r.title)) save.titles.push(r.title); if (!save.title) save.title = r.title; }
     if (r.skin) { save.skinsOwned = save.skinsOwned || []; if (!save.skinsOwned.includes(r.skin)) save.skinsOwned.push(r.skin); }
+  };
+  // players who reached a level before its skin existed still get it (Dec 13: Veteran skins for the older heroes)
+  U.syncLevelSkins = () => {
+    if (!save || !save.heroXp) return;
+    save.skinsOwned = save.skinsOwned || [];
+    for (const [sid, sk] of Object.entries(RB.LEVEL_SKINS)) if (RB.heroLevel(save, sk.hero) >= sk.level && !save.skinsOwned.includes(sid)) save.skinsOwned.push(sid);
   };
   U.addHeroXp = (hid, xp) => {
     save.heroXp = save.heroXp || {};
@@ -152,7 +167,7 @@
 
   /* ======================= after every fight ======================= */
   // called by the battle screen with the heroes this player controlled
-  U.afterFight = (E, mine, win, extra) => {
+  U.afterFight = (E, mine, win, extra) => { U.syncLevelSkins();
     const g = E.g, raid = g.raid; if (!mine || !mine.length) return '';
     const kind = g.pvp ? 'pvp' : raid.dungeon ? 'dungeon' : 'raid', diff = g.cfg.difficulty || 'normal';
     const dm = { normal: 1, heroic: 1.5, mythic: 2 }[diff] || 1;
@@ -186,6 +201,7 @@
   const S = { tab: 'heroes', hero: null };
   const lvlOf = hid => RB.heroLevel(save, hid);
   U.heroes = function (tab, keep) {
+    U.syncLevelSkins(); 
     if (tab) S.tab = tab;
     U.checkAchievements();
     const open = Object.keys(H).filter(h => U.heroOpen(h));
