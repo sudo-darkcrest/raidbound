@@ -25,7 +25,10 @@ SUFFIX = ' Wide 16:9 landscape image, full-bleed to every edge. No text, no lett
 DBOSS_SEC = 'Dungeon bosses (new: each gets its own picture)'
 NEW_SECS = ["New raid: The Ogre's Larder", "New raid treasure: The Ogre's Larder", 'New raid: The Broodmaw Caverns', 'New raid treasure: The Broodmaw Caverns', 'New dungeon: Ravenhold Keep', 'New dungeon: The Frostfang Den', 'New raid: Greywater, the Quarantine City', 'New raid treasure: Greywater, the Quarantine City', 'New dungeon: Stormcrag Aerie', 'New dungeon: Glimmercap Grotto', 'New dungeon: The Twilight Court', 'New dungeon: The Serpent Sun Temple']
 ASC_SEC = "Ascended heroes: the Six Paths (attach that hero's painting)"
-PATH_SECS = ['New heroes: the Six Paths', ASC_SEC, 'New class: Druid', 'New class: Warlock', 'New class: Shaman', 'New class: Hunter', 'New class: Necromancer', 'New class: Bard', 'The Six Paths: land and guide']
+SKIN_SEC = "Hero skins: Market, 400 gold (attach that hero's painting)"
+VET_SEC = "Hero skins: Veteran, hero level 5 (attach that hero's painting)"
+EXA_SEC = "Hero skins: Exalted, hero level 10 (attach that hero's painting)"
+PATH_SECS = ['New heroes: the Six Paths', ASC_SEC, SKIN_SEC, VET_SEC, EXA_SEC, 'New class: Druid', 'New class: Warlock', 'New class: Shaman', 'New class: Hunter', 'New class: Necromancer', 'New class: Bard', 'The Six Paths: land and guide']
 ORDER = [REDO_SEC, *PATH_SECS, *NEW_SECS, 'Land cards (new: 21 resource cards)', DBOSS_SEC, 'Omen: Crypt of the Hollow King', 'Omen: The Molten Spire', 'Omen: The Sunken Cathedral', 'Legendaries', 'Emberfall set (fire, forge and fury)', 'Frostwing set (ice, beasts and the far north)', 'Voidshade set (shadow, stars and secrets)', 'Core set',
          'Raid treasure: Crypt of the Hollow King', 'Raid treasure: The Molten Spire', 'Raid treasure: The Sunken Cathedral', 'Loot card (rare prize)', 'Dungeon under-boss', 'Dungeon boss card: Thornwood Hollow', 'Dungeon boss card: Bloodfang Warcamp', 'Dungeon boss card: The Runebound Vault', 'Summoned creatures & minions', 'Boss cards']
 items = []
@@ -51,16 +54,37 @@ items.append(dict(sec=DBOSS_SEC, file='boss_gnarlroot.png', refs='style', refimg
                   refnote='<b>thw_crush.png</b> (Root Crush, in your refs folder) so it is the same tree giant, plus the 4 style pictures', prompt=PREFIX + 'Subject: ' + DBOSS_PROMPT['boss_gnarlroot'] + '.' + SUFFIX))
 items.append(dict(sec=DBOSS_SEC, file='boss_gorrash.png', refs='style', refimg='ref_gorrash', title='Gorrash Bloodfang (Bloodfang Warcamp boss)', have='boss_gorrash' in in_game,
                   refnote='<b>bfw_cleave.png</b> (Savage Cleave, in your refs folder) so he looks like the same orc, plus the 4 style pictures', prompt=PREFIX + 'Subject: ' + DBOSS_PROMPT['boss_gorrash'] + '.' + SUFFIX))
-items.sort(key=lambda it: (ORDER.index(it['sec']) if it['sec'] in ORDER else 99, REDO.index(it['file'][:-4]) if it.get('redo') else 0))
 names = {'aldric':'Aldric','thorgrim':'Thorgrim','lyssara':'Lyssara','grukka':'Grukka','hruna':'Hruna','snix':'Snix','vaelith':'Vaelith','brannoc':'Brannoc','tavra':'Tavra','zizzik':'Zizzik','seraphine':'Seraphine','korga':'Korga','dawnarchon':'Archon of the Dawn','redwarlord':'Warlord of the Red Moon','tempestavatar':'Avatar of the Tempest'}
+hinfo = json.load(open(root / 'gemini/hero_info.json'))
+lvl_skins = json.load(open(root / 'gemini/level_skins.json'))
+FUR = {'Minotaur': ', fur, horns', 'Orc': ' (green skin), tusks', 'Goblin': ' (green skin), big ears', 'Dwarf': ', beard'}
+def keep(h):
+    i = hinfo.get(h, {}); return f"Keep their skin{FUR.get(i.get('race'), '')}, hair, face and expression exactly as painted."
+SAME = ('Repaint the attached picture of {who} exactly, as an alternate colour version: keep the same pose, body, face, hair, weapons, any companions or creatures, '
+        'the same composition and the same background with its colours unchanged. ')
+def hname(h): return hinfo.get(h, {}).get('name', h)
 for sid, sk in skins.items():
-    items.append(dict(sec="Hero skins (attach that hero's picture)", file='skin_' + sid + '.png', refs='hero_' + sk['hero'], title=sk['name'], have=('skin_' + sid) in in_game,
-                      prompt=SKINS_PROMPT.get(sid.split('_', 1)[1], 'Repaint the attached character exactly (same pose, face, composition and background), but restyle their outfit: ' + sk['desc'] + ' Keep their skin, fur, hair and face exactly as painted.') + ' Keep the same painted fantasy card-art style.' + SUFFIX))
+    h = sk['hero']; base = sid.split('_', 1)[1]
+    if ('skin_' + sid) in in_game or base in SKINS_PROMPT and h in HEROES and sid in ('aldric_shadow',):  # painted already: keep the old prompt
+        pr = SKINS_PROMPT.get(base, '') + ' Keep the same painted fantasy card-art style.' + SUFFIX
+    else:
+        pr = SAME.format(who=hname(h)) + 'Change only their clothing, armour, trim and accessories: ' + sk['desc'] + ' ' + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX
+    items.append(dict(sec=SKIN_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'], have=('skin_' + sid) in in_game,
+                      refnote="your own painting of this hero (shown here)" + ('' if ('skin_' + sid) in in_game else '; the game shows a recolour of it for now'), prompt=pr))
+EXALT_LOOK = ('Turn them into their Exalted form: all their armour and metal becomes radiant polished white-gold, their clothing becomes ivory and cream with rich gold trim and embroidery, '
+              'small gold details catch the light, and a soft warm golden halo glows behind them. ')
+for sid, sk in lvl_skins.items():
+    h = sk['hero']; lv = sk['level']
+    look = EXALT_LOOK if lv == 10 else 'Change only their clothing, armour, trim and accessories: ' + sk['desc'].replace(' Earned at hero level 5.', '') + ' '
+    items.append(dict(sec=EXA_SEC if lv == 10 else VET_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'] + f' (hero level {lv})', have=('skin_' + sid) in in_game,
+                      refnote='your own painting of this hero (shown here); the game shows a recolour of it for now',
+                      prompt=SAME.format(who=hname(h)) + look + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX))
 for h in HEROES:
     items.append(dict(sec="Ascended heroes (attach that hero's picture)", file='asc_' + h + '.png', refs='hero_' + h, title=names[h] + ' (Ascended)', have=('asc_' + h) in in_game,
                       prompt='Repaint the attached character as an ascended, empowered version of themselves: the same character, face and pose, now wearing grander ornate armour or robes with gold filigree, surrounded by a radiant glowing aura and light rays, floating sparkles, epic and heroic. Keep the same painted fantasy card-art style.' + SUFFIX))
+SC_EDITS = set(json.load(open(root / 'gemini/art_tiers.json')).get('9_credit_edit', []))
 for h, (nm, desc) in ASC_PATHS.items():
-    items.append(dict(sec=ASC_SEC, file='asc_' + h + '.png', refs='style', refimg='ref_' + h, title=nm + ' (Ascended)', have=('asc_' + h) in in_game,
+    items.append(dict(sec=ASC_SEC, file='asc_' + h + '.png', refs='style', refimg='ref_' + h, title=nm + ' (Ascended)' + (' · now a SpriteCook edit' if 'asc_' + h in SC_EDITS else ''), have=('asc_' + h) in in_game and 'asc_' + h not in SC_EDITS,
                       refnote='your own painting of this hero (shown here) first, plus the 4 style pictures',
                       prompt=ASC_LEAD + desc + '.' + ASC_TAIL + SUFFIX))
 items.append(dict(sec='The Six Paths: land and guide', file='pack_paths.png', refs='style', title='Booster pack wrapper: The Six Paths (tall 9:16)', have='pack_paths' in in_game,
@@ -78,6 +102,7 @@ for cid, (kind, name, subj) in COS.items():
     items.append(dict(sec=COS_SEC[kind], file='cos_' + cid + '.png', refs='style', title=name, have=('cos_' + cid) in in_game,
                       prompt=COS_PROMPT[kind].format(s=subj) + COS_NO))
 tpl = (here / 'page_tpl.html').read_text()
+items.sort(key=lambda it: (ORDER.index(it['sec']) if it['sec'] in ORDER else 99, REDO.index(it['file'][:-4]) if it.get('redo') else 0))
 html = tpl.replace('__COUNT__', str(len(items))).replace('__HAVE__', str(sum(1 for i in items if i['have']))).replace('__ITEMS__', json.dumps(items)).replace('__VER__', __import__('hashlib').sha1(json.dumps(sorted(in_game)).encode()).hexdigest()[:10]).replace('__HERO__', json.dumps(hero_th)).replace('__STYLE__', json.dumps(style_th)) \
           .replace('__STYLEFIG__', ''.join(f'<figure><img src="{t}" alt="style reference {i+1}">style_{i+1}.png</figure>' for i, t in enumerate(style_th)))
 (here / 'prompts.html').write_text(html)

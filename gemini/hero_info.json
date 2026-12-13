@@ -1,0 +1,167 @@
+{
+ "aldric": {
+  "name": "Ser Aldric Dawnward",
+  "race": "Human",
+  "cls": "paladin"
+ },
+ "thorgrim": {
+  "name": "Thorgrim Ashbeard",
+  "race": "Dwarf",
+  "cls": "ranger"
+ },
+ "lyssara": {
+  "name": "Lyssara Moonwhisper",
+  "race": "Elf",
+  "cls": "mage"
+ },
+ "grukka": {
+  "name": "Grukka Bloodtusk",
+  "race": "Orc",
+  "cls": "warrior"
+ },
+ "hruna": {
+  "name": "Hruna Stormhorn",
+  "race": "Minotaur",
+  "cls": "priest"
+ },
+ "snix": {
+  "name": "Snix Quickfingers",
+  "race": "Goblin",
+  "cls": "rogue"
+ },
+ "vaelith": {
+  "name": "Vaelith Nightbloom",
+  "race": "Elf",
+  "cls": "rogue"
+ },
+ "brannoc": {
+  "name": "Brannoc Stonevow",
+  "race": "Dwarf",
+  "cls": "warrior"
+ },
+ "tavra": {
+  "name": "Tavra Sunhorn",
+  "race": "Minotaur",
+  "cls": "paladin"
+ },
+ "zizzik": {
+  "name": "Zizzik Sparkwhistle",
+  "race": "Goblin",
+  "cls": "mage"
+ },
+ "seraphine": {
+  "name": "Seraphine Vale",
+  "race": "Human",
+  "cls": "priest"
+ },
+ "korga": {
+  "name": "Korga Ironfang",
+  "race": "Orc",
+  "cls": "ranger"
+ },
+ "fenna": {
+  "name": "Fenna Oakenheart",
+  "race": "Elf",
+  "cls": "druid"
+ },
+ "murgo": {
+  "name": "Murgo Thornhide",
+  "race": "Orc",
+  "cls": "druid"
+ },
+ "briar": {
+  "name": "Old Mother Briar",
+  "race": "Minotaur",
+  "cls": "druid"
+ },
+ "morvane": {
+  "name": "Morvane Ashgrave",
+  "race": "Human",
+  "cls": "warlock"
+ },
+ "grizzik": {
+  "name": "Grizzik Felspark",
+  "race": "Goblin",
+  "cls": "warlock"
+ },
+ "xalthera": {
+  "name": "Xal'thera the Hollow",
+  "race": "Elf",
+  "cls": "warlock"
+ },
+ "torvak": {
+  "name": "Torvak Stormcaller",
+  "race": "Orc",
+  "cls": "shaman"
+ },
+ "bryn": {
+  "name": "Bryn Emberbrow",
+  "race": "Dwarf",
+  "cls": "shaman"
+ },
+ "kaelo": {
+  "name": "Kaelo Windwalker",
+  "race": "Minotaur",
+  "cls": "shaman"
+ },
+ "kessa": {
+  "name": "Kessa Wildmane",
+  "race": "Human",
+  "cls": "hunter"
+ },
+ "drogg": {
+  "name": "Drogg Tuskrider",
+  "race": "Orc",
+  "cls": "hunter"
+ },
+ "sylvi": {
+  "name": "Sylvi Thornshot",
+  "race": "Elf",
+  "cls": "hunter"
+ },
+ "hagra": {
+  "name": "Hagra Bonewhisper",
+  "race": "Orc",
+  "cls": "necromancer"
+ },
+ "gub": {
+  "name": "Rattlebones Gub",
+  "race": "Goblin",
+  "cls": "necromancer"
+ },
+ "morwen": {
+  "name": "Lady Morwen Duskveil",
+  "race": "Elf",
+  "cls": "necromancer"
+ },
+ "pell": {
+  "name": "Pell Merriweather",
+  "race": "Human",
+  "cls": "bard"
+ },
+ "brokka": {
+  "name": "Brokka Drumhide",
+  "race": "Minotaur",
+  "cls": "bard"
+ },
+ "lirael": {
+  "name": "Lirael Silvertongue",
+  "race": "Elf",
+  "cls": "bard"
+ },
+ "dawnarchon": {
+  "name": "Archon of the Dawn",
+  "race": "Celestial",
+  "cls": "paladin"
+ },
+ "redwarlord": {
+  "name": "Warlord of the Red Moon",
+  "race": "Orc",
+  "cls": "warrior"
+ },
+ "tempestavatar": {
+  "name": "Avatar of the Tempest",
+  "race": "Elemental",
+  "cls": "mage"
+ }
+}

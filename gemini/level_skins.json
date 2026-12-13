@@ -1,0 +1,398 @@
+{
+ "aldric_veteran": {
+  "hero": "aldric",
+  "name": "Crusader Aldric",
+  "desc": "Crimson tabard and crimson-enamelled plate. Earned at hero level 5.",
+  "level": 5
+ },
+ "aldric_exalted": {
+  "hero": "aldric",
+  "name": "Exalted Aldric",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "thorgrim_veteran": {
+  "hero": "thorgrim",
+  "name": "Wildwood Thorgrim",
+  "desc": "Forest-green leathers for the deep woods. Earned at hero level 5.",
+  "level": 5
+ },
+ "thorgrim_exalted": {
+  "hero": "thorgrim",
+  "name": "Exalted Thorgrim",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "lyssara_veteran": {
+  "hero": "lyssara",
+  "name": "Spellweaver Lyssara",
+  "desc": "Robes of deep arcane teal. Earned at hero level 5.",
+  "level": 5
+ },
+ "lyssara_exalted": {
+  "hero": "lyssara",
+  "name": "Exalted Lyssara",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "grukka_veteran": {
+  "hero": "grukka",
+  "name": "Ironclad Grukka",
+  "desc": "Blued steel and sea-blue cloth from a hundred campaigns. Earned at hero level 5.",
+  "level": 5
+ },
+ "grukka_exalted": {
+  "hero": "grukka",
+  "name": "Exalted Grukka",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "hruna_veteran": {
+  "hero": "hruna",
+  "name": "Dawnlight Hruna",
+  "desc": "Robes the pale gold and blue of first light. Earned at hero level 5.",
+  "level": 5
+ },
+ "hruna_exalted": {
+  "hero": "hruna",
+  "name": "Exalted Hruna",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "snix_veteran": {
+  "hero": "snix",
+  "name": "Bloodshadow Snix",
+  "desc": "Leathers dyed the red of old blood. Earned at hero level 5.",
+  "level": 5
+ },
+ "snix_exalted": {
+  "hero": "snix",
+  "name": "Exalted Snix",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "vaelith_veteran": {
+  "hero": "vaelith",
+  "name": "Bloodshadow Vaelith",
+  "desc": "Leathers dyed the red of old blood. Earned at hero level 5.",
+  "level": 5
+ },
+ "vaelith_exalted": {
+  "hero": "vaelith",
+  "name": "Exalted Vaelith",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "brannoc_veteran": {
+  "hero": "brannoc",
+  "name": "Ironclad Brannoc",
+  "desc": "Blued steel and sea-blue cloth from a hundred campaigns. Earned at hero level 5.",
+  "level": 5
+ },
+ "brannoc_exalted": {
+  "hero": "brannoc",
+  "name": "Exalted Brannoc",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "tavra_veteran": {
+  "hero": "tavra",
+  "name": "Crusader Tavra",
+  "desc": "Crimson tabard and crimson-enamelled plate. Earned at hero level 5.",
+  "level": 5
+ },
+ "tavra_exalted": {
+  "hero": "tavra",
+  "name": "Exalted Tavra",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "zizzik_veteran": {
+  "hero": "zizzik",
+  "name": "Spellweaver Zizzik",
+  "desc": "Robes of deep arcane teal. Earned at hero level 5.",
+  "level": 5
+ },
+ "zizzik_exalted": {
+  "hero": "zizzik",
+  "name": "Exalted Zizzik",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "seraphine_veteran": {
+  "hero": "seraphine",
+  "name": "Dawnlight Seraphine",
+  "desc": "Robes the pale gold and blue of first light. Earned at hero level 5.",
+  "level": 5
+ },
+ "seraphine_exalted": {
+  "hero": "seraphine",
+  "name": "Exalted Seraphine",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "korga_veteran": {
+  "hero": "korga",
+  "name": "Wildwood Korga",
+  "desc": "Forest-green leathers for the deep woods. Earned at hero level 5.",
+  "level": 5
+ },
+ "korga_exalted": {
+  "hero": "korga",
+  "name": "Exalted Korga",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "fenna_veteran": {
+  "hero": "fenna",
+  "name": "Autumn Fenna",
+  "desc": "Russet and gold, like the grove in its last warm week. Earned at hero level 5.",
+  "level": 5
+ },
+ "fenna_exalted": {
+  "hero": "fenna",
+  "name": "Exalted Fenna",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "murgo_veteran": {
+  "hero": "murgo",
+  "name": "Autumn Murgo",
+  "desc": "Russet and gold, like the grove in its last warm week. Earned at hero level 5.",
+  "level": 5
+ },
+ "murgo_exalted": {
+  "hero": "murgo",
+  "name": "Exalted Murgo",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "briar_veteran": {
+  "hero": "briar",
+  "name": "Autumn Briar",
+  "desc": "Russet and gold, like the grove in its last warm week. Earned at hero level 5.",
+  "level": 5
+ },
+ "briar_exalted": {
+  "hero": "briar",
+  "name": "Exalted Briar",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "morvane_veteran": {
+  "hero": "morvane",
+  "name": "Bloodpact Morvane",
+  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "level": 5
+ },
+ "morvane_exalted": {
+  "hero": "morvane",
+  "name": "Exalted Morvane",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "grizzik_veteran": {
+  "hero": "grizzik",
+  "name": "Bloodpact Grizzik",
+  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "level": 5
+ },
+ "grizzik_exalted": {
+  "hero": "grizzik",
+  "name": "Exalted Grizzik",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "xalthera_veteran": {
+  "hero": "xalthera",
+  "name": "Bloodpact Xal'thera",
+  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "level": 5
+ },
+ "xalthera_exalted": {
+  "hero": "xalthera",
+  "name": "Exalted Xal'thera",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "torvak_veteran": {
+  "hero": "torvak",
+  "name": "Earthcaller Torvak",
+  "desc": "Deep ochre and stone, with magma in the runes. Earned at hero level 5.",
+  "level": 5
+ },
+ "torvak_exalted": {
+  "hero": "torvak",
+  "name": "Exalted Torvak",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "bryn_veteran": {
+  "hero": "bryn",
+  "name": "Earthcaller Bryn",
+  "desc": "Deep ochre and stone, with magma in the runes. Earned at hero level 5.",
+  "level": 5
+ },
+ "bryn_exalted": {
+  "hero": "bryn",
+  "name": "Exalted Bryn",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "kaelo_veteran": {
+  "hero": "kaelo",
+  "name": "Earthcaller Kaelo",
+  "desc": "Deep ochre and stone, with magma in the runes. Earned at hero level 5.",
+  "level": 5
+ },
+ "kaelo_exalted": {
+  "hero": "kaelo",
+  "name": "Exalted Kaelo",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "kessa_veteran": {
+  "hero": "kessa",
+  "name": "Snowstalker Kessa",
+  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "level": 5
+ },
+ "kessa_exalted": {
+  "hero": "kessa",
+  "name": "Exalted Kessa",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "drogg_veteran": {
+  "hero": "drogg",
+  "name": "Snowstalker Drogg",
+  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "level": 5
+ },
+ "drogg_exalted": {
+  "hero": "drogg",
+  "name": "Exalted Drogg",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "sylvi_veteran": {
+  "hero": "sylvi",
+  "name": "Snowstalker Sylvi",
+  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "level": 5
+ },
+ "sylvi_exalted": {
+  "hero": "sylvi",
+  "name": "Exalted Sylvi",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "hagra_veteran": {
+  "hero": "hagra",
+  "name": "Bonewhite Hagra",
+  "desc": "Bleached bone robes and a sickly violet light. Earned at hero level 5.",
+  "level": 5
+ },
+ "hagra_exalted": {
+  "hero": "hagra",
+  "name": "Exalted Hagra",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "gub_veteran": {
+  "hero": "gub",
+  "name": "Bonewhite Gub",
+  "desc": "Bleached bone robes and a sickly violet light. Earned at hero level 5.",
+  "level": 5
+ },
+ "gub_exalted": {
+  "hero": "gub",
+  "name": "Exalted Gub",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "morwen_veteran": {
+  "hero": "morwen",
+  "name": "Bonewhite Morwen",
+  "desc": "Bleached bone robes and a sickly violet light. Earned at hero level 5.",
+  "level": 5
+ },
+ "morwen_exalted": {
+  "hero": "morwen",
+  "name": "Exalted Morwen",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "pell_veteran": {
+  "hero": "pell",
+  "name": "Midnight Pell",
+  "desc": "Midnight-blue silks with silver stars stitched in. Earned at hero level 5.",
+  "level": 5
+ },
+ "pell_exalted": {
+  "hero": "pell",
+  "name": "Exalted Pell",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "brokka_veteran": {
+  "hero": "brokka",
+  "name": "Midnight Brokka",
+  "desc": "Midnight-blue silks with silver stars stitched in. Earned at hero level 5.",
+  "level": 5
+ },
+ "brokka_exalted": {
+  "hero": "brokka",
+  "name": "Exalted Brokka",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "lirael_veteran": {
+  "hero": "lirael",
+  "name": "Midnight Lirael",
+  "desc": "Midnight-blue silks with silver stars stitched in. Earned at hero level 5.",
+  "level": 5
+ },
+ "lirael_exalted": {
+  "hero": "lirael",
+  "name": "Exalted Lirael",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "dawnarchon_veteran": {
+  "hero": "dawnarchon",
+  "name": "Crusader Archon",
+  "desc": "Crimson tabard and crimson-enamelled plate. Earned at hero level 5.",
+  "level": 5
+ },
+ "dawnarchon_exalted": {
+  "hero": "dawnarchon",
+  "name": "Exalted Archon",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "redwarlord_veteran": {
+  "hero": "redwarlord",
+  "name": "Ironclad Warlord",
+  "desc": "Blued steel and sea-blue cloth from a hundred campaigns. Earned at hero level 5.",
+  "level": 5
+ },
+ "redwarlord_exalted": {
+  "hero": "redwarlord",
+  "name": "Exalted Warlord",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ },
+ "tempestavatar_veteran": {
+  "hero": "tempestavatar",
+  "name": "Spellweaver Avatar",
+  "desc": "Robes of deep arcane teal. Earned at hero level 5.",
+  "level": 5
+ },
+ "tempestavatar_exalted": {
+  "hero": "tempestavatar",
+  "name": "Exalted Avatar",
+  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "level": 10
+ }
+}
