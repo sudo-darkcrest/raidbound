@@ -1752,6 +1752,35 @@ b.ptitle { font-style: normal; }
 .colfilters .colcount { margin-left: auto; color: var(--gilt-hi); font-family: var(--f-sc); }
 .nomatch { grid-column: 1 / -1; padding: 1.5rem; text-align: center; }
 
+/* Dec 13, 2026: tiles sit in the middle of the page. These used to be CSS grids, which pin a short last row to the left;
+   as wrapping flex rows a new row starts in the centre. Each tile keeps the width it had as a grid column (--tw). */
+.pool, .cosgrid, .shopgrid, .craftgrid, .skingrid, .mheroes, .hlvlgrid, .lvltrack, .skinopts, .raids, .heropick, .seats,
+.dcards, .dseats, .setfilters, .bpicks, .tpicks, .bstages, .achgrid, .deckgrid, .rules .credlist {
+  display: flex !important; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
+:is(.pool, .cosgrid, .shopgrid, .craftgrid, .skingrid, .mheroes, .hlvlgrid, .lvltrack, .skinopts, .raids, .heropick, .seats,
+.dcards, .dseats, .setfilters, .bpicks, .tpicks, .bstages, .achgrid, .deckgrid, .rules .credlist) > * {
+  flex: 0 0 var(--tw); width: var(--tw); max-width: 100%; min-width: 0; box-sizing: border-box; }
+:is(.pool, .cosgrid, .dcards) > :is(.coldiv, .nomatch, .acctbox) { flex-basis: 100%; width: 100%; }
+/* a tile's width as one of n equal columns, like the old grid: --n columns with gap --g */
+.raids { --n: 3; --g: 1.2rem; } .heropick { --n: 4; --g: .4rem; } .dseat .heropick { --n: 4; } .dcards { --n: var(--dcols, 3); --g: 1rem; }
+.setfilters { --n: 4; --g: .45rem; } .mheroes { --n: 3; --g: .9rem; }
+:is(.raids, .heropick, .dcards, .setfilters, .mheroes) { --tw: calc((100% - (var(--n) - 1) * var(--g)) / var(--n)); }
+@media (min-width: 1100px) { .setfilters { --n: 6; } }
+@media (min-width: 1700px) { .setfilters { --n: 12; } }
+.pool { --tw: 160px; } .pool.colpool { --tw: 162.5px; } .cosgrid.g-back { --tw: 159.5px; } .cosgrid.g-board { --tw: 291.5px; } .cosgrid.g-pet { --tw: 189px; }
+.cosgrid.lootgrid { --tw: 300px; } .shopgrid { --tw: 237.5px; } .craftgrid { --tw: 159.5px; } .skingrid { --tw: 230px; } .hlvlgrid { --tw: 94.5px; }
+.lvltrack { --tw: 236.5px; } .skinopts { --tw: 233.5px; } .seats { --tw: 291.5px; } .dseats { --tw: 396.5px; } .bpicks, .tpicks { --tw: 165px; }
+.bstages { --tw: 396.5px; } .achgrid { --tw: 297.5px; } .deckgrid { --tw: 602px; } .rules .credlist { --tw: 290px; }
+@media (max-width: 1100px) { .raids, .dcards { --n: 2; } .mheroes { --n: 2; } }
+@media (max-width: 900px) { .dcards { --n: 2; } }
+@media (max-width: 760px), (max-height: 500px) {
+  .raids, .dcards, .mheroes { --n: 1; } .setfilters { --n: 3; --g: .35rem; }
+  :is(.pool, .pool.colpool, .cosgrid.g-back, .cosgrid.g-pet, .shopgrid, .craftgrid, .skingrid, .bpicks, .tpicks) { --tw: calc((100% - var(--g2, .8rem)) / 2); }
+  .pool { --g2: .5rem; } .cosgrid, .shopgrid, .craftgrid, .skingrid { --g2: 1rem; } .bpicks, .tpicks { --g2: .6rem; }
+  :is(.cosgrid.g-board, .cosgrid.lootgrid, .lvltrack, .skinopts, .seats, .dseats, .bstages, .achgrid, .deckgrid, .rules .credlist) { --tw: 100%; }
+  .hlvlgrid { --tw: calc((100% - 3 * .45rem) / 4); }
+}
+
 </style>
 </head>
 <body>
