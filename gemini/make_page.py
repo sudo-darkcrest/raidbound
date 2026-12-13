@@ -82,7 +82,7 @@ for sid, sk in lvl_skins.items():
 for h in HEROES:
     items.append(dict(sec="Ascended heroes (attach that hero's picture)", file='asc_' + h + '.png', refs='hero_' + h, title=names[h] + ' (Ascended)', have=('asc_' + h) in in_game,
                       prompt='Repaint the attached character as an ascended, empowered version of themselves: the same character, face and pose, now wearing grander ornate armour or robes with gold filigree, surrounded by a radiant glowing aura and light rays, floating sparkles, epic and heroic. Keep the same painted fantasy card-art style.' + SUFFIX))
-SC_EDITS = set(json.load(open(root / 'gemini/art_tiers.json')).get('9_credit_edit', []))
+_t = json.load(open(root / 'gemini/art_tiers.json')); SC_EDITS = set(_t.get('9_credit_edit', []) + _t.get('2_credit_edit', []))
 for h, (nm, desc) in ASC_PATHS.items():
     items.append(dict(sec=ASC_SEC, file='asc_' + h + '.png', refs='style', refimg='ref_' + h, title=nm + ' (Ascended)' + (' · now a SpriteCook edit' if 'asc_' + h in SC_EDITS else ''), have=('asc_' + h) in in_game and 'asc_' + h not in SC_EDITS,
                       refnote='your own painting of this hero (shown here) first, plus the 4 style pictures',
