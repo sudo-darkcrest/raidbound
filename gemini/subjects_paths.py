@@ -39,7 +39,7 @@ P = {
 'dr_starsurge': (DR, 'an elf druid with both hands raised calling down a shower of glowing star-meteors from a purple night sky onto a battlefield below'),
 'dr_rejuvenate': (DR, 'green healing light and swirling leaves wrapping around a wounded warrior who kneels in a forest, small flowers blooming on the ground around him'),
 'dr_roots': (DR, 'thick living tree roots bursting out of the ground and wrapping tightly around the legs and body of a snarling goblin raider (two arms, two legs) in a forest, holding him in place'),
-'dr_barkskin': (DR, 'an orc druid standing firm as his skin turns to tough tree bark, a goblin\'s dagger blade snapping against his bark-covered forearm, forest background'),
+'dr_barkskin': (DR, 'an orc druid standing firm on the left as his skin turns to tough tree bark, raising his bark-covered left forearm to block; on the right a small goblin seen side-on stabs at that forearm with a dagger held in his right hand, the blade snapping in two, while the goblin\'s left arm is flung back behind him for balance (the goblin has exactly two arms: one holding the dagger, one flung back), forest background'),
 'dr_callwild': (DR, 'a large grey-brown forest wolf with glowing green eyes leaping out from between the trees, green leaves swirling around it, a druid\'s raised hand at the edge of the picture'),
 'dr_tranquility': (DR, 'an elf druid kneeling in prayer at the centre of a forest clearing while a wide circle of soft green light and falling flower petals spreads over several resting wounded adventurers'),
 'dr_oldgrovestaff': (DR, 'a tall druid staff of twisted living wood, its top curling around a glowing green seed-shaped crystal with small leaves growing from it, standing upright in a mossy forest clearing'),
