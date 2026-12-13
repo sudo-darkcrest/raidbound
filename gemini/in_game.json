@@ -756,5 +756,12 @@
  "ba_drummer",
  "ba_minstrel",
  "pathguide",
- "pack_paths"
+ "pack_paths",
+ "ne_corpseburst",
+ "ne_scythe",
+ "ne_bonearmor",
+ "ne_unholy",
+ "ne_soulrend",
+ "ne_armydead",
+ "ne_bonespear"
 ]
