@@ -796,5 +796,15 @@
  "hu_callwild",
  "hu_killcmd",
  "hu_krogg",
- "hu_tamer"
+ "hu_tamer",
+ "dr_bearform",
+ "dr_callwild",
+ "dr_catform",
+ "dr_tranquility",
+ "sh_bloodlust",
+ "sh_totemcall",
+ "wl_darkpact",
+ "wl_drainlife",
+ "wl_summonimps",
+ "wl_terror"
 ]

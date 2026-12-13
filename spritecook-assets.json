@@ -805,5 +805,15 @@
  "wl_doomguard": "73cbdd1e-2b19-413b-a423-fa1eef9e1b28",
  "ne_deathcoil": "2016fa5c-6c95-4726-a64d-4eafe3bdc0df",
  "hu_barbed": "68526c55-2f2d-4a2a-bd42-2a10e4eed18f",
- "wl_lifetap": "19ca0560-0de1-4f91-a298-ed0555409f0f"
+ "wl_lifetap": "19ca0560-0de1-4f91-a298-ed0555409f0f",
+ "dr_bearform": "dd43b370-b26e-4cc4-86a3-8fa163f42e3e",
+ "wl_darkpact": "8ad31a54-9d9b-492e-8c1e-b4e2ff251027",
+ "wl_drainlife": "25ea59d5-7d7d-45a7-95d3-452e7146b926",
+ "dr_callwild": "666ec4b3-3811-4727-a150-51343842cccb",
+ "dr_catform": "e0709b61-8810-4308-a3b4-bd8b0cb669ff",
+ "wl_summonimps": "a002f732-1d83-41c9-a892-2fa01f31757d",
+ "dr_tranquility": "c7ddf39a-954b-41e8-bafc-146f4d447850",
+ "wl_terror": "4649ca45-0773-4035-9a7c-3ad80fd4dcb9",
+ "sh_totemcall": "8febf800-2517-4f30-8849-db795b1e38bd",
+ "sh_bloodlust": "ae646c02-98d4-425f-9467-2a2b8a26614b"
 }

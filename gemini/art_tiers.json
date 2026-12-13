@@ -66,7 +66,18 @@
   "wl_shadowward",
   "wl_soulfire"
  ],
- "8_credit": [],
+ "8_credit": [
+  "dr_bearform",
+  "dr_callwild",
+  "dr_catform",
+  "dr_tranquility",
+  "sh_bloodlust",
+  "sh_totemcall",
+  "wl_darkpact",
+  "wl_drainlife",
+  "wl_summonimps",
+  "wl_terror"
+ ],
  "8_credit_after_portrait": [],
  "gemini_page": [],
  "replace_later": {}
