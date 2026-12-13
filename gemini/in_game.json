@@ -788,5 +788,13 @@
  "wl_lifetap",
  "wl_shadowbolt",
  "wl_shadowward",
- "wl_soulfire"
+ "wl_soulfire",
+ "ne_raisedead",
+ "ne_ghorvax",
+ "hu_bestialwrath",
+ "hu_mendpet",
+ "hu_callwild",
+ "hu_killcmd",
+ "hu_krogg",
+ "hu_tamer"
 ]
