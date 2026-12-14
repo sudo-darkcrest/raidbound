@@ -29,11 +29,12 @@ def main(args):
     pairs = []
     for a in args:
         p = pathlib.Path(a)
-        if p.is_dir(): pairs += [(f.stem, f) for f in sorted(p.iterdir()) if f.stem in SKINS]
+        if p.is_dir(): pairs += [(f.stem, f) for f in sorted(p.iterdir()) if f.stem in SKINS or f.stem.endswith(('_veteran', '_exalted'))]
         else: sid, _, path = a.partition('='); pairs.append((sid, pathlib.Path(path)))
     for sid, path in pairs:
-        if sid not in SKINS: print('unknown skin', sid); continue
-        hero = SKINS[sid]['hero']
+        lvl = sid.rsplit('_', 1)[-1] in ('veteran', 'exalted')  # level skins live in src/levels.js, not skins.json
+        if sid not in SKINS and not lvl: print('unknown skin', sid); continue
+        hero = SKINS[sid]['hero'] if sid in SKINS else sid.rsplit('_', 1)[0]
         src = Image.open(path).convert('RGB')
         art = {'dawnarchon': 'archon', 'redwarlord': 'warlord', 'tempestavatar': 'tempest'}.get(hero, hero)  # the gold-bought heroes' paintings have older names
         card, x0, score = best_crop(src, Image.open(gen / f'{art}.webp').convert('RGB'))

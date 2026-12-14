@@ -58,7 +58,7 @@ if __name__ == '__main__':
         for hid in HEROES:
             cfg = dict(allcloth=VET[CLS[hid]], green=hid in GREEN, fig=FIG.get(hid, (0.5, 0.55, 0.36, 0.62))); cfg.update(VFIX.get(hid, {}))
             im = _skin(gen / f'{SRC.get(hid, hid)}.webp', cfg)
-            p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
+            p = gen / f'skin_{hid}_veteran.webp'; (print('painted, kept', p.name) if (here / 'painted' / (p.stem[5:] + '.webp')).exists() else (im.save(p, 'WEBP', quality=80, method=6), print(p.name)))
         raise SystemExit
     if 'new' in sys.argv:  # Dec 13: new heroes' Veteran looks use make_skins' outlines (PFIG), red-hair and orc-green rules
         import make_skins as _ms
@@ -69,11 +69,11 @@ if __name__ == '__main__':
             if hid == 'xalthera': cfg.update(metal='teal', metalSat=0.5, metalV=0.3)
             if hid == 'kaelo': cfg.update(vmax=0.62, onlyhue=(0.55, 0.88))
             im = _ms.skin(gen / f'{hid}.webp', cfg)
-            p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
+            p = gen / f'skin_{hid}_veteran.webp'; (print('painted, kept', p.name) if (here / 'painted' / (p.stem[5:] + '.webp')).exists() else (im.save(p, 'WEBP', quality=80, method=6), print(p.name)))
     for hid in (HEROES if 'oldvet' in sys.argv else []):
         im = veteran(gen / f'{SRC.get(hid, hid)}.webp', FIG.get(hid, (0.5, 0.55, 0.36, 0.62)), CLS[hid], hid in GREEN)
-        p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
+        p = gen / f'skin_{hid}_veteran.webp'; (print('painted, kept', p.name) if (here / 'painted' / (p.stem[5:] + '.webp')).exists() else (im.save(p, 'WEBP', quality=80, method=6), print(p.name)))
     if 'oldvet' in sys.argv: raise SystemExit
     for hid in HEROES:
         im = exalt(gen / f"{SRC.get(hid, hid)}.webp", FIG.get(hid, (0.5, 0.55, 0.36, 0.62)), hid in GREEN)
-        p = gen / f'skin_{hid}_exalted.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
+        p = gen / f'skin_{hid}_exalted.webp'; (print('painted, kept', p.name) if (here / 'painted' / (p.stem[5:] + '.webp')).exists() else (im.save(p, 'WEBP', quality=80, method=6), print(p.name)))
