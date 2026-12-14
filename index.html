@@ -9201,6 +9201,9 @@ globalThis.RB.WEB_BUILD = true;
     skeleton: { id: 'skeleton', name: 'Skeleton', type: 'ally', atk: 2, hp: 2, race: 'Undead' },
     bonegolemtk: { id: 'bonegolemtk', name: 'Bone Golem', type: 'ally', atk: 4, hp: 6, kw: ['protector'], race: 'Undead' },
   });
+  // each token shows the painting of the card that makes it (Dec 13: they had none, so the picture was broken)
+  { const TART = { imp: 'imp', skeleton: 'skeleton', voidspawn: 'wl_voidwalker', searingtotem: 'sh_searing', healingtotem: 'sh_healstream', stonetotem: 'sh_stoneclaw', windtotem: 'sh_windfury', spiritwolf: 'sh_feralspirit', ancestorwolf: 'sh_feralspirit', huntcat: 'hu_lion', boar: 'boar_t', bonegolemtk: 'ne_bonegolem' };
+    for (const [k, img] of Object.entries(TART)) if (TK[k] && !TK[k].art) TK[k].art = { img }; }
   const basicTotems = ['searingtotem', 'healingtotem', 'stonetotem', 'windtotem'];
 
   /* ---------------- cards ---------------- */
