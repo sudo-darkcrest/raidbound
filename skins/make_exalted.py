@@ -30,8 +30,8 @@ def exalt(src, fig, green=False):
     arr = np.asarray(im).astype(float) / 255; arr = arr + halo[..., None] * np.array([1.0, 0.92, 0.6]) * (1 - arr)
     return Image.fromarray((np.clip(arr, 0, 1) * 255).astype('uint8'))
 # level 5 "Veteran" looks for the six new classes: the clothes take the class's new colour
-VET = {'paladin': (0.99, 1.1, 0.85), 'warrior': (0.6, 0.7, 0.85), 'ranger': (0.33, 0.9, 0.85), 'mage': (0.48, 1.0, 0.9), 'priest': (0.13, 0.6, 1.25), 'rogue': (0.97, 0.9, 0.6),
-       'druid': (0.06, 1.0, 1.0), 'warlock': (0.99, 1.1, 0.95), 'shaman': (0.08, 0.9, 1.05), 'hunter': (0.6, 0.12, 1.35), 'necromancer': (0.75, 0.25, 1.3), 'bard': (0.63, 1.0, 0.85)}
+VET = {'paladin': (0.99, 1.1, 0.85), 'warrior': (0.6, 0.7, 0.85), 'ranger': (0.33, 0.9, 0.85), 'mage': (0.48, 1.0, 0.9), 'priest': (0.13, 0.6, 1.25), 'rogue': (0.4, 1.0, 0.7),
+       'druid': (0.06, 1.0, 1.0), 'warlock': (0.5, 1.0, 0.9), 'shaman': (0.08, 0.9, 1.05), 'hunter': (0.62, 1.0, 0.75), 'necromancer': (0.75, 0.25, 1.3), 'bard': (0.63, 1.0, 0.85)}
 CLS = {'fenna': 'druid', 'murgo': 'druid', 'briar': 'druid', 'morvane': 'warlock', 'grizzik': 'warlock', 'xalthera': 'warlock', 'torvak': 'shaman', 'bryn': 'shaman', 'kaelo': 'shaman',
        'aldric': 'paladin', 'tavra': 'paladin', 'dawnarchon': 'paladin', 'grukka': 'warrior', 'brannoc': 'warrior', 'redwarlord': 'warrior', 'thorgrim': 'ranger', 'korga': 'ranger',
        'lyssara': 'mage', 'zizzik': 'mage', 'tempestavatar': 'mage', 'hruna': 'priest', 'seraphine': 'priest', 'snix': 'rogue', 'vaelith': 'rogue',
@@ -54,13 +54,23 @@ if __name__ == '__main__':
         VFIX = {'thorgrim': dict(fig=(0.44, 0.5, 0.17, 0.4), vmax=0.6), 'grukka': dict(fig=(0.45, 0.55, 0.2, 0.45), vmax=0.55),
                 'vaelith': dict(vmax=0.6),
                 'korga': dict(fig=(0.47, 0.42, 0.12, 0.36), vmax=0.5, onlyhue=(0.96, 0.09)), 'dawnarchon': dict(fig=(0.49, 0.44, 0.09, 0.3), vmax=0.75, metal='crimson', metalSat=0.42),
-                'redwarlord': dict(metal='steelblue', metalV=0.04, metalSat=0.38, fig=(0.58, 0.5, 0.3, 0.66)), 'seraphine': dict(metal='dawn', metalSat=0.5, metalV=0.3, fig=(0.47, 0.58, 0.17, 0.52)), 'snix': dict(fig=(0.43, 0.6, 0.17, 0.34), vmax=0.75, onlyhue=(0.0, 0.13), allcloth=(0.985, 1.7, 0.85))}
+                'redwarlord': dict(metal='steelblue', metalV=0.04, metalSat=0.38, fig=(0.58, 0.5, 0.3, 0.66)), 'seraphine': dict(metal='dawn', metalSat=0.5, metalV=0.3, fig=(0.47, 0.58, 0.17, 0.52)), 'snix': dict(fig=(0.43, 0.6, 0.17, 0.34), vmax=0.75, onlyhue=(0.0, 0.13), allcloth=(0.4, 1.5, 0.7))}
         for hid in HEROES:
             cfg = dict(allcloth=VET[CLS[hid]], green=hid in GREEN, fig=FIG.get(hid, (0.5, 0.55, 0.36, 0.62))); cfg.update(VFIX.get(hid, {}))
             im = _skin(gen / f'{SRC.get(hid, hid)}.webp', cfg)
             p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
         raise SystemExit
-    for hid in (NEW if 'new' in sys.argv else HEROES if 'oldvet' in sys.argv else []):
+    if 'new' in sys.argv:  # Dec 13: new heroes' Veteran looks use make_skins' outlines (PFIG), red-hair and orc-green rules
+        import make_skins as _ms
+        for hid in NEW:
+            cfg = dict(allcloth=VET[CLS[hid]], green=hid in _ms.GRN, fig=_ms.PFIG[hid])
+            if hid in _ms.RED: cfg['keepred'] = _ms.RED[hid]
+            if hid == 'pell': cfg.pop('allcloth'); cfg['cloth'] = [(0.82, 0.995) + VET['bard']]
+            if hid == 'xalthera': cfg.update(metal='teal', metalSat=0.5, metalV=0.3)
+            if hid == 'kaelo': cfg.update(vmax=0.62, onlyhue=(0.55, 0.88))
+            im = _ms.skin(gen / f'{hid}.webp', cfg)
+            p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
+    for hid in (HEROES if 'oldvet' in sys.argv else []):
         im = veteran(gen / f'{SRC.get(hid, hid)}.webp', FIG.get(hid, (0.5, 0.55, 0.36, 0.62)), CLS[hid], hid in GREEN)
         p = gen / f'skin_{hid}_veteran.webp'; im.save(p, 'WEBP', quality=80, method=6); print(p.name)
     if 'oldvet' in sys.argv: raise SystemExit

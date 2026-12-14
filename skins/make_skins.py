@@ -51,6 +51,8 @@ def metal_recolor(h, s, v, kind):
         nv = np.clip(0.08 + v * 0.72, 0, 1); nh = np.full_like(h, 0.99); ns = 0.72 - np.clip((v - 0.9) / 0.1, 0, 1) * 0.3
     elif kind == 'steelblue':  # Dec 13: blued steel
         nv = np.clip(0.14 + v * 0.95, 0, 1); nh = np.full_like(h, 0.6); ns = np.full_like(s, 0.4)
+    elif kind == 'teal':  # Dec 13: cold soul-teal (black or white robes)
+        nv = np.clip(0.1 + v * 0.95, 0, 1); nh = np.full_like(h, 0.5); ns = np.full_like(s, 0.55)
     elif kind == 'dawn':  # Dec 13: pale dawn gold and blue (white robes)
         nv = np.clip(0.2 + v * 0.85, 0, 1); nh = np.where(v > 0.7, 0.12, 0.58); ns = np.full_like(s, 0.28)
     else:  # frost
@@ -113,10 +115,10 @@ SKINS.update({
     'brannoc_shadow': dict(hero='brannoc', name='Brannoc Ironshadow', desc='Blackened steel and a tabard of deep violet.', metal='shadow', cloth=[(0.55, 0.72, 0.77, 1.0, 0.7)], fig=(0.5, 0.55, 0.3, 0.62)),
     'tavra_frost': dict(hero='tavra', name='Silverhorn Tavra', desc='Her golden plate turned to winter silver.', cloth=[(0.06, 0.16, 0.57, 0.2, 1.15)], fig=(0.4, 0.55, 0.24, 0.6)),
     'korga_shadow': dict(hero='korga', name='Korga Nightfang', desc='Black leathers for hunting under the moon.', allcloth=(0.74, 0.35, 0.5), green=True, onlyhue=(0.96, 0.09), vmax=0.5, fig=(0.47, 0.42, 0.12, 0.36)),
-    'zizzik_jade': dict(hero='zizzik', name='Jadeweave Zizzik', desc='His singed orange robe swapped for jade green.', cloth=[(0.03, 0.12, 0.40, 0.9, 0.8)], fig=(0.5, 0.6, 0.3, 0.6)),
-    'seraphine_gilded': dict(hero='seraphine', name='Seraphine of the Dawn', desc='Robes and charms gilded like the first light of morning.', metal='gilded', metalSat=0.5, metalV=0.3, fig=(0.47, 0.58, 0.17, 0.52)),
+    'zizzik_jade': dict(hero='zizzik', name='Rosefire Zizzik', desc='His singed orange robe dyed rose magenta.', cloth=[(0.03, 0.12, 0.9, 0.9, 0.85)], fig=(0.5, 0.6, 0.3, 0.6)),
+    'seraphine_gilded': dict(hero='seraphine', name='Seraphine of the Red Vigil', desc='Robes and charms dyed the deep red of a vigil flame.', metal='crimson', metalSat=0.5, metalV=0.3, fig=(0.47, 0.58, 0.17, 0.52)),
     'dawnarchon_frost': dict(hero='dawnarchon', src='archon', name='Archon of the Frozen Dawn', desc='Radiant plate and wings turned to pale ice-blue silver.', metal='frost', metalSat=0.42, fig=(0.48, 0.45, 0.46, 0.7)),
-    'redwarlord_frost': dict(hero='redwarlord', src='warlord', name='Warlord of the Pale Moon', desc='Black plate turned to cold moonlit silver.', metal='frost', metalV=0.04, metalSat=0.38, fig=(0.58, 0.5, 0.3, 0.66)),
+    'redwarlord_frost': dict(hero='redwarlord', src='warlord', name='Warlord of the Blood Moon', desc='Black plate enamelled blood red.', metal='crimson', metalV=0.04, metalSat=0.38, fig=(0.58, 0.5, 0.3, 0.66)),
     'tempestavatar_ember': dict(hero='tempestavatar', src='tempest', name='Avatar of the Ember Storm', desc='Its storm burns orange, like a wildfire sky.', cloth=[(0.48, 0.72, 0.06, 1.6, 1.3)], fig=(0.5, 0.52, 0.34, 0.62)),
     'tempestavatar_void': dict(hero='tempestavatar', src='tempest', name='Avatar of the Void Storm', desc='Its storm crackles deep violet, torn from the night.', cloth=[(0.48, 0.72, 0.78, 1.0, 0.85)], fig=(0.5, 0.52, 0.34, 0.62)),
 })
@@ -124,7 +126,7 @@ SKINS.update({
 GRN = {'murgo', 'grizzik', 'torvak', 'drogg', 'hagra', 'gub'}
 PFIG = {'fenna': (0.5, 0.55, 0.22, 0.55), 'murgo': (0.42, 0.56, 0.28, 0.55), 'briar': (0.45, 0.56, 0.24, 0.55), 'morvane': (0.45, 0.6, 0.3, 0.55),
         'grizzik': (0.45, 0.56, 0.22, 0.52), 'xalthera': (0.5, 0.62, 0.3, 0.55), 'torvak': (0.5, 0.58, 0.3, 0.55), 'bryn': (0.45, 0.56, 0.22, 0.55),
-        'kaelo': (0.45, 0.66, 0.2, 0.42), 'kessa': (0.34, 0.56, 0.2, 0.52), 'drogg': (0.42, 0.45, 0.2, 0.4), 'sylvi': (0.45, 0.52, 0.2, 0.48),
+        'kaelo': (0.45, 0.56, 0.22, 0.5), 'kessa': (0.34, 0.56, 0.2, 0.52), 'drogg': (0.42, 0.45, 0.2, 0.4), 'sylvi': (0.45, 0.52, 0.2, 0.48),
         'hagra': (0.48, 0.64, 0.2, 0.46), 'gub': (0.45, 0.68, 0.2, 0.42), 'morwen': (0.5, 0.62, 0.2, 0.55), 'pell': (0.45, 0.62, 0.26, 0.55),
         'brokka': (0.48, 0.58, 0.26, 0.55), 'lirael': (0.45, 0.62, 0.2, 0.55)}
 RED = {'fenna': 0.42, 'bryn': 0.4, 'kessa': 0.35}  # red hair kept above this height
@@ -132,6 +134,7 @@ def _p(hid, key, name, desc, cl, metal=None):
     d = dict(hero=hid, name=name, desc=desc, allcloth=cl, green=hid in GRN, fig=PFIG[hid])
     if hid in RED: d['keepred'] = RED[hid]
     if hid == 'pell': d.pop('allcloth'); d['cloth'] = [(0.82, 0.995) + cl]
+    if hid == 'kaelo': d['vmax'] = 0.62; d['onlyhue'] = (0.55, 0.88)  # robe only: keep the sky and his fur
     if metal: d['metal'] = metal
     SKINS[hid + '_' + key] = d
 for a in [
@@ -151,8 +154,8 @@ for a in [
     ('torvak', 'gilded', 'Goldtusk Torvak', 'Deep red garb and gilded charms.', (0.99, 1.0, 0.85), 'gilded'),
     ('bryn', 'shadow', 'Bryn Coalheart', 'Coal-black garb and blackened mail.', (0.0, 0.2, 0.5), 'shadow'),
     ('bryn', 'storm', 'Bryn Stormbraid', 'Storm-blue garb and silver mail.', (0.6, 0.9, 1.0), 'frost'),
-    ('kaelo', 'gilded', 'Kaelo Sunhide', 'Robes the gold of the plains at sunset.', (0.12, 0.9, 1.15), 'gilded'),
-    ('kaelo', 'violet', 'Kaelo Nightwind', 'Robes the violet of the sky after dusk.', (0.75, 0.8, 0.7), 'shadow'),
+    ('kaelo', 'gilded', 'Kaelo Redwind', 'Robes the deep red of a prairie sunset.', (0.0, 1.7, 1.35)),
+    ('kaelo', 'violet', 'Kaelo Greenwind', 'Robes the green of spring grass on the plains.', (0.36, 1.5, 1.25)),
     ('kessa', 'shadow', 'Kessa Shadowmane', 'Charcoal leathers for hunting by night.', (0.75, 0.3, 0.55), 'shadow'),
     ('kessa', 'gilded', 'Kessa Sunstalker', 'Golden leathers for the savanna hunt.', (0.11, 0.9, 1.15), 'gilded'),
     ('drogg', 'crimson', 'Drogg Bloodhide', 'Blood-red furs and blackened iron.', (0.99, 1.0, 0.8), 'shadow'),
@@ -166,7 +169,7 @@ for a in [
     ('morwen', 'crimson', 'Morwen Bloodmoon', 'A gown of deep blood red.', (0.98, 1.1, 0.85)),
     ('morwen', 'frost', 'Morwen Starlace', 'A gown of silver-blue starlight.', (0.6, 0.3, 1.4), 'frost'),
     ('pell', 'emerald', 'Pell in Emerald', 'A doublet of rich emerald green.', (0.36, 1.0, 0.85)),
-    ('pell', 'sapphire', 'Pell in Sapphire', 'A doublet of royal sapphire blue.', (0.62, 1.0, 0.9)),
+    ('pell', 'sapphire', 'Pell in Amethyst', 'A doublet of rich amethyst purple.', (0.78, 1.0, 0.85)),
     ('brokka', 'shadow', 'Brokka Ashhide', 'Ash-black fur and a blackened harness.', (0.0, 0.2, 0.55), 'shadow'),
     ('brokka', 'gilded', 'Brokka Golddrum', 'A golden harness and gilded drum.', (0.12, 0.9, 1.1), 'gilded'),
     ('lirael', 'rose', 'Lirael Rosesong', 'Robes of soft rose pink.', (0.94, 0.8, 1.05)),

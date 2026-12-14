@@ -124,13 +124,13 @@
    },
    "zizzik_jade": {
     "hero": "zizzik",
-    "name": "Jadeweave Zizzik",
-    "desc": "His singed orange robe swapped for jade green."
+    "name": "Rosefire Zizzik",
+    "desc": "His singed orange robe dyed rose magenta."
    },
    "seraphine_gilded": {
     "hero": "seraphine",
-    "name": "Seraphine of the Dawn",
-    "desc": "Robes and charms gilded like the first light of morning."
+    "name": "Seraphine of the Red Vigil",
+    "desc": "Robes and charms dyed the deep red of a vigil flame."
    },
    "dawnarchon_frost": {
     "hero": "dawnarchon",
@@ -139,8 +139,8 @@
    },
    "redwarlord_frost": {
     "hero": "redwarlord",
-    "name": "Warlord of the Pale Moon",
-    "desc": "Black plate turned to cold moonlit silver."
+    "name": "Warlord of the Blood Moon",
+    "desc": "Black plate enamelled blood red."
    },
    "tempestavatar_ember": {
     "hero": "tempestavatar",
@@ -234,13 +234,13 @@
    },
    "kaelo_gilded": {
     "hero": "kaelo",
-    "name": "Kaelo Sunhide",
-    "desc": "Robes the gold of the plains at sunset."
+    "name": "Kaelo Redwind",
+    "desc": "Robes the deep red of a prairie sunset."
    },
    "kaelo_violet": {
     "hero": "kaelo",
-    "name": "Kaelo Nightwind",
-    "desc": "Robes the violet of the sky after dusk."
+    "name": "Kaelo Greenwind",
+    "desc": "Robes the green of spring grass on the plains."
    },
    "kessa_shadow": {
     "hero": "kessa",
@@ -309,8 +309,8 @@
    },
    "pell_sapphire": {
     "hero": "pell",
-    "name": "Pell in Sapphire",
-    "desc": "A doublet of royal sapphire blue."
+    "name": "Pell in Amethyst",
+    "desc": "A doublet of rich amethyst purple."
    },
    "brokka_shadow": {
     "hero": "brokka",

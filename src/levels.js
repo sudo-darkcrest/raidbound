@@ -19,9 +19,9 @@
   // every hero gets an Exalted look at level 10 (radiant white and gold)
   const VET = {
     druid: { tag: 'Autumn', desc: 'Russet and gold, like the grove in its last warm week.', look: { cloth: '#8a3a12', trim: '#ffcf5a', hoodCol: '#6a2a0e', glowL: '#ffb040', glowR: '#ffb040', wGlow: '#ffb040' }, pal: { sky: '#3a1a0a' }, glow: '#ffb040' },
-    warlock: { tag: 'Bloodpact', desc: 'Crimson robes and a red-burning pact.', look: { cloth: '#5a0a0e', trim: '#ff5a3a', hoodCol: '#3a060a', glowL: '#ff3a2a', glowR: '#ff3a2a', wGlow: '#ff3a2a', eye: '#ff5a3a' }, glow: '#ff3a2a' },
+    warlock: { tag: 'Soulflame', desc: 'Robes of deep teal and a cold soul-blue flame.', look: { cloth: '#0a4a4a', trim: '#5affe8', hoodCol: '#063a3a', glowL: '#3affe0', glowR: '#3affe0', wGlow: '#3affe0', eye: '#ff5a3a' }, glow: '#ff3a2a' },
     shaman: { tag: 'Earthcaller', desc: 'Deep ochre and stone, with magma in the runes.', look: { cloth: '#7a4a1a', trim: '#ffb040', paint: '#ff8a2a', glowL: '#ff8a2a', glowR: '#ff8a2a', wGlow: '#ff8a2a' }, glow: '#ff8a2a' },
-    hunter: { tag: 'Snowstalker', desc: 'White winter furs for the long hunt in the far north.', look: { cloth: '#d8dce8', trim: '#8aa8c8', hoodCol: '#c8ccd8', wGlow: '#bfe8ff' }, pal: { sky: '#1a2a40' }, glow: '#bfe8ff' },
+    hunter: { tag: 'Moonhunt', desc: 'Night-blue leathers for hunting under the moon.', look: { cloth: '#14285a', trim: '#8ab8ff', hoodCol: '#0e1e44', wGlow: '#bfe0ff' }, pal: { sky: '#1a2a40' }, glow: '#bfe8ff' },
     necromancer: { tag: 'Bonewhite', desc: 'Bleached bone robes and a sickly violet light.', look: { cloth: '#d8d0b8', trim: '#b88aff', hoodCol: '#c8c0a8', glowL: '#b88aff', glowR: '#b88aff', wGlow: '#b88aff', eye: '#b88aff' }, glow: '#b88aff' },
     bard: { tag: 'Midnight', desc: 'Midnight-blue silks with silver stars stitched in.', look: { cloth: '#1a2a6a', trim: '#e8e8ff', capeCol: '#0a1030', hatCol: '#14204a' }, pal: { sky: '#0a0a24' }, glow: '#c8d0ff' },
   };
@@ -32,7 +32,7 @@
     ranger: { tag: 'Wildwood', desc: 'Forest-green leathers for the deep woods.' },
     mage: { tag: 'Spellweaver', desc: 'Robes of deep arcane teal.' },
     priest: { tag: 'Dawnlight', desc: 'Robes the pale gold and blue of first light.' },
-    rogue: { tag: 'Bloodshadow', desc: 'Leathers dyed the red of old blood.' },
+    rogue: { tag: 'Venomblade', desc: 'Leathers dyed deep venom green.' },
   });
   const EXALT = { look: { cloth: '#f0e6c8', trim: '#ffe27a', hoodCol: '#e8dcb8', capeCol: '#fff0c0', metal: '#f0d890', glowL: '#fff6c0', glowR: '#fff6c0', wGlow: '#fff6c0', plumeCol: '#fff6e0' }, glow: '#fff0b0' };
   const reskin = (art, sk) => ({ s: art.s, pal: Object.assign({}, art.pal || {}, sk.pal || {}), img: false, L: [['glow', { x: 150, y: 110, r: 120, c: sk.glow, op: 0.4 }], ...art.L.map(L => L[0] === 'fig' ? ['fig', Object.assign({}, L[1], sk.look)] : L)] });

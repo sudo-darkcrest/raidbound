@@ -61,8 +61,8 @@
  },
  "snix_veteran": {
   "hero": "snix",
-  "name": "Bloodshadow Snix",
-  "desc": "Leathers dyed the red of old blood. Earned at hero level 5.",
+  "name": "Venomblade Snix",
+  "desc": "Leathers dyed deep venom green. Earned at hero level 5.",
   "level": 5
  },
  "snix_exalted": {
@@ -73,8 +73,8 @@
  },
  "vaelith_veteran": {
   "hero": "vaelith",
-  "name": "Bloodshadow Vaelith",
-  "desc": "Leathers dyed the red of old blood. Earned at hero level 5.",
+  "name": "Venomblade Vaelith",
+  "desc": "Leathers dyed deep venom green. Earned at hero level 5.",
   "level": 5
  },
  "vaelith_exalted": {
@@ -181,8 +181,8 @@
  },
  "morvane_veteran": {
   "hero": "morvane",
-  "name": "Bloodpact Morvane",
-  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "name": "Soulflame Morvane",
+  "desc": "Robes of deep teal and a cold soul-blue flame. Earned at hero level 5.",
   "level": 5
  },
  "morvane_exalted": {
@@ -193,8 +193,8 @@
  },
  "grizzik_veteran": {
   "hero": "grizzik",
-  "name": "Bloodpact Grizzik",
-  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "name": "Soulflame Grizzik",
+  "desc": "Robes of deep teal and a cold soul-blue flame. Earned at hero level 5.",
   "level": 5
  },
  "grizzik_exalted": {
@@ -205,8 +205,8 @@
  },
  "xalthera_veteran": {
   "hero": "xalthera",
-  "name": "Bloodpact Xal'thera",
-  "desc": "Crimson robes and a red-burning pact. Earned at hero level 5.",
+  "name": "Soulflame Xal'thera",
+  "desc": "Robes of deep teal and a cold soul-blue flame. Earned at hero level 5.",
   "level": 5
  },
  "xalthera_exalted": {
@@ -253,8 +253,8 @@
  },
  "kessa_veteran": {
   "hero": "kessa",
-  "name": "Snowstalker Kessa",
-  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "name": "Moonhunt Kessa",
+  "desc": "Night-blue leathers for hunting under the moon. Earned at hero level 5.",
   "level": 5
  },
  "kessa_exalted": {
@@ -265,8 +265,8 @@
  },
  "drogg_veteran": {
   "hero": "drogg",
-  "name": "Snowstalker Drogg",
-  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "name": "Moonhunt Drogg",
+  "desc": "Night-blue leathers for hunting under the moon. Earned at hero level 5.",
   "level": 5
  },
  "drogg_exalted": {
@@ -277,8 +277,8 @@
  },
  "sylvi_veteran": {
   "hero": "sylvi",
-  "name": "Snowstalker Sylvi",
-  "desc": "White winter furs for the long hunt in the far north. Earned at hero level 5.",
+  "name": "Moonhunt Sylvi",
+  "desc": "Night-blue leathers for hunting under the moon. Earned at hero level 5.",
   "level": 5
  },
  "sylvi_exalted": {
