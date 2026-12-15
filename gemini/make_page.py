@@ -71,6 +71,16 @@ for sid, sk in skins.items():
         pr = SAME.format(who=hname(h)) + 'Change only their clothing, armour, trim and accessories: ' + sk['desc'] + ' ' + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX
     items.append(dict(sec=SKIN_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'], have=('skin_' + sid) in in_game,
                       refnote="your own painting of this hero (shown here)" + ('' if ('skin_' + sid) in in_game else '; the game shows a recolour of it for now'), prompt=pr))
+# Dec 15: detailed prompts for every skin that is still a recolour or a SpriteCook edit (gemini/skin_prompts.py)
+import skin_prompts as SP, os as _os
+_tt = json.load(open(root / 'gemini/art_tiers.json')); _SC = set(x for k in ('2_credit_edit', '9_credit_edit') for x in _tt.get(k, []))
+def mine(sid): return _os.path.exists(root / f'skins/painted/{sid}.webp') and ('skin_' + sid) not in _SC  # the user's own painting
+for it in items:
+    if it.get('sec') != SKIN_SEC: continue
+    sid = it['file'][5:-4]
+    if mine(sid): continue
+    rp = SP.prompt(sid, skins[sid]['hero'], hinfo.get(skins[sid]['hero'], {}).get('cls'), None, SUFFIX)
+    if rp: it.update(prompt=rp, have=False, refnote='your own painting of this hero (shown here); the game shows ' + ('a SpriteCook edit' if ('skin_' + sid) in _SC else 'a quick recolour') + ' of it for now')
 EXALT_LOOK = ('Turn them into their Exalted form: all their armour and metal becomes radiant polished white-gold, their clothing becomes ivory and cream with rich gold trim and embroidery, '
               'small gold details catch the light, and a soft warm golden halo glows behind them. ')
 for sid, sk in lvl_skins.items():
@@ -78,7 +88,7 @@ for sid, sk in lvl_skins.items():
     look = EXALT_LOOK if lv == 10 else 'Change only their clothing, armour, trim and accessories: ' + sk['desc'].replace(' Earned at hero level 5.', '') + ' '
     items.append(dict(sec=EXA_SEC if lv == 10 else VET_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'] + f' (hero level {lv})', have=('skin_' + sid) in in_game,
                       refnote='your own painting of this hero (shown here); the game shows a recolour of it for now',
-                      prompt=SAME.format(who=hname(h)) + look + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX))
+                      prompt=(None if mine(sid) else SP.prompt(sid, h, hinfo.get(h, {}).get('cls'), 'exalted' if lv == 10 else 'veteran', SUFFIX)) or SAME.format(who=hname(h)) + look + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX))
 for h in HEROES:
     items.append(dict(sec="Ascended heroes (attach that hero's picture)", file='asc_' + h + '.png', refs='hero_' + h, title=names[h] + ' (Ascended)', have=('asc_' + h) in in_game,
                       prompt='Repaint the attached character as an ascended, empowered version of themselves: the same character, face and pose, now wearing grander ornate armour or robes with gold filigree, surrounded by a radiant glowing aura and light rays, floating sparkles, epic and heroic. Keep the same painted fantasy card-art style.' + SUFFIX))
