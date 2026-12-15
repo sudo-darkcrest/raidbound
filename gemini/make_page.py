@@ -65,7 +65,7 @@ SAME = ('Repaint the attached picture of {who} exactly, as an alternate colour v
 def hname(h): return hinfo.get(h, {}).get('name', h)
 for sid, sk in skins.items():
     h = sk['hero']; base = sid.split('_', 1)[1]
-    if ('skin_' + sid) in in_game or base in SKINS_PROMPT and h in HEROES and sid in ('aldric_shadow',):  # painted already: keep the old prompt
+    if base in SKINS_PROMPT and h in HEROES and (('skin_' + sid) in in_game or sid == 'aldric_shadow'):  # the original heroes' first skins: keep the old prompt
         pr = SKINS_PROMPT.get(base, '') + ' Keep the same painted fantasy card-art style.' + SUFFIX
     else:
         pr = SAME.format(who=hname(h)) + 'Change only their clothing, armour, trim and accessories: ' + sk['desc'] + ' ' + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX
