@@ -866,5 +866,12 @@
  "skin_tempestavatar_ember",
  "skin_tempestavatar_void",
  "skin_tempestavatar_veteran",
- "skin_tempestavatar_exalted"
+ "skin_tempestavatar_exalted",
+ "fo_sprite",
+ "fo_coin",
+ "fo_teller",
+ "fo_dice",
+ "fo_twist",
+ "fo_tymbril",
+ "fo_seraveth"
 ]
