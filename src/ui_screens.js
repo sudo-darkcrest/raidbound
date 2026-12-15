@@ -86,10 +86,12 @@
     const raids = Object.values(R).map(r => `<button class="raid ${setup.raid === r.id ? 'sel' : ''}" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="body"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div><p>${esc(r.intro)}</p><ul class="rules">${r.rules.map(x => `<li><b>${esc(x.name)}.</b> ${esc(x.text)}</li>`).join('')}</ul><p style="color:var(--muted)">Treasure: ${r.treasure.map(t => esc(C[t].name)).join(', ')}${(save.wins[r.id] || 0) ? ` · ${U.raidWinsText(r.id)}` : ''}</p>${U.diffBadges(r.id)}</div></button>`).join('');
     const seats = setup.seats.map((s, i) => {
       const h = H[s.hero];
+      const guest = !U.heroOpen(s.hero); if (guest) { s.auto = true; s.custom = false; s.autoD = false; } // #155
+
       const deckOk = !s.custom || (save.decks[s.hero] && save.decks[s.hero].length === RB.DECK_SIZE);
       return `<div class="seat" data-seat="${i}"><header><strong>Hero ${i + 1}</strong>${setup.seats.length > 1 ? `<button class="btn small ghost" data-act="rm" aria-label="Remove hero ${i + 1}">Remove</button>` : ''}</header>
-        <div class="heropick">${Object.values(H).map(x => { const open = U.heroOpen(x.id); return `<button class="${x.id === s.hero ? 'on' : ''} ${open ? '' : 'locked'}" data-hero="${x.id}" title="${esc(open ? x.name : 'Locked: ' + x.unlock.text)}"><img alt="" src="${U.cardArt(x.id)}">${open ? '' : '<i class="lockicon" aria-hidden="true"></i>'}<span>${open ? esc(x.name.replace(/^Ser /, '').split(' ')[0]) + ' · ' + RB.CLASSES[x.cls].name : 'Locked'}</span></button>`; }).join('')}</div>
-        <div class="heroinfo">${heroBlurb(h)}</div>
+        <div class="heropick">${Object.values(H).map(x => { const open = U.heroOpen(x.id); return `<button class="${x.id === s.hero ? 'on' : ''} ${open ? '' : 'locked'}" data-hero="${x.id}" title="${esc(open ? x.name : 'Locked: ' + x.unlock.text)}"><img alt="" src="${U.cardArt(x.id)}">${open ? '' : '<i class="lockicon" aria-hidden="true"></i>'}<span>${open ? esc(x.name.replace(/^Ser /, '').split(' ')[0]) + ' · ' + RB.CLASSES[x.cls].name : i > 0 ? 'Guest · ' + RB.CLASSES[x.cls].name : 'Locked'}</span></button>`; }).join('')}</div>
+        <div class="heroinfo">${heroBlurb(h)}${guest ? `<p class="guestnote"><b>Guest.</b> The AI plays ${esc(h.name)} with their starter deck. To unlock them for yourself: ${esc(h.unlock.text)}.</p>` : ''}</div>
         <div class="opts"><span class="seg"><button class="${!s.custom && !s.autoD ? 'on' : ''}" data-act="starter">Starter deck</button><button class="${s.autoD ? 'on' : ''}" data-act="autodeck" title="Builds the strongest deck for this hero against this raid from the cards you own">Auto deck</button><button class="${s.custom ? 'on' : ''}" data-act="custom">My deck</button></span><button class="btn small" data-act="edit">Edit deck</button></div>${s.autoD ? `<div class="opts" style="color:var(--muted);font-size:.85rem">Auto deck: tuned for ${esc(R[setup.raid].short)} with ${setup.seats.length} hero${setup.seats.length > 1 ? 'es' : ''}. It's rebuilt when you change the raid or party.</div>` : ''}
         <div class="opts">${setup.asBoss ? '<span style="color:var(--muted);font-size:.85rem">The AI plays this hero against you.</span>' : `<label class="toggle"><input type="checkbox" data-act="auto" ${s.auto ? 'checked' : ''}> Let the AI play this hero</label>`}${!deckOk ? `<span class="chip" style="color:#ffb49a">Your deck needs ${RB.DECK_SIZE} cards — the starter deck will be used</span>` : ''}</div></div>`;
     }).join('') + (setup.seats.length < 4 ? `<button class="addseat" data-act="add">+ Add a hero</button>` : '');
@@ -110,17 +112,17 @@
       const df = t.closest('[data-diff]'); if (df) { if (df.dataset.diff === 'mythic' && !U.mythicOpen(setup.raid)) return U.toast(`Mythic is locked. Beat ${R[setup.raid].short} on Heroic first.`); setup.diff = df.dataset.diff; return U.setup(true); }
       const sd = t.closest('[data-side]'); if (sd) { setup.asBoss = sd.dataset.side === 'boss'; return U.setup(true); }
       const seatEl = t.closest('[data-seat]'); const seat = seatEl ? setup.seats[+seatEl.dataset.seat] : null;
-      const hb = t.closest('[data-hero]'); if (hb && seat) { const hx = H[hb.dataset.hero]; if (!U.heroOpen(hx.id)) return U.toast(`${hx.name} is locked. To unlock: ${hx.unlock.text}.`); seat.hero = hb.dataset.hero; return U.setup(true); }
+      const hb = t.closest('[data-hero]'); if (hb && seat) { const hx = H[hb.dataset.hero]; if (!U.heroOpen(hx.id)) { if (+seatEl.dataset.seat === 0) return U.toast(`${hx.name} is locked. To unlock: ${hx.unlock.text}. Add a second hero to bring them along as a guest.`); seat.hero = hx.id; U.toast(`${hx.name} joins as a guest: the AI plays them with their starter deck.`); return U.setup(true); } seat.hero = hb.dataset.hero; return U.setup(true); }
       const a = t.closest('[data-act]'); if (!a) return;
       switch (a.dataset.act) {
         case 'back': return U.title();
-        case 'add': { const used = setup.seats.map(s => s.hero); const next = Object.keys(H).find(h => !used.includes(h) && U.heroOpen(h)) || 'aldric'; setup.seats.push({ hero: next, auto: false, custom: false }); return U.setup(true); }
+        case 'add': { const used = setup.seats.map(s => s.hero); const next = Object.keys(H).find(h => !used.includes(h) && U.heroOpen(h)) || [...(RB.START_HEROES || []), ...Object.keys(H)].find(h => !used.includes(h)) || 'aldric'; setup.seats.push({ hero: next, auto: false, custom: false }); return U.setup(true); }
         case 'rm': setup.seats.splice(+seatEl.dataset.seat, 1); return U.setup(true);
         case 'starter': seat.custom = false; seat.autoD = false; return U.setup(true);
-        case 'autodeck': seat.custom = false; seat.autoD = true; return U.setup(true);
-        case 'custom': seat.custom = true; seat.autoD = false; if (!save.decks[seat.hero]) save.decks[seat.hero] = RB.buildDeck(seat.hero, save.owned, setup.seats.length); U.persist(); return U.setup(true);
-        case 'edit': seat.custom = true; seat.autoD = false; return U.deckbuilder(seat.hero, () => U.setup(true));
-        case 'auto': { seat.auto = a.checked; const nt = $('#setup .ainote'); if (nt) nt.hidden = setup.asBoss || !setup.seats.every(x => x.auto); return; }
+        case 'autodeck': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = false; seat.autoD = true; return U.setup(true);
+        case 'custom': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = true; seat.autoD = false; if (!save.decks[seat.hero]) save.decks[seat.hero] = RB.buildDeck(seat.hero, save.owned, setup.seats.length); U.persist(); return U.setup(true);
+        case 'edit': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = true; seat.autoD = false; return U.deckbuilder(seat.hero, () => U.setup(true));
+        case 'auto': { if (!U.heroOpen(seat.hero)) { a.checked = true; return U.toast(`${H[seat.hero].name} is a guest, so the AI plays them. Unlock them to play them yourself.`); } seat.auto = a.checked; const nt = $('#setup .ainote'); if (nt) nt.hidden = setup.asBoss || !setup.seats.every(x => x.auto); return; }
         case 'go': return U.startRaid();
         case 'weekly': setup.weekly = a.checked; return U.setup(true);
         case 'heroAuto': return;
@@ -159,10 +161,10 @@
     for (const s of setup.seats) autos.push(s.autoD ? await U.autoDeckFor(s.hero, setup.raid, setup.seats.length) : null);
     const party = setup.seats.map((s, i) => {
       const custom = s.custom && save.decks[s.hero] && save.decks[s.hero].length === RB.DECK_SIZE;
-      const ids = autos[i] ? autos[i].slice() : custom ? save.decks[s.hero].slice() : RB.buildDeck(s.hero, save.owned, setup.seats.length);
+      const ids = autos[i] ? autos[i].slice() : custom ? save.decks[s.hero].slice() : RB.buildDeck(s.hero, U.heroOpen(s.hero) ? save.owned : null, setup.seats.length);
       const holoLeft = Object.assign({}, save.holo);
       const deck = ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; });
-      return { hero: s.hero, auto: s.auto, deck, lands: autos[i] ? RB.autoSide(s.hero, setup.raid, save.owned) : custom ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null };
+      return { hero: s.hero, auto: s.auto || !U.heroOpen(s.hero), guest: !U.heroOpen(s.hero), deck, lands: autos[i] ? RB.autoSide(s.hero, setup.raid, save.owned) : custom ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null };
     });
     U.battle({ raid: setup.raid, difficulty: setup.diff, party, bossPlayer: !!setup.asBoss, weekly: U.weeklyFor ? U.weeklyFor(setup) : null, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
   };

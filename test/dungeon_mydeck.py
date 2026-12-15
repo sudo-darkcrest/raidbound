@@ -14,7 +14,7 @@ async def main():
             if x: await x.click()
             # a deck with 7 of your own cards; level 3 allows 6, level 4 allows 9
             await pg.evaluate("""(()=>{const s=RB.UI.save, C=RB.CARDS; const st=RB.buildDeck('aldric',null,1); const own=Object.values(C).filter(d=>!RB.isResCard(d)&&d.type!=='master'&&RB.legalFor('aldric',d)&&!st.includes(d.id)).slice(0,7).map(d=>d.id);
-              own.forEach(id=>s.owned[id]=Math.max(1,s.owned[id]||0)); s.decks.aldric=st.slice(0,33).concat(own); delete s.lands.aldric; s.dxp=RB.DXP_LEVELS[2]; RB.UI.persist();
+              own.forEach(id=>s.owned[id]=Math.max(1,s.owned[id]||0)); s.decks.aldric=st.slice(0,RB.DECK_SIZE-7).concat(own); delete s.lands.aldric; s.dxp=RB.DXP_LEVELS[2]; RB.UI.persist();
               const st2=RB.UI.dungeonState; st2.seats=[{hero:'aldric',auto:false}]; RB.UI.dungeons(); })()""")
             await pg.wait_for_timeout(400)
             info = await pg.evaluate("({lvl:RB.dungeonLevel(RB.UI.save.dxp), extra:RB.dungeonExtra('aldric',RB.UI.save.decks.aldric,RB.defaultLands('aldric'))})"); print(w, info)

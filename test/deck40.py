@@ -1,4 +1,4 @@
-# #151: an old save with 30-card decks is topped up to 40 once, starter cards arrive, and the deck plays.
+# #151 (now 50 cards since Dec 10): an old save with 30-card decks is topped up to RB.DECK_SIZE once, starter cards arrive, and the deck plays.
 import asyncio, sys
 from playwright.async_api import async_playwright
 URL = 'file:///home/claude/raidbound/dist/raidbound.html'
@@ -23,16 +23,16 @@ async def main():
             over: s.decks.aldric.filter((id,i,arr)=>arr.filter(x=>x===id).length>Math.min(RB.maxCopies(RB.CARDS[id]), s.owned[id]||0)).length,
             toast:(document.querySelector('.toast')||{}).textContent||''}})()""")
         print(r)
-        checks = [r['deck'] == 40, r['same'], r['named'] == 40, r['half'] == 12, r['masters'] <= 1, r['v'] == 2, r['sv'] == 2, r['ds'] >= 1, r['fm'] >= 1, r['over'] == 0, '40 cards' in r['toast']]
+        checks = [r['deck'] == 50, r['same'], r['named'] == 50, r['half'] == 12, r['masters'] <= 1, r['v'] == 3, r['sv'] == 3, r['ds'] >= 1, r['fm'] >= 1, r['over'] == 0, '50 cards' in r['toast']]
         print('checks', checks); ok &= all(checks)
         # a second load changes nothing
         await pg.evaluate("RB.UI.save.decks.aldric.pop(); RB.UI.persist()"); await pg.reload(); await pg.wait_for_timeout(1200)
-        n = await pg.evaluate("RB.UI.save.decks.aldric.length"); print('reload keeps edits', n == 39); ok &= n == 39
+        n = await pg.evaluate("RB.UI.save.decks.aldric.length"); print('reload keeps edits', n == 49); ok &= n == 49
         await pg.evaluate("RB.UI.save.decks.aldric.push('footman'); RB.UI.persist(); RB.UI.save.settings.speed=0.15; RB.UI.setup(); 0"); await pg.wait_for_timeout(400)
         await pg.click('#setup .seat [data-act=custom]'); await pg.wait_for_timeout(300)
         await pg.click('#setup [data-act=go]'); await pg.wait_for_timeout(2500)
         t = await pg.evaluate("(()=>{const p=RB.UI.currentGame.g.players[0],C=RB.CARDS; const all=[...p.deck,...p.hand,...p.res.map(r=>r.c)]; return {total:all.length, res:all.filter(c=>RB.isResCard(C[c.id])).length}})()")
-        print('in game', t, errs); ok &= t['total'] == 50 and t['res'] == 10 and not errs
+        print('in game', t, errs); ok &= t['total'] == 60 and t['res'] == 10 and not errs
         await b.close()
     print('RESULT', 'OK' if ok else 'FAIL')
 asyncio.run(main())

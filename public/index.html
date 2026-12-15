@@ -1781,6 +1781,27 @@ b.ptitle { font-style: normal; }
   .hlvlgrid { --tw: calc((100% - 3 * .45rem) / 4); }
 }
 
+/* #155 pick your starting heroes */
+.dialog.startpick { max-width: min(96vw, 980px); }
+.spgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin: .8rem 0; }
+.sphero { position: relative; display: flex; flex-direction: column; gap: .25rem; text-align: left; padding: .5rem; border: 2px solid #3a3f5c; border-radius: 8px; background: #10142a; color: inherit; cursor: pointer; font: inherit; }
+.sphero:hover { border-color: var(--gilt-lo); }
+.sphero.on { border-color: var(--gilt, #e8c070); box-shadow: 0 0 0 2px rgba(232, 192, 112, .35), 0 0 18px rgba(232, 192, 112, .25); }
+.sphero img { width: 100%; aspect-ratio: 300 / 220; object-fit: cover; border-radius: 5px; }
+.sphero > b { font-size: 1.02rem; }
+.sphero small { color: var(--muted); }
+.sphero .sppow, .sphero .sptip { font-size: .84rem; line-height: 1.3; }
+.sptip .lvl { font-style: normal; font-weight: 700; padding: 0 .35rem; border-radius: 4px; margin-right: .2rem; background: #2a6a3a; }
+.sptip .lvl.medium { background: #7a6420; } .sptip .lvl.tricky { background: #7a2a2a; }
+.spcheck { position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--gilt, #e8c070); color: #1a1408; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 1.2rem; }
+.startpick .acts { display: flex; align-items: center; justify-content: flex-end; gap: .8rem; }
+.startpick .spcount { color: var(--muted); margin-right: auto; }
+.guestnote { margin: .4rem 0 0; color: #b8d4ff; font-size: .88rem; }
+@media (max-width: 700px) { .spgrid { grid-template-columns: repeat(2, 1fr); gap: .45rem; } .sphero .sppow { display: none; } }
+.dialog.startpick { max-height: 94vh; overflow: auto; padding-bottom: 0; }
+.startpick .acts { position: sticky; bottom: 0; background: linear-gradient(transparent, #0b0f22 30%); padding: 1rem 0 .9rem; margin: 0; }
+@media (max-width: 700px) { .startpick .spcount { display: none; } .startpick .acts .btn { width: 100%; } }
+
 </style>
 </head>
 <body>
@@ -11030,6 +11051,48 @@ globalThis.RB.WEB_BUILD = true;
   for (const [id, t] of Object.entries(RB.RAID_TUNE)) if (RB.RAIDS[id]) RB.RAIDS[id].tune = t;
 })(globalThis.RB);
 
+/* RAIDBOUND — #155 pick your starting heroes (Dec 15, 2026): the rules half, loaded before the save.
+   A new save (save.startPick = 'pending') chooses 2 of the 6 starting heroes. The other 4 get unlock goals.
+   Saves from before this change have no startPick and keep every starting hero. */
+(function (RB) {
+  const H = RB.HEROES;
+  RB.START_HEROES = Object.keys(H).filter(id => !H[id].unlock); // the six starting heroes
+  RB.START_PICKS = 2;
+  RB.START_GOLD = 150; // a little extra gold for the heroes you didn't pick
+  // goals for the unpicked starting heroes, handed out in this order (hero order, not pick order)
+  const easiest = () => Object.values(RB.RAIDS)[0];
+  RB.START_GOALS = [
+    () => ({ how: 'win:' + easiest().id, text: 'Beat ' + easiest().name }),
+    () => ({ how: 'dungeon', text: 'Clear any dungeon' }),
+    () => ({ how: 'cards:90', text: 'Collect 90 different cards' }),
+    () => ({ how: 'gold:200', text: 'Buy for 200 gold in the Market' }),
+  ];
+  RB.pickMode = save => !!save && (save.startPick === 'pending' || Array.isArray(save.startPick));
+  // the goal of an unpicked starting hero for this save (null if the hero is picked or the save is an old one)
+  RB.startGoal = (id, save) => {
+    if (!Array.isArray(save && save.startPick) || !RB.START_HEROES.includes(id) || save.startPick.includes(id)) return null;
+    const left = RB.START_HEROES.filter(h => !save.startPick.includes(h));
+    const f = RB.START_GOALS[left.indexOf(id)] || RB.START_GOALS[RB.START_GOALS.length - 1];
+    return f();
+  };
+  const goalMet = (g, save) => {
+    if (g.how.startsWith('win:')) return (save.wins[g.how.slice(4)] || 0) > 0;
+    if (g.how === 'dungeon') return Object.values(save.dclears || {}).some(n => n > 0);
+    if (g.how.startsWith('cards:')) return Object.entries(save.owned || {}).filter(([id, n]) => n > 0 && RB.CARDS[id] && !RB.isResCard(RB.CARDS[id])).length >= +g.how.slice(6);
+    return false; // gold: bought in the Market, which adds the hero to save.heroes
+  };
+  const prev = RB.heroUnlocked;
+  RB.heroUnlocked = (id, save) => {
+    if (RB.pickMode(save) && RB.START_HEROES.includes(id)) {
+      if ((save.heroes || []).includes(id)) return true;
+      if (save.startPick === 'pending') return false;
+      if (save.startPick.includes(id)) return true;
+      return goalMet(RB.startGoal(id, save), save);
+    }
+    return prev(id, save);
+  };
+})(globalThis.RB);
+
 /* RAIDBOUND — UI core: persistence, card rendering, icons, sound, small widgets */
 (function (RB) {
   const U = RB.UI = {};
@@ -11051,6 +11114,8 @@ globalThis.RB.WEB_BUILD = true;
       for (const d of Object.values(C)) if (d.set === 'core' && !(save.owned[d.id] >= 2)) save.owned[d.id] = Math.max(save.owned[d.id] || 0, 2);
     } else {
       save.freeCore = 2;
+      // #155: a new player picks their starting heroes first (not in the file:// copy the automated tests use)
+      if (typeof location === 'undefined' || location.protocol !== 'file:' || /pickheroes/.test(location.hash)) save.startPick = 'pending';
     }
     save.econ = 2;
   }
@@ -12001,10 +12066,12 @@ globalThis.RB.WEB_BUILD = true;
     const raids = Object.values(R).map(r => `<button class="raid ${setup.raid === r.id ? 'sel' : ''}" data-raid="${r.id}"><img alt="" src="${U.art(r.art, 'raid:' + r.id)}"><span class="chip tier">${r.difficulty}</span><div class="body"><h4>${esc(r.name)}</h4><div class="boss">${esc(r.boss)}</div><p>${esc(r.intro)}</p><ul class="rules">${r.rules.map(x => `<li><b>${esc(x.name)}.</b> ${esc(x.text)}</li>`).join('')}</ul><p style="color:var(--muted)">Treasure: ${r.treasure.map(t => esc(C[t].name)).join(', ')}${(save.wins[r.id] || 0) ? ` · ${U.raidWinsText(r.id)}` : ''}</p>${U.diffBadges(r.id)}</div></button>`).join('');
     const seats = setup.seats.map((s, i) => {
       const h = H[s.hero];
+      const guest = !U.heroOpen(s.hero); if (guest) { s.auto = true; s.custom = false; s.autoD = false; } // #155
+
       const deckOk = !s.custom || (save.decks[s.hero] && save.decks[s.hero].length === RB.DECK_SIZE);
       return `<div class="seat" data-seat="${i}"><header><strong>Hero ${i + 1}</strong>${setup.seats.length > 1 ? `<button class="btn small ghost" data-act="rm" aria-label="Remove hero ${i + 1}">Remove</button>` : ''}</header>
-        <div class="heropick">${Object.values(H).map(x => { const open = U.heroOpen(x.id); return `<button class="${x.id === s.hero ? 'on' : ''} ${open ? '' : 'locked'}" data-hero="${x.id}" title="${esc(open ? x.name : 'Locked: ' + x.unlock.text)}"><img alt="" src="${U.cardArt(x.id)}">${open ? '' : '<i class="lockicon" aria-hidden="true"></i>'}<span>${open ? esc(x.name.replace(/^Ser /, '').split(' ')[0]) + ' · ' + RB.CLASSES[x.cls].name : 'Locked'}</span></button>`; }).join('')}</div>
-        <div class="heroinfo">${heroBlurb(h)}</div>
+        <div class="heropick">${Object.values(H).map(x => { const open = U.heroOpen(x.id); return `<button class="${x.id === s.hero ? 'on' : ''} ${open ? '' : 'locked'}" data-hero="${x.id}" title="${esc(open ? x.name : 'Locked: ' + x.unlock.text)}"><img alt="" src="${U.cardArt(x.id)}">${open ? '' : '<i class="lockicon" aria-hidden="true"></i>'}<span>${open ? esc(x.name.replace(/^Ser /, '').split(' ')[0]) + ' · ' + RB.CLASSES[x.cls].name : i > 0 ? 'Guest · ' + RB.CLASSES[x.cls].name : 'Locked'}</span></button>`; }).join('')}</div>
+        <div class="heroinfo">${heroBlurb(h)}${guest ? `<p class="guestnote"><b>Guest.</b> The AI plays ${esc(h.name)} with their starter deck. To unlock them for yourself: ${esc(h.unlock.text)}.</p>` : ''}</div>
         <div class="opts"><span class="seg"><button class="${!s.custom && !s.autoD ? 'on' : ''}" data-act="starter">Starter deck</button><button class="${s.autoD ? 'on' : ''}" data-act="autodeck" title="Builds the strongest deck for this hero against this raid from the cards you own">Auto deck</button><button class="${s.custom ? 'on' : ''}" data-act="custom">My deck</button></span><button class="btn small" data-act="edit">Edit deck</button></div>${s.autoD ? `<div class="opts" style="color:var(--muted);font-size:.85rem">Auto deck: tuned for ${esc(R[setup.raid].short)} with ${setup.seats.length} hero${setup.seats.length > 1 ? 'es' : ''}. It's rebuilt when you change the raid or party.</div>` : ''}
         <div class="opts">${setup.asBoss ? '<span style="color:var(--muted);font-size:.85rem">The AI plays this hero against you.</span>' : `<label class="toggle"><input type="checkbox" data-act="auto" ${s.auto ? 'checked' : ''}> Let the AI play this hero</label>`}${!deckOk ? `<span class="chip" style="color:#ffb49a">Your deck needs ${RB.DECK_SIZE} cards — the starter deck will be used</span>` : ''}</div></div>`;
     }).join('') + (setup.seats.length < 4 ? `<button class="addseat" data-act="add">+ Add a hero</button>` : '');
@@ -12025,17 +12092,17 @@ globalThis.RB.WEB_BUILD = true;
       const df = t.closest('[data-diff]'); if (df) { if (df.dataset.diff === 'mythic' && !U.mythicOpen(setup.raid)) return U.toast(`Mythic is locked. Beat ${R[setup.raid].short} on Heroic first.`); setup.diff = df.dataset.diff; return U.setup(true); }
       const sd = t.closest('[data-side]'); if (sd) { setup.asBoss = sd.dataset.side === 'boss'; return U.setup(true); }
       const seatEl = t.closest('[data-seat]'); const seat = seatEl ? setup.seats[+seatEl.dataset.seat] : null;
-      const hb = t.closest('[data-hero]'); if (hb && seat) { const hx = H[hb.dataset.hero]; if (!U.heroOpen(hx.id)) return U.toast(`${hx.name} is locked. To unlock: ${hx.unlock.text}.`); seat.hero = hb.dataset.hero; return U.setup(true); }
+      const hb = t.closest('[data-hero]'); if (hb && seat) { const hx = H[hb.dataset.hero]; if (!U.heroOpen(hx.id)) { if (+seatEl.dataset.seat === 0) return U.toast(`${hx.name} is locked. To unlock: ${hx.unlock.text}. Add a second hero to bring them along as a guest.`); seat.hero = hx.id; U.toast(`${hx.name} joins as a guest: the AI plays them with their starter deck.`); return U.setup(true); } seat.hero = hb.dataset.hero; return U.setup(true); }
       const a = t.closest('[data-act]'); if (!a) return;
       switch (a.dataset.act) {
         case 'back': return U.title();
-        case 'add': { const used = setup.seats.map(s => s.hero); const next = Object.keys(H).find(h => !used.includes(h) && U.heroOpen(h)) || 'aldric'; setup.seats.push({ hero: next, auto: false, custom: false }); return U.setup(true); }
+        case 'add': { const used = setup.seats.map(s => s.hero); const next = Object.keys(H).find(h => !used.includes(h) && U.heroOpen(h)) || [...(RB.START_HEROES || []), ...Object.keys(H)].find(h => !used.includes(h)) || 'aldric'; setup.seats.push({ hero: next, auto: false, custom: false }); return U.setup(true); }
         case 'rm': setup.seats.splice(+seatEl.dataset.seat, 1); return U.setup(true);
         case 'starter': seat.custom = false; seat.autoD = false; return U.setup(true);
-        case 'autodeck': seat.custom = false; seat.autoD = true; return U.setup(true);
-        case 'custom': seat.custom = true; seat.autoD = false; if (!save.decks[seat.hero]) save.decks[seat.hero] = RB.buildDeck(seat.hero, save.owned, setup.seats.length); U.persist(); return U.setup(true);
-        case 'edit': seat.custom = true; seat.autoD = false; return U.deckbuilder(seat.hero, () => U.setup(true));
-        case 'auto': { seat.auto = a.checked; const nt = $('#setup .ainote'); if (nt) nt.hidden = setup.asBoss || !setup.seats.every(x => x.auto); return; }
+        case 'autodeck': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = false; seat.autoD = true; return U.setup(true);
+        case 'custom': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = true; seat.autoD = false; if (!save.decks[seat.hero]) save.decks[seat.hero] = RB.buildDeck(seat.hero, save.owned, setup.seats.length); U.persist(); return U.setup(true);
+        case 'edit': if (!U.heroOpen(seat.hero)) return U.toast('A guest always brings their starter deck.'); seat.custom = true; seat.autoD = false; return U.deckbuilder(seat.hero, () => U.setup(true));
+        case 'auto': { if (!U.heroOpen(seat.hero)) { a.checked = true; return U.toast(`${H[seat.hero].name} is a guest, so the AI plays them. Unlock them to play them yourself.`); } seat.auto = a.checked; const nt = $('#setup .ainote'); if (nt) nt.hidden = setup.asBoss || !setup.seats.every(x => x.auto); return; }
         case 'go': return U.startRaid();
         case 'weekly': setup.weekly = a.checked; return U.setup(true);
         case 'heroAuto': return;
@@ -12074,10 +12141,10 @@ globalThis.RB.WEB_BUILD = true;
     for (const s of setup.seats) autos.push(s.autoD ? await U.autoDeckFor(s.hero, setup.raid, setup.seats.length) : null);
     const party = setup.seats.map((s, i) => {
       const custom = s.custom && save.decks[s.hero] && save.decks[s.hero].length === RB.DECK_SIZE;
-      const ids = autos[i] ? autos[i].slice() : custom ? save.decks[s.hero].slice() : RB.buildDeck(s.hero, save.owned, setup.seats.length);
+      const ids = autos[i] ? autos[i].slice() : custom ? save.decks[s.hero].slice() : RB.buildDeck(s.hero, U.heroOpen(s.hero) ? save.owned : null, setup.seats.length);
       const holoLeft = Object.assign({}, save.holo);
       const deck = ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; });
-      return { hero: s.hero, auto: s.auto, deck, lands: autos[i] ? RB.autoSide(s.hero, setup.raid, save.owned) : custom ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null };
+      return { hero: s.hero, auto: s.auto || !U.heroOpen(s.hero), guest: !U.heroOpen(s.hero), deck, lands: autos[i] ? RB.autoSide(s.hero, setup.raid, save.owned) : custom ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null };
     });
     U.battle({ raid: setup.raid, difficulty: setup.diff, party, bossPlayer: !!setup.asBoss, weekly: U.weeklyFor ? U.weeklyFor(setup) : null, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
   };
@@ -14100,10 +14167,11 @@ globalThis.RB.WEB_BUILD = true;
   function boot() {
     U.applyCosmetics();
     U.title();
-    if (!save.seen) {
+    const welcome = () => { if (!save.seen) {
       save.seen = true; U.persist();
       setTimeout(() => U.dialog(`<h3>Welcome to Raidbound</h3><p>Pick a hero, take a ready-made deck, and fight a raid boss that plays its own deck of cards against you. New here? Start with <b>Crypt of the Hollow King</b> on Normal.</p><p>On your turn, ${U.isPhone() ? 'tap' : 'click'} a card in your hand to play it or turn it into a resource, then ${U.isPhone() ? 'tap' : 'click'} your allies or your hero to attack. If you'd rather not think about it, <b>Auto-play turn</b> will play the turn for you.</p>${save.freeCore > 0 ? `<p><b>A welcome gift:</b> ${save.freeCore} free <b>Raidbound Core</b> booster packs are waiting for you in the Market.</p>` : ''}<p><b>New to card games like this?</b> The guided first fight walks you through a turn step by step.</p><div class="acts"><button class="btn ghost" data-v="rules">Read the rules</button><button class="btn" data-v="go">Skip, let's raid</button><button class="btn primary" data-v="tut">Guided first fight</button></div>`).then(v => { if (v === 'rules') U.rules(); if (v === 'tut' && U.tutorial) U.tutorial(); }), 300);
-    }
+    } };
+    if (save.startPick === 'pending' && U.pickHeroes) U.pickHeroes().then(welcome); else welcome();
   }
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -14308,6 +14376,7 @@ globalThis.RB.WEB_BUILD = true;
   // #147: a hero can bring "My deck" when it holds no more of your own cards than your dungeon level allows
   const myCheck = s => RB.dungeonDeckCheck(s.hero, save.decks[s.hero], RB.landsFor(s.hero, save.lands[s.hero]), lvl());
   const deckNote = s => {
+    if (!U.heroOpen(s.hero)) return `<p class="dnote"><b>Guest.</b> The AI plays ${esc(RB.HEROES[s.hero].name)} with their starter deck. To unlock them: ${esc(RB.HEROES[s.hero].unlock.text)}.</p>`;
     if (!s.custom) return `<p class="dnote">Dungeon deck: the starter deck plus your best <b>${RB.dungeonSwaps(lvl())}</b> cards.</p>`;
     const c = myCheck(s);
     return c.ok ? `<p class="dnote ok">My deck: brings <b>${c.extra}</b> of your own cards (dungeon level ${lvl()} allows ${c.allow}).</p>` : `<p class="dnote warn">${esc(c.why)}</p>`;
@@ -14316,7 +14385,9 @@ globalThis.RB.WEB_BUILD = true;
     RB.AUDIO.music('title');
     const D = RB.DUNGEONS, d = D[st.id], M = RB.DUNGEON_MODES;
     const heroes = Object.keys(RB.HEROES).filter(id => U.heroOpen(id));
-    st.seats.forEach(s => { if (!heroes.includes(s.hero)) s.hero = heroes[0]; });
+    // #155: the first seat is always a hero you own; the others may bring guests (AI-played, starter deck), never the same hero twice
+    { const used = [], pool = [...heroes, ...(RB.START_HEROES || []).filter(h => !heroes.includes(h)), ...Object.keys(RB.HEROES)];
+      st.seats.forEach((s, i) => { if ((i === 0 ? !heroes.includes(s.hero) : !RB.HEROES[s.hero]) || used.includes(s.hero)) s.hero = (i === 0 ? heroes : pool).find(h => !used.includes(h)) || heroes[0]; used.push(s.hero); if (!U.heroOpen(s.hero)) { s.auto = true; s.custom = false; } }); }
     // sorted easiest to hardest by how often the bots win (RB.DUNGEON_RATING, measured), then by tier label
     const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9, rate = x => (RB.DUNGEON_RATING || {})[x.id];
     const dlist = Object.values(D).sort((a, b) => (rate(b) != null && rate(a) != null ? rate(b) - rate(a) : 0) || tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
@@ -14332,7 +14403,7 @@ globalThis.RB.WEB_BUILD = true;
       return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">${U.dungeonClearText(x.id)}</div>` : ''}</div></button>`; }).join('');
     // #121: pick heroes from pictures (hover one to see its full card), like the raid screen
     const seats = st.seats.map((s, i) => `<div class="dseat" data-dseat="${i}"><header><img alt="" src="${U.cardArt(s.hero)}"><div><strong>Hero ${i + 1}</strong><small>${esc(RB.HEROES[s.hero].name)}</small></div>${st.seats.length > 1 && i > 0 ? `<button class="btn ghost small" data-rm="${i}" aria-label="Remove hero ${i + 1}">✕</button>` : ''}</header>
-      <div class="heropick">${heroes.map(h => { const x = RB.HEROES[h]; return `<button class="${h === s.hero ? 'on' : ''}" data-hero="${h}" title="${esc(x.name)}" aria-label="${esc(x.name)}"><img alt="" src="${U.cardArt(h)}"><span>${esc(x.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[x.cls].name}</span></button>`; }).join('')}</div>
+      <div class="heropick">${(i === 0 ? heroes : Object.keys(RB.HEROES)).map(h => { const x = RB.HEROES[h], g = !U.heroOpen(h); return `<button class="${h === s.hero ? 'on' : ''} ${g ? 'locked' : ''}" data-hero="${h}" title="${esc(g ? x.name + ' (guest: the AI plays them with their starter deck)' : x.name)}" aria-label="${esc(x.name)}"><img alt="" src="${U.cardArt(h)}">${g ? '<i class="lockicon" aria-hidden="true"></i>' : ''}<span>${g ? 'Guest' : esc(x.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[x.cls].name}</span></button>`; }).join('')}</div>
       <div class="opts"><span class="seg"><button class="${s.custom ? '' : 'on'}" data-ddeck="starter" title="The starter deck plus your best ${RB.dungeonSwaps(lvl())} cards, picked for you">Dungeon deck</button><button class="${s.custom ? 'on' : ''}" data-ddeck="custom" title="The deck you built for this hero, if it fits your dungeon level">My deck</button></span><button class="btn small" data-dedit="${i}">Edit deck</button></div>
       ${deckNote(s)}
       <label class="toggle"><input type="checkbox" data-auto="${i}" ${s.auto ? 'checked' : ''} ${i === 0 ? 'disabled' : ''}> ${i === 0 ? 'You' : 'AI plays this hero'}</label></div>`).join('');
@@ -14352,15 +14423,15 @@ globalThis.RB.WEB_BUILD = true;
       const c = t.closest('[data-did]'); if (c) { st.id = c.dataset.did; return U.dungeons(true); }
       const m = t.closest('[data-mode]'); if (m) { st.mode = m.dataset.mode; return U.dungeons(true); }
       const r = t.closest('[data-rm]'); if (r) { st.seats.splice(+r.dataset.rm, 1); return U.dungeons(true); }
-      const dd = t.closest('.dseat [data-ddeck]'); if (dd) { st.seats[+dd.closest('[data-dseat]').dataset.dseat].custom = dd.dataset.ddeck === 'custom'; return U.dungeons(true); }
+      const dd = t.closest('.dseat [data-ddeck]'); if (dd) { const se = st.seats[+dd.closest('[data-dseat]').dataset.dseat]; if (!U.heroOpen(se.hero)) return U.toast('A guest always brings their starter deck.'); se.custom = dd.dataset.ddeck === 'custom'; return U.dungeons(true); }
       const de = t.closest('[data-dedit]'); if (de) { const s = st.seats[+de.dataset.dedit]; s.custom = true; return U.deckbuilder(s.hero, () => U.dungeons()); }
       const hb = t.closest('.dseat [data-hero]'); if (hb) { st.seats[+hb.closest('[data-dseat]').dataset.dseat].hero = hb.dataset.hero; return U.dungeons(true); }
-      if (t.closest('[data-act=add]')) { const used = st.seats.map(s => s.hero); st.seats.push({ hero: heroes.find(h => !used.includes(h)) || heroes[0], auto: true }); return U.dungeons(true); }
+      if (t.closest('[data-act=add]')) { const used = st.seats.map(s => s.hero); st.seats.push({ hero: [...heroes, ...(RB.START_HEROES || []), ...Object.keys(RB.HEROES)].find(h => !used.includes(h)) || heroes[0], auto: true }); return U.dungeons(true); }
       if (t.closest('[data-act=go]')) return U.startDungeon();
       if (t.closest('[data-act=online]')) return U.online({ dungeon: { id: st.id, diff: st.mode } });
     };
     el.onchange = e => {
-      const a = e.target.closest('[data-auto]'); if (a) { st.seats[+a.dataset.auto].auto = a.checked; }
+      const a = e.target.closest('[data-auto]'); if (a) { const se = st.seats[+a.dataset.auto]; if (!U.heroOpen(se.hero)) { a.checked = true; return U.toast(`${RB.HEROES[se.hero].name} is a guest, so the AI plays them.`); } se.auto = a.checked; }
     };
   };
 
@@ -14368,9 +14439,9 @@ globalThis.RB.WEB_BUILD = true;
     const mode = RB.DUNGEON_MODES[st.mode], swaps = RB.dungeonSwaps(lvl());
     const party = st.seats.map((s, i) => {
       const mine = s.custom && myCheck(s).ok; // #147
-      const ids = mine ? save.decks[s.hero].slice() : RB.dungeonDeck(s.hero, save.owned, swaps);
+      const guest = !U.heroOpen(s.hero), ids = mine && !guest ? save.decks[s.hero].slice() : RB.dungeonDeck(s.hero, save.owned, guest ? 0 : swaps);
       const holoLeft = Object.assign({}, save.holo);
-      return { hero: s.hero, auto: i === 0 ? false : s.auto, lands: mine ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null, deck: ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; }) };
+      return { hero: s.hero, auto: i === 0 ? false : s.auto || guest, guest, lands: mine && !guest ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null, deck: ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; }) };
     });
     U.battle({ raid: st.id, dungeon: true, difficulty: st.mode, dungeonLevel: mode.level, dungeonFirst: mode.first, party, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
   };
@@ -15118,6 +15189,64 @@ globalThis.RB.WEB_BUILD = true;
       const ti = t.closest('[data-title]'); if (ti) { save.title = ti.dataset.title || ''; U.persist(); return U.heroes(null, true); }
     };
   };
+})(globalThis.RB);
+
+/* RAIDBOUND — #155 pick your starting heroes (Dec 15, 2026): the screen half.
+   New players choose 2 of the 6 starting heroes and get only their starter decks (plus 150 gold). The other four
+   unlock by goals that show on the Heroes page and in the Market. Any locked hero can still join a raid or a dungeon
+   as an AI-played guest with their starter deck, so parties of three still work. */
+(function (RB) {
+  const U = RB.UI, H = RB.HEROES, save = U.save, esc = U.esc;
+  const TIPS = {
+    aldric: ['Easy', 'Sturdy plate and big heals. Forgiving while you learn.'],
+    thorgrim: ['Easy', 'Shoots from safety with Volley; good at clearing minions.'],
+    lyssara: ['Tricky', 'Huge spell damage, but fragile. Plan your shields.'],
+    grukka: ['Easy', 'The most health of all, and hits hard. Just charge in.'],
+    hruna: ['Medium', 'Keeps the whole party alive. Best with friends or allies.'],
+    snix: ['Tricky', 'Draws lots of cards and dodges hits. Rewards clever play.'],
+  };
+
+  // the unpicked starting heroes show their goals everywhere a locked hero's unlock text is shown
+  U.applyStartGoals = () => {
+    if (!Array.isArray(save.startPick)) return;
+    for (const id of RB.START_HEROES) {
+      const g = RB.startGoal(id, save);
+      if (g) H[id].unlock = g;
+    }
+    const mine = RB.START_HEROES.filter(id => RB.startGoal(id, save) && !RB.UNLOCK_HEROES.includes(id)); RB.UNLOCK_HEROES.unshift(...mine);
+    const first = Object.keys(H).find(h => U.heroOpen(h));
+    const s0 = U.setupState && U.setupState.seats[0]; if (s0 && !U.heroOpen(s0.hero) && first) s0.hero = first;
+  };
+  U.applyStartGoals();
+
+  U.pickHeroes = () => new Promise(resolve => {
+    const chosen = [];
+    const o = document.createElement('div'); o.className = 'overlay';
+    const paint = () => {
+      o.innerHTML = `<div class="dialog startpick" role="dialog" aria-modal="true"><h3>Choose your first two heroes</h3>
+        <p>Each hero brings their own starter deck. The other four join you later: each has a goal to unlock them, and any of them can already come along as an AI-played guest.</p>
+        <div class="spgrid">${RB.START_HEROES.map(id => { const h = H[id], t = TIPS[id] || ['', ''], on = chosen.includes(id);
+          return `<button class="sphero ${on ? 'on' : ''}" data-pick="${id}" aria-pressed="${on}"><img alt="" src="${U.cardArt(id)}"><b>${esc(h.name)}</b>
+            <small>${RB.FACTIONS[h.fac].short} ${esc(h.race)} ${RB.CLASSES[h.cls].name} · ${h.hp} health</small>
+            <span class="sppow"><b>${esc(h.power.name)}:</b> ${esc(h.power.text)}</span><span class="sptip"><i class="lvl ${t[0].toLowerCase()}">${t[0]}</i> ${esc(t[1])}</span>${on ? '<i class="spcheck" aria-hidden="true">✓</i>' : ''}</button>`; }).join('')}</div>
+        <div class="acts"><span class="spcount">${chosen.length} of ${RB.START_PICKS} chosen</span><button class="btn primary" data-go ${chosen.length === RB.START_PICKS ? '' : 'disabled'}>Start with ${chosen.length === RB.START_PICKS ? chosen.map(id => esc(H[id].name.replace(/^Ser /, '').split(' ')[0])).join(' and ') : 'these heroes'}</button></div></div>`;
+    };
+    o.addEventListener('click', e => {
+      const b = e.target.closest('[data-pick]');
+      if (b) { const id = b.dataset.pick, i = chosen.indexOf(id); if (i >= 0) chosen.splice(i, 1); else { if (chosen.length >= RB.START_PICKS) chosen.shift(); chosen.push(id); } paint(); return; }
+      if (e.target.closest('[data-go]') && chosen.length === RB.START_PICKS) {
+        save.startPick = chosen.slice();
+        save.heroes = Array.from(new Set([...(save.heroes || []), ...chosen]));
+        save.gold = (save.gold || 0) + RB.START_GOLD;
+        U.syncStarters(); U.applyStartGoals(); U.persist();
+        o.remove(); U.title(); resolve(chosen);
+      }
+    });
+    paint(); document.body.appendChild(o);
+  });
+
+  /* ---------- guests: a locked hero joins as an AI-played hero with their starter deck ---------- */
+  U.isGuest = id => !U.heroOpen(id);
 })(globalThis.RB);
 
 /* RAIDBOUND — a short guided first fight (Dec 12, 2026). A weak herald of the Hollow King, a fixed starter hero,

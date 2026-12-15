@@ -1759,3 +1759,24 @@ b.ptitle { font-style: normal; }
   :is(.cosgrid.g-board, .cosgrid.lootgrid, .lvltrack, .skinopts, .seats, .dseats, .bstages, .achgrid, .deckgrid, .rules .credlist) { --tw: 100%; }
   .hlvlgrid { --tw: calc((100% - 3 * .45rem) / 4); }
 }
+
+/* #155 pick your starting heroes */
+.dialog.startpick { max-width: min(96vw, 980px); }
+.spgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin: .8rem 0; }
+.sphero { position: relative; display: flex; flex-direction: column; gap: .25rem; text-align: left; padding: .5rem; border: 2px solid #3a3f5c; border-radius: 8px; background: #10142a; color: inherit; cursor: pointer; font: inherit; }
+.sphero:hover { border-color: var(--gilt-lo); }
+.sphero.on { border-color: var(--gilt, #e8c070); box-shadow: 0 0 0 2px rgba(232, 192, 112, .35), 0 0 18px rgba(232, 192, 112, .25); }
+.sphero img { width: 100%; aspect-ratio: 300 / 220; object-fit: cover; border-radius: 5px; }
+.sphero > b { font-size: 1.02rem; }
+.sphero small { color: var(--muted); }
+.sphero .sppow, .sphero .sptip { font-size: .84rem; line-height: 1.3; }
+.sptip .lvl { font-style: normal; font-weight: 700; padding: 0 .35rem; border-radius: 4px; margin-right: .2rem; background: #2a6a3a; }
+.sptip .lvl.medium { background: #7a6420; } .sptip .lvl.tricky { background: #7a2a2a; }
+.spcheck { position: absolute; top: .9rem; right: .9rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--gilt, #e8c070); color: #1a1408; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 1.2rem; }
+.startpick .acts { display: flex; align-items: center; justify-content: flex-end; gap: .8rem; }
+.startpick .spcount { color: var(--muted); margin-right: auto; }
+.guestnote { margin: .4rem 0 0; color: #b8d4ff; font-size: .88rem; }
+@media (max-width: 700px) { .spgrid { grid-template-columns: repeat(2, 1fr); gap: .45rem; } .sphero .sppow { display: none; } }
+.dialog.startpick { max-height: 94vh; overflow: auto; padding-bottom: 0; }
+.startpick .acts { position: sticky; bottom: 0; background: linear-gradient(transparent, #0b0f22 30%); padding: 1rem 0 .9rem; margin: 0; }
+@media (max-width: 700px) { .startpick .spcount { display: none; } .startpick .acts .btn { width: 100%; } }

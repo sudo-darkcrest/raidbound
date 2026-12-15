@@ -17,6 +17,7 @@
   // #147: a hero can bring "My deck" when it holds no more of your own cards than your dungeon level allows
   const myCheck = s => RB.dungeonDeckCheck(s.hero, save.decks[s.hero], RB.landsFor(s.hero, save.lands[s.hero]), lvl());
   const deckNote = s => {
+    if (!U.heroOpen(s.hero)) return `<p class="dnote"><b>Guest.</b> The AI plays ${esc(RB.HEROES[s.hero].name)} with their starter deck. To unlock them: ${esc(RB.HEROES[s.hero].unlock.text)}.</p>`;
     if (!s.custom) return `<p class="dnote">Dungeon deck: the starter deck plus your best <b>${RB.dungeonSwaps(lvl())}</b> cards.</p>`;
     const c = myCheck(s);
     return c.ok ? `<p class="dnote ok">My deck: brings <b>${c.extra}</b> of your own cards (dungeon level ${lvl()} allows ${c.allow}).</p>` : `<p class="dnote warn">${esc(c.why)}</p>`;
@@ -25,7 +26,9 @@
     RB.AUDIO.music('title');
     const D = RB.DUNGEONS, d = D[st.id], M = RB.DUNGEON_MODES;
     const heroes = Object.keys(RB.HEROES).filter(id => U.heroOpen(id));
-    st.seats.forEach(s => { if (!heroes.includes(s.hero)) s.hero = heroes[0]; });
+    // #155: the first seat is always a hero you own; the others may bring guests (AI-played, starter deck), never the same hero twice
+    { const used = [], pool = [...heroes, ...(RB.START_HEROES || []).filter(h => !heroes.includes(h)), ...Object.keys(RB.HEROES)];
+      st.seats.forEach((s, i) => { if ((i === 0 ? !heroes.includes(s.hero) : !RB.HEROES[s.hero]) || used.includes(s.hero)) s.hero = (i === 0 ? heroes : pool).find(h => !used.includes(h)) || heroes[0]; used.push(s.hero); if (!U.heroOpen(s.hero)) { s.auto = true; s.custom = false; } }); }
     // sorted easiest to hardest by how often the bots win (RB.DUNGEON_RATING, measured), then by tier label
     const tierN = x => ({ I: 1, II: 2, III: 3, IV: 4, V: 5 })[String(x.difficulty).split(' ').pop()] || 9, rate = x => (RB.DUNGEON_RATING || {})[x.id];
     const dlist = Object.values(D).sort((a, b) => (rate(b) != null && rate(a) != null ? rate(b) - rate(a) : 0) || tierN(a) - tierN(b) || (a.hp + 10 * a.strike) - (b.hp + 10 * b.strike));
@@ -41,7 +44,7 @@
       return `<button class="dcard ${x.id === st.id ? 'on' : ''}" data-did="${x.id}" style="--dc:${x.theme}"><img alt="" src="${U.art(x.art, 'raid:' + x.id)}"><div><span class="chip tier">${x.difficulty}</span><h4>${esc(x.name)}</h4><div class="boss">${esc(x.boss)}</div>${clr ? `<div class="done">${U.dungeonClearText(x.id)}</div>` : ''}</div></button>`; }).join('');
     // #121: pick heroes from pictures (hover one to see its full card), like the raid screen
     const seats = st.seats.map((s, i) => `<div class="dseat" data-dseat="${i}"><header><img alt="" src="${U.cardArt(s.hero)}"><div><strong>Hero ${i + 1}</strong><small>${esc(RB.HEROES[s.hero].name)}</small></div>${st.seats.length > 1 && i > 0 ? `<button class="btn ghost small" data-rm="${i}" aria-label="Remove hero ${i + 1}">✕</button>` : ''}</header>
-      <div class="heropick">${heroes.map(h => { const x = RB.HEROES[h]; return `<button class="${h === s.hero ? 'on' : ''}" data-hero="${h}" title="${esc(x.name)}" aria-label="${esc(x.name)}"><img alt="" src="${U.cardArt(h)}"><span>${esc(x.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[x.cls].name}</span></button>`; }).join('')}</div>
+      <div class="heropick">${(i === 0 ? heroes : Object.keys(RB.HEROES)).map(h => { const x = RB.HEROES[h], g = !U.heroOpen(h); return `<button class="${h === s.hero ? 'on' : ''} ${g ? 'locked' : ''}" data-hero="${h}" title="${esc(g ? x.name + ' (guest: the AI plays them with their starter deck)' : x.name)}" aria-label="${esc(x.name)}"><img alt="" src="${U.cardArt(h)}">${g ? '<i class="lockicon" aria-hidden="true"></i>' : ''}<span>${g ? 'Guest' : esc(x.name.replace(/^Ser /, '').split(' ')[0])} · ${RB.CLASSES[x.cls].name}</span></button>`; }).join('')}</div>
       <div class="opts"><span class="seg"><button class="${s.custom ? '' : 'on'}" data-ddeck="starter" title="The starter deck plus your best ${RB.dungeonSwaps(lvl())} cards, picked for you">Dungeon deck</button><button class="${s.custom ? 'on' : ''}" data-ddeck="custom" title="The deck you built for this hero, if it fits your dungeon level">My deck</button></span><button class="btn small" data-dedit="${i}">Edit deck</button></div>
       ${deckNote(s)}
       <label class="toggle"><input type="checkbox" data-auto="${i}" ${s.auto ? 'checked' : ''} ${i === 0 ? 'disabled' : ''}> ${i === 0 ? 'You' : 'AI plays this hero'}</label></div>`).join('');
@@ -61,15 +64,15 @@
       const c = t.closest('[data-did]'); if (c) { st.id = c.dataset.did; return U.dungeons(true); }
       const m = t.closest('[data-mode]'); if (m) { st.mode = m.dataset.mode; return U.dungeons(true); }
       const r = t.closest('[data-rm]'); if (r) { st.seats.splice(+r.dataset.rm, 1); return U.dungeons(true); }
-      const dd = t.closest('.dseat [data-ddeck]'); if (dd) { st.seats[+dd.closest('[data-dseat]').dataset.dseat].custom = dd.dataset.ddeck === 'custom'; return U.dungeons(true); }
+      const dd = t.closest('.dseat [data-ddeck]'); if (dd) { const se = st.seats[+dd.closest('[data-dseat]').dataset.dseat]; if (!U.heroOpen(se.hero)) return U.toast('A guest always brings their starter deck.'); se.custom = dd.dataset.ddeck === 'custom'; return U.dungeons(true); }
       const de = t.closest('[data-dedit]'); if (de) { const s = st.seats[+de.dataset.dedit]; s.custom = true; return U.deckbuilder(s.hero, () => U.dungeons()); }
       const hb = t.closest('.dseat [data-hero]'); if (hb) { st.seats[+hb.closest('[data-dseat]').dataset.dseat].hero = hb.dataset.hero; return U.dungeons(true); }
-      if (t.closest('[data-act=add]')) { const used = st.seats.map(s => s.hero); st.seats.push({ hero: heroes.find(h => !used.includes(h)) || heroes[0], auto: true }); return U.dungeons(true); }
+      if (t.closest('[data-act=add]')) { const used = st.seats.map(s => s.hero); st.seats.push({ hero: [...heroes, ...(RB.START_HEROES || []), ...Object.keys(RB.HEROES)].find(h => !used.includes(h)) || heroes[0], auto: true }); return U.dungeons(true); }
       if (t.closest('[data-act=go]')) return U.startDungeon();
       if (t.closest('[data-act=online]')) return U.online({ dungeon: { id: st.id, diff: st.mode } });
     };
     el.onchange = e => {
-      const a = e.target.closest('[data-auto]'); if (a) { st.seats[+a.dataset.auto].auto = a.checked; }
+      const a = e.target.closest('[data-auto]'); if (a) { const se = st.seats[+a.dataset.auto]; if (!U.heroOpen(se.hero)) { a.checked = true; return U.toast(`${RB.HEROES[se.hero].name} is a guest, so the AI plays them.`); } se.auto = a.checked; }
     };
   };
 
@@ -77,9 +80,9 @@
     const mode = RB.DUNGEON_MODES[st.mode], swaps = RB.dungeonSwaps(lvl());
     const party = st.seats.map((s, i) => {
       const mine = s.custom && myCheck(s).ok; // #147
-      const ids = mine ? save.decks[s.hero].slice() : RB.dungeonDeck(s.hero, save.owned, swaps);
+      const guest = !U.heroOpen(s.hero), ids = mine && !guest ? save.decks[s.hero].slice() : RB.dungeonDeck(s.hero, save.owned, guest ? 0 : swaps);
       const holoLeft = Object.assign({}, save.holo);
-      return { hero: s.hero, auto: i === 0 ? false : s.auto, lands: mine ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null, deck: ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; }) };
+      return { hero: s.hero, auto: i === 0 ? false : s.auto || guest, guest, lands: mine && !guest ? RB.landsFor(s.hero, save.lands[s.hero]) : RB.defaultLands(s.hero), name: 'Hero ' + (i + 1), pet: i === 0 && U.ownsCos(save.sel.pet) ? save.sel.pet : null, deck: ids.map(id => { const h = holoLeft[id] > 0; if (h) holoLeft[id]--; return { id, holo: h }; }) };
     });
     U.battle({ raid: st.id, dungeon: true, difficulty: st.mode, dungeonLevel: mode.level, dungeonFirst: mode.first, party, settings: { autoDefend: save.settings.autoDefend, pauseForInstants: save.settings.pauseForInstants } });
   };

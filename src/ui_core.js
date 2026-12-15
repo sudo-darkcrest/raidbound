@@ -19,6 +19,8 @@
       for (const d of Object.values(C)) if (d.set === 'core' && !(save.owned[d.id] >= 2)) save.owned[d.id] = Math.max(save.owned[d.id] || 0, 2);
     } else {
       save.freeCore = 2;
+      // #155: a new player picks their starting heroes first (not in the file:// copy the automated tests use)
+      if (typeof location === 'undefined' || location.protocol !== 'file:' || /pickheroes/.test(location.hash)) save.startPick = 'pending';
     }
     save.econ = 2;
   }
