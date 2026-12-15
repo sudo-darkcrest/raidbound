@@ -149,7 +149,7 @@ for a in [
     ('grizzik', 'gilded', 'Grizzik Goldgrin', 'Gold coat, gold goggles, gold everything.', (0.12, 0.9, 1.1), 'gilded'),
     ('grizzik', 'crimson', 'Redcoat Grizzik', 'A crimson coat to match his imps.', (0.99, 1.1, 0.95)),
     ('xalthera', 'frost', "Xal'thera of the Pale Star", 'Robes of white starlight and pale blue.', (0.6, 0.25, 1.4), 'frost'),
-    ('xalthera', 'gilded', "Gilded Xal'thera", 'Silver turned to gold: her hair, her trim and her charms.', (0.05, 1.6, 1.15), 'gilded'),
+    ('xalthera', 'gilded', "Gilded Xal'thera", 'Robes, armour and charms of burnished gold. Her hair stays silver-white.', (0.05, 1.6, 1.15), 'gilded'),
     ('torvak', 'frost', 'Torvak Frostcaller', 'Ice-blue garb and frosted steel.', (0.55, 0.6, 1.25), 'frost'),
     ('torvak', 'gilded', 'Goldtusk Torvak', 'Deep red garb and gilded charms.', (0.99, 1.0, 0.85), 'gilded'),
     ('bryn', 'shadow', 'Bryn Coalheart', 'Coal-black garb and blackened mail.', (0.0, 0.2, 0.5), 'shadow'),
