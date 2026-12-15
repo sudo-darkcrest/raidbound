@@ -25,7 +25,8 @@
     ['collection', 'Collection', 'Cards'], ['heroes', 'Heroes', 'Heroes'], ['vault', 'The Vault', 'Vault'], ['rules', 'How to play', 'Guide'], ['settings', 'Settings', 'Settings']];
   const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'social', 'market', 'collection', 'heroes', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
   U.navHTML = function (cur) {
-    const free = save.freeCore > 0 ? `<i class="navdot" title="${save.freeCore} free pack${save.freeCore > 1 ? 's' : ''}">${save.freeCore}</i>` : '';
+    const nFree = (save.freeCore || 0) + Object.values(save.freePacks || {}).reduce((a, b) => a + b, 0);
+    const free = nFree > 0 ? `<i class="navdot" title="${nFree} free pack${nFree > 1 ? 's' : ''}">${nFree}</i>` : '';
     return `<nav class="topnav" aria-label="Menu"><div class="navin">${NAV.map(([id, full, short]) => `<button class="${id === cur ? 'on' : ''}" data-nav="${id}"${id === cur ? ' aria-current="page"' : ''} title="${full}"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span class="nfull">${full}</span><span class="nshort">${short}</span>${id === 'market' ? `<span class="goldchip">${save.gold}</span>${free}` : ''}${id === 'social' && U.socialBadge ? `<i class="navdot" title="Friend requests and trade offers">${U.socialBadge}</i>` : ''}</button>`).join('')}</div></nav>`;
   };
   // one listener for every page: runs before each page's own click handler

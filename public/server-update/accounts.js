@@ -16,6 +16,7 @@
 //   POST /api/ranked/report {match, players:[{user,team}], winTeam}   GET /api/ranked/me   POST /api/ranked/claim
 //   GET  /api/ranked/top (public)
 //   POST /api/trade/offer {to, give, want, note}   POST /api/trade/accept|decline|cancel {id}   GET /api/trades   POST /api/trade/ack {ids}
+//   POST /api/daily {tz}  -> today's D100 roll (made on first call each day)   POST /api/daily/claim {adj} -> {final}
 //   POST /api/board/submit {raid, diff, rounds, dmg, size, heroes, party}   GET /api/boards?raid=&diff=&week= (public)
 // The game runs in the players' browsers, so results and collections are taken on trust (this is a game among friends).
 // Auth: "Authorization: Bearer <token>". Tokens are random; only their SHA-256 is stored.
@@ -376,6 +377,37 @@ const routes = {
       const out = owed.map(([s, t]) => { soc.claimed[s] = Date.now(); const w = REWARDS[t[k].rank]; return { season: s, rank: t[k].rank, champ: !!t[k].champ, gold: w.gold, cos: t[k].champ ? [...w.cos, CHAMP_COS] : w.cos }; });
       putSocial(a.rec.name, soc);
       return [200, { rewards: out }];
+    });
+  },
+  // Daily login prize (Dec 15, 2026): one D100 roll per signed-in player per day, rolled here so a changed clock can't
+  // re-roll. tz = the player's UTC offset in minutes (their calendar day). A streak of days in a row lets the player
+  // nudge the roll by up to the streak - 1 (max 5) either way before claiming.
+  'POST /api/daily': async (req, b) => {
+    const a = authUser(req); if (!a) return [401, { error: 'Not logged in.' }];
+    const tz = Math.max(-840, Math.min(840, Math.round(+b.tz) || 0)), now = Date.now(), day = Math.floor((now + tz * 60000) / 86400000);
+    return withLock(SOCIAL, async () => { // the social file is shared with friend requests, so the same lock
+      const soc = socialOf(a.rec.name), last = soc.daily || null;
+      let d = last;
+      if (!last || (day > last.day && now - last.at >= 12 * 3600000)) {
+        const streak = last && last.claimed && day === last.day + 1 ? Math.min((last.streak || 1) + 1, 99) : 1;
+        d = { day, at: now, roll: crypto.randomInt(1, 101), streak, nudge: Math.min(streak - 1, 5), claimed: false, final: null };
+        soc.daily = d; putSocial(a.rec.name, soc);
+      }
+      const nextAt = Math.max((d.day + 1) * 86400000 - tz * 60000, d.at + 12 * 3600000);
+      return [200, { roll: d.roll, streak: d.streak, nudge: d.nudge, claimed: d.claimed, final: d.final, nextAt }];
+    });
+  },
+  'POST /api/daily/claim': async (req, b) => {
+    const a = authUser(req); if (!a) return [401, { error: 'Not logged in.' }];
+    return withLock(SOCIAL, async () => { // the social file is shared with friend requests, so the same lock
+      const soc = socialOf(a.rec.name), d = soc.daily;
+      if (!d) return [400, { error: 'No roll today.' }];
+      if (d.claimed) return [409, { error: 'Already claimed.', final: d.final }];
+      const adj = Math.round(+b.adj) || 0;
+      if (Math.abs(adj) > d.nudge) return [400, { error: 'That nudge is bigger than your streak allows.' }];
+      d.final = Math.max(1, Math.min(100, d.roll + adj)); d.claimed = true; d.claimedAt = Date.now();
+      putSocial(a.rec.name, soc);
+      return [200, { final: d.final, streak: d.streak }];
     });
   },
   'GET /api/ranked/top': async () => {

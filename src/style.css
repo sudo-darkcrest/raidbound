@@ -1780,3 +1780,29 @@ b.ptitle { font-style: normal; }
 .dialog.startpick { max-height: 94vh; overflow: auto; padding-bottom: 0; }
 .startpick .acts { position: sticky; bottom: 0; background: linear-gradient(transparent, #0b0f22 30%); padding: 1rem 0 .9rem; margin: 0; }
 @media (max-width: 700px) { .startpick .spcount { display: none; } .startpick .acts .btn { width: 100%; } }
+
+/* daily login prize (D100) */
+.dialog.daily { max-width: min(96vw, 720px); max-height: 94vh; overflow: auto; text-align: center; }
+.daily .dsub { color: var(--muted); margin: .2rem 0 .6rem; }
+.daily .dtop { display: flex; align-items: center; justify-content: center; gap: 1.4rem; margin: .4rem 0 .8rem; flex-wrap: wrap; }
+.ddie { width: 120px; height: 120px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(255,200,90,.35)); }
+.ddie .d100 { width: 100%; height: 100%; }
+.ddie.spin { animation: dspin .32s linear infinite; }
+.ddie.land { animation: dland .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes dspin { 0% { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.04); } 100% { transform: rotate(360deg) scale(.92); } }
+@keyframes dland { 0% { transform: scale(1.35) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+.dprize { min-width: 15rem; display: flex; flex-direction: column; gap: .35rem; align-items: center; }
+.dprize > span { color: var(--muted); }
+.dprize > b { font-size: 1.25rem; color: var(--c); text-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+.dprize .dwon { color: #ffe9a8; font-family: Cinzel, Georgia, serif; letter-spacing: .08em; text-transform: uppercase; }
+.dnudge { display: flex; align-items: center; gap: .6rem; } .dnudge span { min-width: 2.2rem; font-weight: 700; }
+.dgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: .2rem auto .5rem; max-width: 560px; }
+.dgrid i { font-style: normal; position: relative; aspect-ratio: 1.25; display: grid; place-items: center; border-radius: 4px; background: color-mix(in srgb, var(--c) 28%, #0b0f22); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); color: var(--c); font-size: .9rem; line-height: 1; }
+.dgrid i b { position: absolute; top: 2px; left: 3px; font-size: .58rem; color: #cfd3e6; font-weight: 600; }
+.dgrid i.reach { outline: 2px dashed #e8d8a0; outline-offset: -2px; }
+.dgrid i.hit { background: var(--c); color: #120c02; box-shadow: 0 0 0 2px #fff, 0 0 16px var(--c); transform: scale(1.12); z-index: 1; }
+.dgrid i.hit b { color: #120c02; }
+.dlegend { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .8rem; font-size: .8rem; margin-bottom: .6rem; }
+.dlegend span { color: var(--c); } .dlegend small { color: var(--muted); }
+.daily .acts { display: flex; justify-content: center; }
+@media (max-width: 600px) { .ddie { width: 88px; height: 88px; } .dgrid i { font-size: .72rem; } .dgrid i b { font-size: .5rem; } .dprize { min-width: 0; } }
