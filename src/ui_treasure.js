@@ -36,12 +36,13 @@
   U.payForPack = (style, size) => {
     size = size || 5;
     if (style === 'core' && size === 5 && save.freeCore > 0) { save.freeCore--; U._paidFree = true; return true; }
+    const fs = save.freeSets || {}; if (style !== 'core' && size === 5 && fs[style] > 0) { fs[style]--; U._paidFree = 'set:' + style; return true; } // daily prize set packs
     const fp = save.freePacks || {}; if (style === 'core' && size > 5 && fp[size] > 0) { fp[size]--; U._paidFree = size; return true; } // daily prize packs
     const pr = RB.packPrice(style, size);
     if (save.gold < pr) { U.toast(`A ${(RB.PACK_SETS[style] || {}).name || ''} pack${size > 5 ? ` of ${size} cards` : ''} costs ${pr} gold. You have ${save.gold}.`); return false; }
     save.gold -= pr; U._paidFree = false; return true;
   };
-  U.refundPack = (style, size) => { if (U._paidFree > 5) { save.freePacks = save.freePacks || {}; save.freePacks[U._paidFree] = (save.freePacks[U._paidFree] || 0) + 1; } else if (U._paidFree) save.freeCore = (save.freeCore || 0) + 1; else save.gold += RB.packPrice(style, size || 5); };
+  U.refundPack = (style, size) => { if (typeof U._paidFree === 'string') { const k = U._paidFree.slice(4); save.freeSets = save.freeSets || {}; save.freeSets[k] = (save.freeSets[k] || 0) + 1; } else if (U._paidFree > 5) { save.freePacks = save.freePacks || {}; save.freePacks[U._paidFree] = (save.freePacks[U._paidFree] || 0) + 1; } else if (U._paidFree) save.freeCore = (save.freeCore || 0) + 1; else save.gold += RB.packPrice(style, size || 5); };
   let packBusy = false; // #53: one purchase at a time; cleared when the cards are shown
   U.packLock = () => { if (packBusy) return false; packBusy = true; return true; };
   U.openPack = function (raidId, heroic, packEl, given, opts) {

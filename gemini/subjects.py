@@ -708,3 +708,16 @@ ANATOMY = 'Correct anatomy: every person has exactly two arms, two hands, two le
 # ---- Dec 12 2026: The Six Paths (six new classes) ----
 from subjects_paths import P as _PATHS
 S.update(_PATHS)
+
+# ---- Dec 15 2026: Fortune's Favor (daily D100 roll exclusives) ----
+_FO = "New set: Fortune's Favor (luck, dice and fortune; found only on the daily roll)"
+_A = ' ' + ANATOMY
+S.update({
+'fo_coin': (_FO, 'Lucky Coin: a single large old gold coin spinning on its edge on a dark wooden tavern table, caught mid-spin so it blurs slightly, a four-leaf clover stamped on its face, warm golden sparkles of luck trailing around it in a little spiral; candlelight, scattered playing dice and a tipped-over pewter mug softly out of focus behind'),
+'fo_teller': (_FO, 'Hedge Fortune-Teller: a kindly middle-aged human woman with a patterned headscarf, hoop earrings and a shawl, sitting behind a small round table in a cosy candle-lit caravan wagon; her left hand rests flat beside three face-down cards, her right hand turns over the middle card, which glows with soft golden light; a cloudy crystal ball on a brass stand on the table, dried herbs and charms hanging from the wagon roof.' + _A),
+'fo_dice': (_FO, "Gambler's Dice: a pair of ornate carved bone six-sided dice with gold-inlaid pips tumbling through the air above a green felt gambling table, one die showing a glowing red six and trailing a small streak of fire, the other wrapped in faint violet smoke; stacks of coins and a leather dice cup on the table below, lantern light, a shadowy smoky gambling den behind"),
+'fo_twist': (_FO, 'Twist of Fate: a lone armoured human hero seen from behind at ground level on a misty battlefield; an enemy arrow speeding toward his back bends aside in mid-air around him as golden threads of fate swirl like ribbons between the arrow and the hero; a huge translucent spinning wheel of fortune made of light glimmers in the sky behind.' + _A),
+'fo_tymbril': (_FO, 'Tymbril, Goblin Bookmaker: a sly grinning goblin with green skin, big ears and a gold tooth, in a too-large striped waistcoat and a small top hat, standing on a wooden crate behind a chalkboard of betting odds (only tally marks and little drawings of a dragon and a knight, no letters); his left hand holds a fat ledger book, his right hand fans out a handful of betting slips; coins piled at his feet, a noisy crowd silhouetted in a torch-lit arena behind.' + _A),
+'fo_seraveth': (_FO, 'Seraveth, Queen of Fortune: a radiant tall fey queen with luminous pale-lilac skin, long flowing silver-and-gold hair and delicate butterfly-like wings of shimmering light, in a gown of midnight blue embroidered with tiny golden stars and dice; she floats above a marble dais, her right hand raised holding a glowing golden six-sided die, her left hand open with a cascade of gold coins and playing-card-like tarot cards (blank faces, no symbols) spiralling around her; a great turning wheel of fortune of gold and starlight blazes behind her in a night sky.' + _A),
+'fo_sprite': (_FO, 'Fortune Sprite: a tiny playful fey sprite the size of a cat with gossamer golden wings, a cheeky smile and a little acorn-cap hat, flying toward the viewer while juggling three small glowing golden dice; twinkling sparkles in the air, a blurred moonlit meadow with mushrooms behind.' + _A),
+})

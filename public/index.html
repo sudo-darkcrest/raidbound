@@ -10205,6 +10205,70 @@ globalThis.RB.WEB_BUILD = true;
   RB.ASC_IDS = Object.keys(C).filter(k => k.startsWith('asc_'));
 })(globalThis.RB);
 
+/* RAIDBOUND — Fortune's Favor (Dec 15, 2026): six cards found only on the daily D100 roll. Neutral (any hero),
+   not in any pack, shop or the Workshop; they can be traded. Dice rolls use the game's shared random (E.rnd),
+   so online games stay in step. Placeholder art until the user's paintings arrive (prompts on the Gemini page). */
+(function (RB) {
+  const C = RB.CARDS, TK = RB.TOKENS;
+  const d6 = E => 1 + Math.floor(E.rnd() * 6);
+  const say = (E, p, card, n, what) => E.log(`${card} rolls a ${n}: ${what}.`, '');
+  const add = (id, o) => { o.id = id; o.fac = 'neutral'; o.set = 'fortune'; o.fortune = true; C[id] = o; };
+  RB.FORTUNE = ['fo_coin', 'fo_teller', 'fo_dice', 'fo_twist', 'fo_tymbril', 'fo_seraveth'];
+
+  TK.fo_sprite = { id: 'fo_sprite', name: 'Fortune Sprite', type: 'ally', atk: 2, hp: 2, race: 'Fey', art: { img: 'fo_sprite', alt: 'd_pixie' } };
+
+  add('fo_coin', { name: 'Lucky Coin', type: 'item', cost: 1, rarity: 'u', tags: ['draw'],
+    text: 'At the start of your turn, flip it: heads (50%), draw an extra card.',
+    flavor: '"Heads, I win. Tails, flip again."',
+    start: async (E, p) => { if (E.rnd() < 0.5) { E.log('The Lucky Coin lands heads: an extra card.', ''); await E.draw(p, 1); } },
+    art: { img: 'fo_coin', alt: 'my_queenseye' } });
+
+  add('fo_teller', { name: 'Hedge Fortune-Teller', type: 'ally', cost: 3, atk: 2, hp: 3, rarity: 'r', race: 'Human', tags: ['draw'],
+    text: 'When she enters play, look at the top 3 cards of your deck. Put the costliest into your hand and the others on the bottom.',
+    flavor: '"I see a long road, a tall stranger, and you owing me two silver."',
+    onEnter: async (E, c) => {
+      const p = c.p, top = p.deck.splice(-3, 3); if (!top.length) return;
+      top.sort((a, b) => (C[a.id].cost || 0) - (C[b.id].cost || 0));
+      const best = top.pop();
+      p.deck.unshift(...top);
+      if (p.hand.length < 10) p.hand.push(best); else p.grave.push(best);
+      E.log(`The Fortune-Teller turns up ${C[best.id].name}.`, '');
+    },
+    art: { img: 'fo_teller', alt: 'my_queenseye' } });
+
+  add('fo_dice', { name: 'Gambler\'s Dice', type: 'item', cost: 2, rarity: 'r', use: { cost: 1, exhaust: true, target: 'enemy' }, tags: ['dmg'], dmg: 3,
+    text: 'Use: pay 1 and exhaust this, then roll a D6. 1-2: 2 damage to your own hero. 3-6: 4 damage to the chosen enemy.',
+    flavor: 'Loaded? Only with hope.',
+    urun: async (E, c) => { const n = d6(E); if (n <= 2) { say(E, c.p, 'Gambler\'s Dice', n, 'bad luck'); await E.dmg(E.heroT(c.p), 2, { kind: 'effect' }); } else { say(E, c.p, 'Gambler\'s Dice', n, 'a hit'); await E.dmg(c.target, 4, { p: c.p, kind: 'effect' }); } },
+    art: { img: 'fo_dice', alt: 'hourglass' } });
+
+  add('fo_twist', { name: 'Twist of Fate', type: 'ability', speed: 'instant', react: 'hero', cost: 2, rarity: 'e', target: 'none', tags: ['elusive', 'shield'], shield: 2,
+    text: 'Roll a D6. 4-6: your hero is Shrouded until your next turn. 1-3: prevent the next 2 damage to your hero.',
+    flavor: 'The arrow was true. The wind had other plans.',
+    run: async (E, c) => { const n = d6(E); if (n >= 4) { say(E, c.p, 'Twist of Fate', n, 'fate turns aside'); E.elusive(c.p); } else { say(E, c.p, 'Twist of Fate', n, 'a small mercy'); E.shield(c.p, 2); } },
+    art: { img: 'fo_twist', alt: 'hourglass' } });
+
+  add('fo_tymbril', { name: 'Tymbril, Goblin Bookmaker', type: 'ally', cost: 4, atk: 3, hp: 4, rarity: 'e', race: 'Goblin', kw: ['unique'], tags: ['ramp'],
+    text: 'At the start of your turn, roll a D6. 5-6: gain 1 extra resource this turn.',
+    flavor: '"Odds on the dragon are terrible. I\'ll take your bet anyway."',
+    start: async (E, p) => { const n = d6(E); if (n >= 5) { say(E, p, 'Tymbril', n, 'pays out'); E.gainRes(p, 1); } },
+    art: { img: 'fo_tymbril', alt: 'tinkerer' } });
+
+  const SER = [
+    ['the party is healed', async (E, p) => { for (const t of E.friendlyChars()) await E.heal(t, 3); }],
+    ['two cards', async (E, p) => E.draw(p, 2)],
+    ['3 damage to each enemy', async (E, p) => { for (const t of E.aoe(E.enemies(), 3)) await E.dmg(t, 3, { p, kind: 'effect' }); }],
+    ['two Fortune Sprites', async (E, p) => E.summonAlly(p, 'fo_sprite', 2)],
+    ['allies +2 ATK', async (E, p) => E.allyTempAtk(p, 2)],
+  ];
+  const seraveth = async (E, p) => { const n = d6(E); if (n === 6) { say(E, p, 'Seraveth', n, 'ALL OF IT'); for (const [, f] of SER) await f(E, p); } else { say(E, p, 'Seraveth', n, SER[n - 1][0]); await SER[n - 1][1](E, p); } };
+  add('fo_seraveth', { name: 'Seraveth, Queen of Fortune', type: 'ally', cost: 7, atk: 5, hp: 7, rarity: 'l', race: 'Fey', kw: ['unique'], tags: ['summon', 'heal', 'aoe', 'draw', 'buff'],
+    text: 'When she enters play, and at the start of each of your turns, roll a D6. 1: heal 3 damage from each friendly hero and ally. 2: draw 2 cards. 3: deal 3 damage to each enemy. 4: summon two 2/2 Fortune Sprites. 5: your allies get +2 ATK this turn. 6: all of them.',
+    flavor: 'She never cheats. She simply never loses.',
+    onEnter: async (E, c) => seraveth(E, c.p), start: seraveth,
+    art: { img: 'fo_seraveth', alt: 'starseer' } });
+})(globalThis.RB);
+
 /* RAIDBOUND — #63 Dungeons: self-running encounters for up to 3 heroes using starter decks.
    The Dungeon flips cards by its Level, marks a random hero each turn (all its attacks go there) and levels up as it is hurt.
    Heroes earn Dungeon XP; each level lets 3 more of your own cards into your starter deck for dungeon runs.
@@ -12031,7 +12095,7 @@ globalThis.RB.WEB_BUILD = true;
     ['collection', 'Collection', 'Cards'], ['heroes', 'Heroes', 'Heroes'], ['vault', 'The Vault', 'Vault'], ['rules', 'How to play', 'Guide'], ['settings', 'Settings', 'Settings']];
   const NAV_ON = new Set(['title', 'setup', 'dungeons', 'online', 'social', 'market', 'collection', 'heroes', 'vault', 'rules', 'settings', 'deck', 'end']); // #157: every page but battles
   U.navHTML = function (cur) {
-    const nFree = (save.freeCore || 0) + Object.values(save.freePacks || {}).reduce((a, b) => a + b, 0);
+    const nFree = (save.freeCore || 0) + [...Object.values(save.freePacks || {}), ...Object.values(save.freeSets || {})].reduce((a, b) => a + b, 0);
     const free = nFree > 0 ? `<i class="navdot" title="${nFree} free pack${nFree > 1 ? 's' : ''}">${nFree}</i>` : '';
     return `<nav class="topnav" aria-label="Menu"><div class="navin">${NAV.map(([id, full, short]) => `<button class="${id === cur ? 'on' : ''}" data-nav="${id}"${id === cur ? ' aria-current="page"' : ''} title="${full}"><svg viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span class="nfull">${full}</span><span class="nshort">${short}</span>${id === 'market' ? `<span class="goldchip">${save.gold}</span>${free}` : ''}${id === 'social' && U.socialBadge ? `<i class="navdot" title="Friend requests and trade offers">${U.socialBadge}</i>` : ''}</button>`).join('')}</div></nav>`;
   };
@@ -12399,7 +12463,7 @@ globalThis.RB.WEB_BUILD = true;
         }
       };
     }
-    const sets = { all: 'All cards', core: 'Core set', ember: 'Emberfall packs', frost: 'Frostwing packs', void: 'Voidshade packs', armory: 'The Armory packs', wild: 'Wildbloom packs', sun: 'Sunscorch packs', paths: 'The Six Paths packs', ogre: 'Ogre\'s Larder treasure', crypt: 'Crypt treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure', molten: 'Molten Spire treasure', tide: 'Sunken Cathedral treasure', loot: 'Loot cards' };
+    const sets = { all: 'All cards', core: 'Core set', ember: 'Emberfall packs', frost: 'Frostwing packs', void: 'Voidshade packs', armory: 'The Armory packs', wild: 'Wildbloom packs', sun: 'Sunscorch packs', paths: 'The Six Paths packs', fortune: 'Fortune\'s Favor (daily roll)', ogre: 'Ogre\'s Larder treasure', crypt: 'Crypt treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure', molten: 'Molten Spire treasure', tide: 'Sunken Cathedral treasure', loot: 'Loot cards' };
     function draw(keep) {
       if (view === 'decks') return drawDecks();
       if (view === 'bosses') return drawBosses();
@@ -12425,11 +12489,11 @@ globalThis.RB.WEB_BUILD = true;
       // #116: how much of each set you have collected (a card counts once you own at least one copy)
       const inSet = k => Object.values(C).filter(d => inCol(d, k));
       const prog = k => { const l = inSet(k), h = l.filter(d => save.owned[d.id] > 0).length; return { h, t: l.length, pct: l.length ? Math.round(100 * h / l.length) : 0 }; };
-      const SHORT = { paths: 'Six Paths', ember: 'Emberfall', frost: 'Frostwing', void: 'Voidshade', armory: 'Armory', wild: 'Wildbloom', sun: 'Sunscorch', molten: 'Molten treasure', tide: 'Cathedral treasure', ogre: 'Larder treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure' };
+      const SHORT = { fortune: 'Fortune', paths: 'Six Paths', ember: 'Emberfall', frost: 'Frostwing', void: 'Voidshade', armory: 'Armory', wild: 'Wildbloom', sun: 'Sunscorch', molten: 'Molten treasure', tide: 'Cathedral treasure', ogre: 'Larder treasure', spider: 'Broodmaw treasure', plague: 'Greywater treasure' };
       const setBtn = (k, v) => { const p = prog(k), done = p.t && p.h === p.t;
         return `<button class="btn small setbtn ${set === k ? '' : 'ghost'} ${done ? 'done' : ''}" data-set="${k}" title="${esc(v)}: ${p.h} of ${p.t} collected"><span class="sn">${esc(SHORT[k] || v)}${done ? ' <b class="sdone">&#10003;</b>' : ''}</span><span class="sc">${p.h} / ${p.t}</span><i class="sbar"><b style="width:${p.pct}%"></b></i></button>`; };
       const cur = prog(set), setLine = `<p class="setline">${set === 'all' ? 'You have collected' : `${esc(sets[set])}: you have`} <b>${cur.h} of ${cur.t}</b> cards (${cur.pct}%).${cur.h === cur.t ? ' <b class="sdone">Set complete!</b>' : ` ${cur.t - cur.h} still to find.`}</p>`;
-      const poolHTML = list => list.length ? list.map((d, i) => { const o = save.owned[d.id] || 0; return `${F.sort === 'type' && d.set === 'grandcore' && (i === 0 || list[i - 1].set !== 'grandcore') ? '<div class="coldiv"><span>Grand Core</span><small>Special cards found only in the 20-card Grand Core Booster</small></div>' : ''}<div class="slot cardslot ${o ? '' : 'dim'}">${o > 0 ? `<span class="count">${o}</span>` : ''}${U.cardHTML(d.id, { holo: (save.holo[d.id] || 0) > 0 })}<div class="owned">${o ? `Own ${o}${save.holo[d.id] ? ` · ${save.holo[d.id]} holofoil` : ''}` : (d.type === 'master' ? `Comes with ${esc(((RB.HEROES[d.hero] || {}).name || 'its hero').split(',')[0])} when you can play them` : d.set === 'core' ? 'Found in Raidbound Core packs (Market)' : d.set === 'grandcore' ? 'Only in Grand Core Boosters (Market, 20-card Core pack)' : d.mythic ? `Mythic: beat ${esc((R[d.set] || {}).short || 'the boss')} on Mythic` : d.set === 'frontier' ? `Found in ${RB.PACK_SETS[d.pack] ? RB.PACK_SETS[d.pack].name : 'Frontier'} booster packs (Market)` : d.set === 'loot' ? 'Rare drop from treasure packs' : 'Win it from ' + (Object.values(R).find(r => r.treasure.includes(d.id)) || { name: 'a raid' }).name)}</div><div class="usable">${esc(U.usableBy(d))}</div></div>`; }).join('') : '<p class="sub nomatch">No cards match. Try fewer words or clear the filters.</p>';
+      const poolHTML = list => list.length ? list.map((d, i) => { const o = save.owned[d.id] || 0; return `${F.sort === 'type' && d.set === 'grandcore' && (i === 0 || list[i - 1].set !== 'grandcore') ? '<div class="coldiv"><span>Grand Core</span><small>Special cards found only in the 20-card Grand Core Booster</small></div>' : ''}<div class="slot cardslot ${o ? '' : 'dim'}">${o > 0 ? `<span class="count">${o}</span>` : ''}${U.cardHTML(d.id, { holo: (save.holo[d.id] || 0) > 0 })}<div class="owned">${o ? `Own ${o}${save.holo[d.id] ? ` · ${save.holo[d.id]} holofoil` : ''}` : (d.type === 'master' ? `Comes with ${esc(((RB.HEROES[d.hero] || {}).name || 'its hero').split(',')[0])} when you can play them` : d.set === 'core' ? 'Found in Raidbound Core packs (Market)' : d.set === 'grandcore' ? 'Only in Grand Core Boosters (Market, 20-card Core pack)' : d.mythic ? `Mythic: beat ${esc((R[d.set] || {}).short || 'the boss')} on Mythic` : d.set === 'frontier' ? `Found in ${RB.PACK_SETS[d.pack] ? RB.PACK_SETS[d.pack].name : 'Frontier'} booster packs (Market)` : d.set === 'loot' ? 'Rare drop from treasure packs' : d.set === 'fortune' ? 'Only from the daily roll' : 'Win it from ' + (Object.values(R).find(r => r.treasure.includes(d.id)) || { name: 'a raid' }).name)}</div><div class="usable">${esc(U.usableBy(d))}</div></div>`; }).join('') : '<p class="sub nomatch">No cards match. Try fewer words or clear the filters.</p>';
       const el = U.show('collection', `<div class="page"><div class="pagehead"><h2>Collection</h2>${viewSeg()}<span class="sp"></span><span class="chip">${have} / ${total} cards discovered</span></div>
         <div class="filters setfilters">${Object.entries(sets).map(([k, v]) => setBtn(k, v)).join('')}</div>${setLine}
         ${showLoot ? `<h3 class="sec">Your loot codes</h3>${lootRows}<h3 class="sec">Cards</h3>` : ''}
@@ -14094,12 +14158,13 @@ globalThis.RB.WEB_BUILD = true;
   U.payForPack = (style, size) => {
     size = size || 5;
     if (style === 'core' && size === 5 && save.freeCore > 0) { save.freeCore--; U._paidFree = true; return true; }
+    const fs = save.freeSets || {}; if (style !== 'core' && size === 5 && fs[style] > 0) { fs[style]--; U._paidFree = 'set:' + style; return true; } // daily prize set packs
     const fp = save.freePacks || {}; if (style === 'core' && size > 5 && fp[size] > 0) { fp[size]--; U._paidFree = size; return true; } // daily prize packs
     const pr = RB.packPrice(style, size);
     if (save.gold < pr) { U.toast(`A ${(RB.PACK_SETS[style] || {}).name || ''} pack${size > 5 ? ` of ${size} cards` : ''} costs ${pr} gold. You have ${save.gold}.`); return false; }
     save.gold -= pr; U._paidFree = false; return true;
   };
-  U.refundPack = (style, size) => { if (U._paidFree > 5) { save.freePacks = save.freePacks || {}; save.freePacks[U._paidFree] = (save.freePacks[U._paidFree] || 0) + 1; } else if (U._paidFree) save.freeCore = (save.freeCore || 0) + 1; else save.gold += RB.packPrice(style, size || 5); };
+  U.refundPack = (style, size) => { if (typeof U._paidFree === 'string') { const k = U._paidFree.slice(4); save.freeSets = save.freeSets || {}; save.freeSets[k] = (save.freeSets[k] || 0) + 1; } else if (U._paidFree > 5) { save.freePacks = save.freePacks || {}; save.freePacks[U._paidFree] = (save.freePacks[U._paidFree] || 0) + 1; } else if (U._paidFree) save.freeCore = (save.freeCore || 0) + 1; else save.gold += RB.packPrice(style, size || 5); };
   let packBusy = false; // #53: one purchase at a time; cleared when the cards are shown
   U.packLock = () => { if (packBusy) return false; packBusy = true; return true; };
   U.openPack = function (raidId, heroic, packEl, given, opts) {
@@ -14258,7 +14323,7 @@ globalThis.RB.WEB_BUILD = true;
 
     // #96: one tile per pack; the three Core sizes are separate packs with their own art
     const packTile = o => {
-      const k = o.style, PS = RB.PACK_SETS[k], pool = RB.packPool(k), got = pool.filter(d => (save.owned[d.id] || 0) > 0).length, opened = (save.packs || {})[k] || 0, pr = RB.packPrice(k, o.size), free = k === 'core' && (o.size === 5 ? save.freeCore > 0 : (save.freePacks || {})[o.size] > 0), can = free || save.gold >= pr;
+      const k = o.style, PS = RB.PACK_SETS[k], pool = RB.packPool(k), got = pool.filter(d => (save.owned[d.id] || 0) > 0).length, opened = (save.packs || {})[k] || 0, pr = RB.packPrice(k, o.size), free = k === 'core' ? (o.size === 5 ? save.freeCore > 0 : (save.freePacks || {})[o.size] > 0) : (o.size || 5) === 5 && (save.freeSets || {})[k] > 0, can = free || save.gold >= pr;
       const blurb = o.size === 10 ? 'Ten core cards in one pack, with one uncommon or better in every 5. Counts as 2 packs.' : o.size === 20 ? `Fifteen core cards plus five Grand Core cards you can only find in this pack. Counts as 4 packs.` : PS.blurb;
       const core = k === 'core', perCard = Math.round(pr / o.size * 10) / 10;
       return `<div class="packpick setpick" style="--sc:${o.col || PS.col}">${U.packHTML({ theme: k, art: o.art, cls: o.size > 5 ? 'sz' + o.size : '', act: 'buy', set: o.size === 20 && k === 'core' ? 'Grand Core' : (PS.short || PS.name) + ' Set', count: `${o.size} random cards`, data: `data-style="${k}" data-size="${o.size}"`, label: free ? `Open a free ${o.name} pack` : `Buy a ${o.name} for ${pr} gold` })}<div class="pname">${core ? (o.size === 20 ? 'Grand Core Booster · 20 cards' : `Core set · ${o.size} cards`) : o.name}</div><div class="ptheme">${core ? `<span class="sizechip">${o.size === 5 ? 'Small pack' : o.size === 10 ? 'Medium pack' : 'Grand Core'}</span> ${perCard} gold a card` : esc(PS.theme)}</div><p class="pblurb">${esc(core ? (o.size === 5 ? 'Five cards from the Core set: one uncommon or better, the rest mostly commons.' : o.size === 10 ? 'The same Core set, ten cards at once. One uncommon or better in every 5. Counts as 2 packs.' : `Twenty cards: fifteen from the Core set (one uncommon or better in every 5) and five Grand Core cards. Grand Core cards are stronger and only come in this pack. Counts as 4 packs.`) : blurb)}</p><div class="pgot"><b>${got}</b> of ${pool.length} found · ${opened} opened</div><button class="btn small ${can ? 'primary' : ''}" data-act="buy" data-style="${k}" data-size="${o.size}" ${can ? '' : 'disabled'}>${free ? `Open free pack (${save.freeCore} left)` : `Buy — ${pr} gold`}</button></div>`;
@@ -14267,7 +14332,7 @@ globalThis.RB.WEB_BUILD = true;
       const fr = RB.FRONTIER, have = fr.filter(id => (save.owned[id] || 0) > 0).length;
       const cheapest = RB.CORE_PACK_PRICE;
       body = `<p class="lede">Every raid pays you gold, win or lose. A pack holds <b>5 cards</b>, and some come as holofoils. The <b>Raidbound Core</b> pack (${RB.CORE_PACK_PRICE} gold) has the core cards every class uses: one uncommon or better, the rest mostly commons. There are also bigger Core packs, each with its own wrapper: <b>10 cards for ${RB.packPrice('core', 10)}</b> and the <b>Grand Core Booster</b>: <b>20 cards for ${RB.packPrice('core', 20)}</b> gold, with one uncommon or better in every 5 and <b>five Grand Core cards</b> you can't get anywhere else. Each themed wrapper (${price} gold) is its own set: at least three cards from that set (one uncommon or better), the rest usually from the set too, with the odd core card. Each themed set hides one very rare <b class="legend">Legendary</b>, and opening 5 of one kind unlocks its table theme.</p>
-      ${Object.entries(save.freePacks || {}).some(([, n]) => n > 0) ? `<div class="giftnote"><b>Daily roll prize:</b> you have ${Object.entries(save.freePacks).filter(([, n]) => n > 0).map(([z, n]) => `<b>${n} free ${z == 20 ? 'Grand Core (20-card)' : z + '-card Core'} pack${n > 1 ? 's' : ''}</b>`).join(' and ')}. ${U.isPhone() ? 'Tap' : 'Click'} that pack below to open it.</div>` : ''}
+      ${[...Object.entries(save.freePacks || {}), ...Object.entries(save.freeSets || {})].some(([, n]) => n > 0) ? `<div class="giftnote"><b>Daily roll prize:</b> you have ${[...Object.entries(save.freePacks || {}).filter(([, n]) => n > 0).map(([z, n]) => `<b>${n} free ${z == 20 ? 'Grand Core (20-card)' : z + '-card Core'} pack${n > 1 ? 's' : ''}</b>`), ...Object.entries(save.freeSets || {}).filter(([, n]) => n > 0).map(([k, n]) => `<b>${n} free ${esc(RB.PACK_SETS[k].name)} pack${n > 1 ? 's' : ''}</b>`)].join(' and ')}. ${U.isPhone() ? 'Tap' : 'Click'} that pack below to open it.</div>` : ''}
       ${save.freeCore > 0 ? `<div class="giftnote"><b>Welcome gift:</b> you have <b>${save.freeCore} free Raidbound Core pack${save.freeCore > 1 ? 's' : ''}</b>. ${U.isPhone() ? 'Tap' : 'Click'} the 5-card Raidbound Core pack to open ${save.freeCore > 1 ? 'one' : 'it'}.</div>` : ''}
       <h3 class="packhead">Raidbound Core <small>one set, three pack sizes</small></h3>
       <p class="coreexplain">All three of these packs pull cards from the <b>same Core set</b>, with the same odds. The <b>Grand Core Booster</b> (20 cards) also holds <b>five Grand Core cards</b>: stronger cards found only in that pack.</p><div class="packrow">${RB.packOffers().filter(o => o.style === 'core').map(packTile).join('')}</div>
@@ -14989,9 +15054,19 @@ globalThis.RB.WEB_BUILD = true;
     core10: { t: 'pack', size: 10, name: 'A 10-card Core pack', tier: 4 },
     cos: { t: 'cos', name: 'A cosmetic or hero skin', tier: 5 },
     jackpot: { t: 'jackpot', size: 20, n: 1000, name: 'JACKPOT: a Grand Core pack + 1,000 gold', tier: 6 },
+    setpack: { t: 'setpack', name: 'A set booster pack', tier: 3 },
+    rare: { t: 'card', r: 'r', name: 'A rare card you don\'t have', tier: 3 },
+    epic: { t: 'card', r: 'e', name: 'An epic card you don\'t have', tier: 4 },
+    fortune: { t: 'fortune', name: 'A Fortune\'s Favor card', tier: 5 },
+    seraveth: { t: 'seraveth', name: 'LEGENDARY: Seraveth, Queen of Fortune', tier: 6 },
   };
   const AT = { // which numbers win what; everything not listed is 50 gold
     jackpot: [37],
+    seraveth: [58],
+    fortune: [27],
+    epic: [44],
+    rare: [12, 75],
+    setpack: [32, 64],
     cos: [14, 68],
     core10: [6, 52, 83],
     g500: [23, 45, 61, 79],
@@ -15004,7 +15079,7 @@ globalThis.RB.WEB_BUILD = true;
   for (const [k, nums] of Object.entries(AT)) for (const n of nums) TABLE[n] = k;
   RB.DAILY = { P, TABLE, prizeAt: n => P[TABLE[Math.max(1, Math.min(100, n))]] };
   const TIER_COL = ['#7a6a4a', '#b89a4a', '#5ab8e8', '#5ae88a', '#c070ff', '#ff8a3a', '#ffd84a'];
-  const ICON = { gold: '◉', holo: '✦', pack: '▣', cos: '❖', jackpot: '★' };
+  const ICON = { gold: '◉', holo: '✦', pack: '▣', cos: '❖', jackpot: '★', setpack: '▤', card: '♦', fortune: '⚅', seraveth: '♛' };
 
   /* ---------- giving the prize ---------- */
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -15030,8 +15105,25 @@ globalThis.RB.WEB_BUILD = true;
       if (k === 'cos') { save.cos.push(id); return `the ${RB.COSMETICS[id].name} ${({ back: 'card back', board: 'table', pet: 'companion' })[RB.COSMETICS[id].kind] || 'cosmetic'}`; }
       (save.skinsOwned = save.skinsOwned || []).push(id); return `the ${RB.SKINS[id].name} skin`;
     }
+    const gain = id => { save.owned[id] = (save.owned[id] || 0) + 1; return RB.CARDS[id].name; };
+    if (prize.t === 'setpack') { // a 5-card booster from one of the themed sets
+      const sets = Object.keys(RB.PACK_SETS).filter(k => k !== 'core' && k !== 'grandcore' && RB.packPool(k).length);
+      const k = pick(sets); save.freeSets = save.freeSets || {}; save.freeSets[k] = (save.freeSets[k] || 0) + 1;
+      return `a free ${RB.PACK_SETS[k].name} pack`;
+    }
+    if (prize.t === 'card') { // a card of that rarity from the packs that you don't own yet
+      const pool = new Set([...RB.CORE_POOL(), ...Object.keys(RB.PACK_SETS).filter(k => k !== 'core').flatMap(k => RB.packPool(k))]);
+      const all = [...pool].filter(d => d.rarity === prize.r && d.type !== 'master' && d.type !== 'land');
+      const fresh = all.filter(d => !(save.owned[d.id] > 0));
+      if (!all.length) { save.gold = (save.gold || 0) + 300; return '300 gold'; }
+      const d = pick(fresh.length ? fresh : all); return `${prize.r === 'e' ? 'the epic card' : 'the rare card'} ${gain(d.id)}`;
+    }
+    if (prize.t === 'fortune') { const ids = RB.FORTUNE.filter(id => RB.CARDS[id].rarity !== 'l'), fresh = ids.filter(id => !(save.owned[id] > 0)); return `the Fortune's Favor card ${gain(pick(fresh.length ? fresh : ids))}`; }
+    if (prize.t === 'seraveth') { if (save.owned.fo_seraveth > 0) { save.gold = (save.gold || 0) + 1000; return '1,000 gold (you already have Seraveth!)'; } return `the legendary ${gain('fo_seraveth')}`; }
     return '';
   }
+
+  RB.DAILY.give = give;
 
   /* ---------- the popup ---------- */
   const dieSVG = n => `<svg class="d100" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="d1g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#d4a040"/><stop offset="1" stop-color="#7a4a10"/></linearGradient></defs>

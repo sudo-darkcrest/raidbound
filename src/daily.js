@@ -15,9 +15,19 @@
     core10: { t: 'pack', size: 10, name: 'A 10-card Core pack', tier: 4 },
     cos: { t: 'cos', name: 'A cosmetic or hero skin', tier: 5 },
     jackpot: { t: 'jackpot', size: 20, n: 1000, name: 'JACKPOT: a Grand Core pack + 1,000 gold', tier: 6 },
+    setpack: { t: 'setpack', name: 'A set booster pack', tier: 3 },
+    rare: { t: 'card', r: 'r', name: 'A rare card you don\'t have', tier: 3 },
+    epic: { t: 'card', r: 'e', name: 'An epic card you don\'t have', tier: 4 },
+    fortune: { t: 'fortune', name: 'A Fortune\'s Favor card', tier: 5 },
+    seraveth: { t: 'seraveth', name: 'LEGENDARY: Seraveth, Queen of Fortune', tier: 6 },
   };
   const AT = { // which numbers win what; everything not listed is 50 gold
     jackpot: [37],
+    seraveth: [58],
+    fortune: [27],
+    epic: [44],
+    rare: [12, 75],
+    setpack: [32, 64],
     cos: [14, 68],
     core10: [6, 52, 83],
     g500: [23, 45, 61, 79],
@@ -30,7 +40,7 @@
   for (const [k, nums] of Object.entries(AT)) for (const n of nums) TABLE[n] = k;
   RB.DAILY = { P, TABLE, prizeAt: n => P[TABLE[Math.max(1, Math.min(100, n))]] };
   const TIER_COL = ['#7a6a4a', '#b89a4a', '#5ab8e8', '#5ae88a', '#c070ff', '#ff8a3a', '#ffd84a'];
-  const ICON = { gold: '◉', holo: '✦', pack: '▣', cos: '❖', jackpot: '★' };
+  const ICON = { gold: '◉', holo: '✦', pack: '▣', cos: '❖', jackpot: '★', setpack: '▤', card: '♦', fortune: '⚅', seraveth: '♛' };
 
   /* ---------- giving the prize ---------- */
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -56,8 +66,25 @@
       if (k === 'cos') { save.cos.push(id); return `the ${RB.COSMETICS[id].name} ${({ back: 'card back', board: 'table', pet: 'companion' })[RB.COSMETICS[id].kind] || 'cosmetic'}`; }
       (save.skinsOwned = save.skinsOwned || []).push(id); return `the ${RB.SKINS[id].name} skin`;
     }
+    const gain = id => { save.owned[id] = (save.owned[id] || 0) + 1; return RB.CARDS[id].name; };
+    if (prize.t === 'setpack') { // a 5-card booster from one of the themed sets
+      const sets = Object.keys(RB.PACK_SETS).filter(k => k !== 'core' && k !== 'grandcore' && RB.packPool(k).length);
+      const k = pick(sets); save.freeSets = save.freeSets || {}; save.freeSets[k] = (save.freeSets[k] || 0) + 1;
+      return `a free ${RB.PACK_SETS[k].name} pack`;
+    }
+    if (prize.t === 'card') { // a card of that rarity from the packs that you don't own yet
+      const pool = new Set([...RB.CORE_POOL(), ...Object.keys(RB.PACK_SETS).filter(k => k !== 'core').flatMap(k => RB.packPool(k))]);
+      const all = [...pool].filter(d => d.rarity === prize.r && d.type !== 'master' && d.type !== 'land');
+      const fresh = all.filter(d => !(save.owned[d.id] > 0));
+      if (!all.length) { save.gold = (save.gold || 0) + 300; return '300 gold'; }
+      const d = pick(fresh.length ? fresh : all); return `${prize.r === 'e' ? 'the epic card' : 'the rare card'} ${gain(d.id)}`;
+    }
+    if (prize.t === 'fortune') { const ids = RB.FORTUNE.filter(id => RB.CARDS[id].rarity !== 'l'), fresh = ids.filter(id => !(save.owned[id] > 0)); return `the Fortune's Favor card ${gain(pick(fresh.length ? fresh : ids))}`; }
+    if (prize.t === 'seraveth') { if (save.owned.fo_seraveth > 0) { save.gold = (save.gold || 0) + 1000; return '1,000 gold (you already have Seraveth!)'; } return `the legendary ${gain('fo_seraveth')}`; }
     return '';
   }
+
+  RB.DAILY.give = give;
 
   /* ---------- the popup ---------- */
   const dieSVG = n => `<svg class="d100" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="d1g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#d4a040"/><stop offset="1" stop-color="#7a4a10"/></linearGradient></defs>
