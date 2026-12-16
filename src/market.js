@@ -112,7 +112,7 @@
       const G = A.GEN || {}, SP = RB.SKIN_PRICE;
       const skins = Object.entries(RB.SKINS).filter(([, s]) => !s.level).map(([sid, s]) => {
         const h = RB.HEROES[s.hero], own = U.ownsSkin(sid), using = U.heroSkin(s.hero) === sid, open = U.heroOpen(s.hero);
-        return `<div class="skin ${using ? 'using' : ''}"><div class="skinimg"><img alt="" src="${G['skin_' + sid] || ''}">${using ? '<span class="eq">In use</span>' : ''}</div><h4>${esc(s.name)}</h4><p class="cdesc">${esc(s.desc)}</p>
+        return `<div class="skin ${using ? 'using' : ''}"><div class="skinimg"><img alt="" title="Show the card in this skin" data-zoomskin="${sid}" data-zoomhero="${s.hero}" src="${G['skin_' + sid] || ''}">${using ? '<span class="eq">In use</span>' : ''}</div><h4>${esc(s.name)}</h4><p class="cdesc">${esc(s.desc)}</p>
           ${!open ? `<span class="chip">Unlock ${esc(h.name.split(' ')[0])} first</span>` : !own ? `<button class="btn small ${save.gold >= SP ? 'primary' : ''}" data-skinbuy="${sid}" ${save.gold >= SP ? '' : 'disabled'}>Buy — ${SP} gold</button>` : using ? `<button class="btn small ghost" data-skinoff="${s.hero}">Use the original look</button>` : `<button class="btn small" data-skinuse="${sid}">Use this skin</button>`}</div>`;
       }).join('');
       body = `<h3 class="sec" style="margin-top:.4rem">Hero skins</h3><p class="lede">A new look for a hero you already play: black obsidian plate, polished gold, winter silver or new robes. Your skin shows on the hero card, in raid setup and in the party list. Just for looks: skins never change the rules.</p>

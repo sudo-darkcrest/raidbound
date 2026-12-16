@@ -267,9 +267,10 @@
     const text = isBoss || isTok ? `${(d.kw || []).map(k => `<b class="kw">${RB.KEYWORDS[k][0]}.</b>`).join(' ')} ${esc(d.text || '')}` : rulesHTML(d);
     return `<div class="${cls.join(' ')}" data-card="${id}"><div class="cf">${cost}<div class="cin"><div class="cname${long ? ' long' : ''}">${esc(d.name)}</div><img class="cart" alt="" loading="lazy" decoding="async" src="${U.cardArt(id)}">${reachBadge(d)}${d.loot ? '<span class="settag loot">Loot</span>' : d.mythic ? '<span class="settag mythic">Mythic</span>' : d.set === 'grandcore' ? '<span class="settag gcore">Grand Core</span>' : ''}<div class="ctype"><span>${type}</span><span class="icons">${isBoss || isTok ? '' : icons(d)}</span></div><div class="ctext">${text}</div></div>${stats}<div class="rar"></div><div class="holofx"></div></div></div>`;
   };
-  U.heroCardHTML = function (hid) {
+  U.heroCardHTML = function (hid, skin) {
     const h = RB.HEROES[hid];
-    return `<div class="card t-hero r-r" data-hero="${hid}"><div class="cf"><div class="cin"><div class="cname${h.name.length > 19 ? ' long' : ''}" style="padding-left:3cqw">${esc(h.name)}</div><img class="cart" alt="" src="${U.cardArt(hid)}"><div class="ctype"><span>${h.race} ${RB.CLASSES[h.cls].name} — ${h.spec}</span><span class="icons">${IC[h.fac]}${IC[h.cls]}</span></div><div class="ctext"><span class="gear">${RB.PROFS[h.profs[0]]} · ${RB.PROFS[h.profs[1]]}</span><b class="kw">${esc(h.power.name)}</b> (once per game): ${esc(h.power.text)}${h.trait ? `<br><b class="kw">${esc(h.trait.split(':')[0])}:</b>${esc(h.trait.split(':').slice(1).join(':'))}` : ''}<span class="fl">${esc(h.flavor)}</span></div></div><div class="stat hp">${h.hp}</div><div class="rar"></div></div></div>`;
+    const art = skin === 'classic' ? A.uri(h.art, 'c:' + hid) : skin && RB.SKINS[skin] ? ((A.GEN || {})['skin_' + skin] || (RB.SKINS[skin].art ? A.uri(RB.SKINS[skin].art, 'skin:' + skin) : U.cardArt(hid))) : U.cardArt(hid);
+    return `<div class="card t-hero r-r" data-hero="${hid}"><div class="cf"><div class="cin"><div class="cname${h.name.length > 19 ? ' long' : ''}" style="padding-left:3cqw">${esc(h.name)}</div><img class="cart" alt="" src="${art}"><div class="ctype"><span>${h.race} ${RB.CLASSES[h.cls].name} — ${h.spec}</span><span class="icons">${IC[h.fac]}${IC[h.cls]}</span></div><div class="ctext"><span class="gear">${RB.PROFS[h.profs[0]]} · ${RB.PROFS[h.profs[1]]}</span><b class="kw">${esc(h.power.name)}</b> (once per game): ${esc(h.power.text)}${h.trait ? `<br><b class="kw">${esc(h.trait.split(':')[0])}:</b>${esc(h.trait.split(':').slice(1).join(':'))}` : ''}<span class="fl">${esc(h.flavor)}</span></div></div><div class="stat hp">${h.hp}</div><div class="rar"></div></div></div>`;
   };
 
   /* ---------- hover preview ---------- */
@@ -307,7 +308,7 @@
     const wrap = z.querySelector('.zwrap'), hint = z.querySelector('.zhint'); z.style.setProperty('--zw', Math.round(w / 2) + 'px');
     const show = (k, dir) => {
       i = (k + list.length) % list.length;
-      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
+      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id, list[i].skin) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
       wrap.classList.remove('sl', 'sr'); void wrap.offsetWidth; if (dir) wrap.classList.add(dir > 0 ? 'sl' : 'sr');
       hint.textContent = many ? `${i + 1} of ${list.length} · ${U.isPhone() ? 'swipe for more · tap outside to close' : 'arrow keys or the arrows for more · click outside to close'}` : `${U.isPhone() ? 'Tap' : 'Click'} anywhere to close`;
     };
@@ -332,6 +333,14 @@
       e.stopPropagation(); e.preventDefault();
       const all = Object.keys(RB.HEROES);
       U.zoomCard(id, { list: all.map(h => ({ id: h })), index: all.indexOf(id) });
+    }, true);
+    // skins (Heroes page and Market): click a skin's picture to see the hero card in that skin, and step through the hero's other looks
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('[data-zoomskin]'); if (!t || document.querySelector('.cardzoom')) return;
+      e.stopPropagation(); e.preventDefault();
+      const sid = t.dataset.zoomskin, hid = t.dataset.zoomhero || (RB.SKINS[sid] && RB.SKINS[sid].hero); if (!hid) return;
+      const looks = ['classic', ...Object.keys(RB.SKINS).filter(k => RB.SKINS[k].hero === hid)];
+      U.zoomCard(hid, { list: looks.map(k => ({ id: hid, skin: k })), index: Math.max(0, looks.indexOf(sid)) });
     }, true);
     // the cards to step through: everything shown in the same grid, in order
     const siblings = t => {

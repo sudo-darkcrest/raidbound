@@ -1811,3 +1811,4 @@ b.ptitle { font-style: normal; }
 .hdetail .hcard .card[data-hero], .zoomhero { cursor: zoom-in; }
 .hdetail .hcard::after { content: 'Click the card to see it large'; display: block; text-align: center; font-size: .78rem; color: var(--muted); margin-top: .3rem; }
 @media (max-width: 760px) { .hdetail .hcard { display: block; } .hdetail .hcard .card { --cw: 150px; margin: 0 auto; } .hdetail .hcard::after { content: 'Tap the card to see it large'; } }
+[data-zoomskin] { cursor: zoom-in; }

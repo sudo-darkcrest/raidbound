@@ -1832,6 +1832,7 @@ b.ptitle { font-style: normal; }
 .hdetail .hcard .card[data-hero], .zoomhero { cursor: zoom-in; }
 .hdetail .hcard::after { content: 'Click the card to see it large'; display: block; text-align: center; font-size: .78rem; color: var(--muted); margin-top: .3rem; }
 @media (max-width: 760px) { .hdetail .hcard { display: block; } .hdetail .hcard .card { --cw: 150px; margin: 0 auto; } .hdetail .hcard::after { content: 'Tap the card to see it large'; } }
+[data-zoomskin] { cursor: zoom-in; }
 
 </style>
 </head>
@@ -11456,9 +11457,10 @@ b.ptitle { font-style: normal; }
     const text = isBoss || isTok ? `${(d.kw || []).map(k => `<b class="kw">${RB.KEYWORDS[k][0]}.</b>`).join(' ')} ${esc(d.text || '')}` : rulesHTML(d);
     return `<div class="${cls.join(' ')}" data-card="${id}"><div class="cf">${cost}<div class="cin"><div class="cname${long ? ' long' : ''}">${esc(d.name)}</div><img class="cart" alt="" loading="lazy" decoding="async" src="${U.cardArt(id)}">${reachBadge(d)}${d.loot ? '<span class="settag loot">Loot</span>' : d.mythic ? '<span class="settag mythic">Mythic</span>' : d.set === 'grandcore' ? '<span class="settag gcore">Grand Core</span>' : ''}<div class="ctype"><span>${type}</span><span class="icons">${isBoss || isTok ? '' : icons(d)}</span></div><div class="ctext">${text}</div></div>${stats}<div class="rar"></div><div class="holofx"></div></div></div>`;
   };
-  U.heroCardHTML = function (hid) {
+  U.heroCardHTML = function (hid, skin) {
     const h = RB.HEROES[hid];
-    return `<div class="card t-hero r-r" data-hero="${hid}"><div class="cf"><div class="cin"><div class="cname${h.name.length > 19 ? ' long' : ''}" style="padding-left:3cqw">${esc(h.name)}</div><img class="cart" alt="" src="${U.cardArt(hid)}"><div class="ctype"><span>${h.race} ${RB.CLASSES[h.cls].name} — ${h.spec}</span><span class="icons">${IC[h.fac]}${IC[h.cls]}</span></div><div class="ctext"><span class="gear">${RB.PROFS[h.profs[0]]} · ${RB.PROFS[h.profs[1]]}</span><b class="kw">${esc(h.power.name)}</b> (once per game): ${esc(h.power.text)}${h.trait ? `<br><b class="kw">${esc(h.trait.split(':')[0])}:</b>${esc(h.trait.split(':').slice(1).join(':'))}` : ''}<span class="fl">${esc(h.flavor)}</span></div></div><div class="stat hp">${h.hp}</div><div class="rar"></div></div></div>`;
+    const art = skin === 'classic' ? A.uri(h.art, 'c:' + hid) : skin && RB.SKINS[skin] ? ((A.GEN || {})['skin_' + skin] || (RB.SKINS[skin].art ? A.uri(RB.SKINS[skin].art, 'skin:' + skin) : U.cardArt(hid))) : U.cardArt(hid);
+    return `<div class="card t-hero r-r" data-hero="${hid}"><div class="cf"><div class="cin"><div class="cname${h.name.length > 19 ? ' long' : ''}" style="padding-left:3cqw">${esc(h.name)}</div><img class="cart" alt="" src="${art}"><div class="ctype"><span>${h.race} ${RB.CLASSES[h.cls].name} — ${h.spec}</span><span class="icons">${IC[h.fac]}${IC[h.cls]}</span></div><div class="ctext"><span class="gear">${RB.PROFS[h.profs[0]]} · ${RB.PROFS[h.profs[1]]}</span><b class="kw">${esc(h.power.name)}</b> (once per game): ${esc(h.power.text)}${h.trait ? `<br><b class="kw">${esc(h.trait.split(':')[0])}:</b>${esc(h.trait.split(':').slice(1).join(':'))}` : ''}<span class="fl">${esc(h.flavor)}</span></div></div><div class="stat hp">${h.hp}</div><div class="rar"></div></div></div>`;
   };
 
   /* ---------- hover preview ---------- */
@@ -11496,7 +11498,7 @@ b.ptitle { font-style: normal; }
     const wrap = z.querySelector('.zwrap'), hint = z.querySelector('.zhint'); z.style.setProperty('--zw', Math.round(w / 2) + 'px');
     const show = (k, dir) => {
       i = (k + list.length) % list.length;
-      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
+      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id, list[i].skin) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
       wrap.classList.remove('sl', 'sr'); void wrap.offsetWidth; if (dir) wrap.classList.add(dir > 0 ? 'sl' : 'sr');
       hint.textContent = many ? `${i + 1} of ${list.length} · ${U.isPhone() ? 'swipe for more · tap outside to close' : 'arrow keys or the arrows for more · click outside to close'}` : `${U.isPhone() ? 'Tap' : 'Click'} anywhere to close`;
     };
@@ -11521,6 +11523,14 @@ b.ptitle { font-style: normal; }
       e.stopPropagation(); e.preventDefault();
       const all = Object.keys(RB.HEROES);
       U.zoomCard(id, { list: all.map(h => ({ id: h })), index: all.indexOf(id) });
+    }, true);
+    // skins (Heroes page and Market): click a skin's picture to see the hero card in that skin, and step through the hero's other looks
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('[data-zoomskin]'); if (!t || document.querySelector('.cardzoom')) return;
+      e.stopPropagation(); e.preventDefault();
+      const sid = t.dataset.zoomskin, hid = t.dataset.zoomhero || (RB.SKINS[sid] && RB.SKINS[sid].hero); if (!hid) return;
+      const looks = ['classic', ...Object.keys(RB.SKINS).filter(k => RB.SKINS[k].hero === hid)];
+      U.zoomCard(hid, { list: looks.map(k => ({ id: hid, skin: k })), index: Math.max(0, looks.indexOf(sid)) });
     }, true);
     // the cards to step through: everything shown in the same grid, in order
     const siblings = t => {
@@ -14397,7 +14407,7 @@ b.ptitle { font-style: normal; }
       const G = A.GEN || {}, SP = RB.SKIN_PRICE;
       const skins = Object.entries(RB.SKINS).filter(([, s]) => !s.level).map(([sid, s]) => {
         const h = RB.HEROES[s.hero], own = U.ownsSkin(sid), using = U.heroSkin(s.hero) === sid, open = U.heroOpen(s.hero);
-        return `<div class="skin ${using ? 'using' : ''}"><div class="skinimg"><img alt="" src="${G['skin_' + sid] || ''}">${using ? '<span class="eq">In use</span>' : ''}</div><h4>${esc(s.name)}</h4><p class="cdesc">${esc(s.desc)}</p>
+        return `<div class="skin ${using ? 'using' : ''}"><div class="skinimg"><img alt="" title="Show the card in this skin" data-zoomskin="${sid}" data-zoomhero="${s.hero}" src="${G['skin_' + sid] || ''}">${using ? '<span class="eq">In use</span>' : ''}</div><h4>${esc(s.name)}</h4><p class="cdesc">${esc(s.desc)}</p>
           ${!open ? `<span class="chip">Unlock ${esc(h.name.split(' ')[0])} first</span>` : !own ? `<button class="btn small ${save.gold >= SP ? 'primary' : ''}" data-skinbuy="${sid}" ${save.gold >= SP ? '' : 'disabled'}>Buy — ${SP} gold</button>` : using ? `<button class="btn small ghost" data-skinoff="${s.hero}">Use the original look</button>` : `<button class="btn small" data-skinuse="${sid}">Use this skin</button>`}</div>`;
       }).join('');
       body = `<h3 class="sec" style="margin-top:.4rem">Hero skins</h3><p class="lede">A new look for a hero you already play: black obsidian plate, polished gold, winter silver or new robes. Your skin shows on the hero card, in raid setup and in the party list. Just for looks: skins never change the rules.</p>
@@ -15428,8 +15438,8 @@ b.ptitle { font-style: normal; }
       const pct = l >= RB.HERO_MAX ? 100 : Math.round(100 * (xp - RB.HERO_XP[l]) / (nx - RB.HERO_XP[l]));
       const track = Array.from({ length: RB.HERO_MAX - 1 }, (_, i) => i + 2).map(n => { const r = RB.levelReward(S.hero, n), got = l >= n; return `<li class="${got ? 'got' : ''}"><b>${n}</b><span>${esc(rewardText(r) || '—')}</span>${got ? '<i>✓</i>' : ''}</li>`; }).join('');
       const skins = Object.entries(RB.SKINS).filter(([, s]) => s.hero === S.hero).map(([sid, s]) => { const own = U.ownsSkin(sid), on = (save.skins || {})[S.hero] === sid, src = (A.GEN || {})['skin_' + sid] || (s.art ? A.uri(s.art, 'skin:' + sid) : U.cardArt(S.hero));
-        return `<div class="skinopt ${own ? '' : 'locked'} ${on ? 'on' : ''}"><img alt="" src="${src}"><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${own ? (on ? '<span class="chip ok">In use</span>' : `<button class="btn small" data-skinset="${sid}">Use</button>`) : `<span class="chip">${s.level ? 'Hero level ' + s.level : 'Market, ' + RB.SKIN_PRICE + ' gold'}</span>`}</div></div>`; }).join('');
-      const base = `<div class="skinopt ${!(save.skins || {})[S.hero] ? 'on' : ''}"><img alt="" src="${A.uri(h.art, 'c:' + S.hero)}"><div><b>Classic</b><small>The hero as first painted.</small>${(save.skins || {})[S.hero] ? `<button class="btn small" data-skinset="">Use</button>` : '<span class="chip ok">In use</span>'}</div></div>`;
+        return `<div class="skinopt ${own ? '' : 'locked'} ${on ? 'on' : ''}"><img alt="" title="Show the card in this skin" data-zoomskin="${sid}" data-zoomhero="${S.hero}" src="${src}"><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${own ? (on ? '<span class="chip ok">In use</span>' : `<button class="btn small" data-skinset="${sid}">Use</button>`) : `<span class="chip">${s.level ? 'Hero level ' + s.level : 'Market, ' + RB.SKIN_PRICE + ' gold'}</span>`}</div></div>`; }).join('');
+      const base = `<div class="skinopt ${!(save.skins || {})[S.hero] ? 'on' : ''}"><img alt="" title="Show the card in this skin" data-zoomskin="classic" data-zoomhero="${S.hero}" src="${A.uri(h.art, 'c:' + S.hero)}"><div><b>Classic</b><small>The hero as first painted.</small>${(save.skins || {})[S.hero] ? `<button class="btn small" data-skinset="">Use</button>` : '<span class="chip ok">In use</span>'}</div></div>`;
       body = `<div class="hlvlgrid">${grid}</div>
         <div class="hdetail"><div class="hcard">${U.heroCardHTML ? U.heroCardHTML(S.hero) : ''}</div><div class="hinfo"><h3>${esc(h.name)} <small>${RB.FACTIONS[h.fac].short} ${esc(h.race)} ${RB.CLASSES[h.cls].name}</small></h3>
           ${U.heroOpen(S.hero) ? '' : `<p class="chip">Locked: ${esc(h.unlock.text)}</p>`}
