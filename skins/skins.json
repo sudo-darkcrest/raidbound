@@ -272,7 +272,7 @@
  "hagra_gilded": {
   "hero": "hagra",
   "name": "Hagra Gravegold",
-  "desc": "Black robes hung with gilded bones."
+  "desc": "Robes of tarnished gold, hung with bone charms."
  },
  "hagra_crimson": {
   "hero": "hagra",
@@ -306,8 +306,8 @@
  },
  "pell_sapphire": {
   "hero": "pell",
-  "name": "Pell in Amethyst",
-  "desc": "A doublet of rich amethyst purple."
+  "name": "Pell in Saffron",
+  "desc": "A doublet of saffron yellow with brown trim."
  },
  "brokka_shadow": {
   "hero": "brokka",

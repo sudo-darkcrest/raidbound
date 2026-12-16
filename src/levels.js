@@ -34,13 +34,25 @@
     priest: { tag: 'Dawnlight', desc: 'Robes the pale gold and blue of first light.' },
     rogue: { tag: 'Venomblade', desc: 'Leathers dyed deep venom green.' },
   });
+  // Dec 16: each class's Exalted look fits the class (no more holy necromancers)
+  const EXA_DESC = {
+    paladin: 'Radiant white and gold, crowned with a halo.', priest: 'Radiant white and gold, crowned with a halo.',
+    warrior: 'War-gold plate and a crimson cloak.', ranger: 'Moonsilver leathers; a spirit-light on the companion.', hunter: 'Moonsilver leathers; a spirit-light on the companion.',
+    mage: 'Starlit midnight robes with orbiting runes.', rogue: 'Black and silver, trailing shadow.', druid: 'Living bark and blossoms, softly glowing.',
+    shaman: 'Storm-blue, crackling with lightning.', warlock: 'Black and fel-green, under a crown of fel fire.', necromancer: 'A lich-lord in bone and black, crowned with soulfire.',
+    bard: 'Red velvet finery threaded with gold.',
+  };
+  // heroes whose own colours already match their class's look get their own (Dec 16)
+  const VET_HERO = { briar: { tag: 'Summerbloom', desc: 'Deep summer green, tucked with wildflowers.' }, snix: { tag: 'Nightshade', desc: 'Deep violet leathers with poison-green trim.' },
+    kaelo: { tag: 'Earthcaller', desc: 'Bright ochre robes with black ancestral markings.' } };
+  const EXA_HERO = { drogg: 'Sun-gold armour; a spirit-glow on the bear.', kaelo: 'Storm-white and silver, crackling with lightning.' };
   const EXALT = { look: { cloth: '#f0e6c8', trim: '#ffe27a', hoodCol: '#e8dcb8', capeCol: '#fff0c0', metal: '#f0d890', glowL: '#fff6c0', glowR: '#fff6c0', wGlow: '#fff6c0', plumeCol: '#fff6e0' }, glow: '#fff0b0' };
   const reskin = (art, sk) => ({ s: art.s, pal: Object.assign({}, art.pal || {}, sk.pal || {}), img: false, L: [['glow', { x: 150, y: 110, r: 120, c: sk.glow, op: 0.4 }], ...art.L.map(L => L[0] === 'fig' ? ['fig', Object.assign({}, L[1], sk.look)] : L)] });
   RB.LEVEL_SKINS = {};
   for (const hid of Object.keys(H)) {
     const h = H[hid];
-    { const v = VET[h.cls]; if (v) RB.LEVEL_SKINS[hid + '_veteran'] = { hero: hid, level: 5, name: `${v.tag} ${first(h)}`, desc: v.desc + ' Earned at hero level 5.', art: isNew(hid) ? reskin(h.art, v) : null }; }
-    RB.LEVEL_SKINS[hid + '_exalted'] = { hero: hid, level: 10, name: `Exalted ${first(h)}`, desc: 'Radiant white and gold. Earned at hero level 10.', art: isNew(hid) ? reskin(h.art, EXALT) : null };
+    { const v = VET_HERO[hid] ? Object.assign({}, VET[h.cls], VET_HERO[hid]) : VET[h.cls]; if (v) RB.LEVEL_SKINS[hid + '_veteran'] = { hero: hid, level: 5, name: `${v.tag} ${first(h)}`, desc: v.desc + ' Earned at hero level 5.', art: isNew(hid) ? reskin(h.art, v) : null }; }
+    RB.LEVEL_SKINS[hid + '_exalted'] = { hero: hid, level: 10, name: `Exalted ${first(h)}`, desc: (EXA_HERO[hid] || EXA_DESC[h.cls] || EXA_DESC.paladin) + ' Earned at hero level 10.', art: isNew(hid) ? reskin(h.art, EXALT) : null };
   }
   // the older heroes' Exalted looks are recoloured paintings (gen/skin_<id>_exalted.webp, made by skins/make_skins.py)
   Object.assign(RB.SKINS, RB.LEVEL_SKINS);

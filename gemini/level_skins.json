@@ -8,7 +8,7 @@
  "aldric_exalted": {
   "hero": "aldric",
   "name": "Exalted Aldric",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Radiant white and gold, crowned with a halo. Earned at hero level 10.",
   "level": 10
  },
  "thorgrim_veteran": {
@@ -20,7 +20,7 @@
  "thorgrim_exalted": {
   "hero": "thorgrim",
   "name": "Exalted Thorgrim",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Moonsilver leathers; a spirit-light on the companion. Earned at hero level 10.",
   "level": 10
  },
  "lyssara_veteran": {
@@ -32,7 +32,7 @@
  "lyssara_exalted": {
   "hero": "lyssara",
   "name": "Exalted Lyssara",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Starlit midnight robes with orbiting runes. Earned at hero level 10.",
   "level": 10
  },
  "grukka_veteran": {
@@ -44,7 +44,7 @@
  "grukka_exalted": {
   "hero": "grukka",
   "name": "Exalted Grukka",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "War-gold plate and a crimson cloak. Earned at hero level 10.",
   "level": 10
  },
  "hruna_veteran": {
@@ -56,19 +56,19 @@
  "hruna_exalted": {
   "hero": "hruna",
   "name": "Exalted Hruna",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Radiant white and gold, crowned with a halo. Earned at hero level 10.",
   "level": 10
  },
  "snix_veteran": {
   "hero": "snix",
-  "name": "Venomblade Snix",
-  "desc": "Leathers dyed deep venom green. Earned at hero level 5.",
+  "name": "Nightshade Snix",
+  "desc": "Deep violet leathers with poison-green trim. Earned at hero level 5.",
   "level": 5
  },
  "snix_exalted": {
   "hero": "snix",
   "name": "Exalted Snix",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Black and silver, trailing shadow. Earned at hero level 10.",
   "level": 10
  },
  "vaelith_veteran": {
@@ -80,7 +80,7 @@
  "vaelith_exalted": {
   "hero": "vaelith",
   "name": "Exalted Vaelith",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Black and silver, trailing shadow. Earned at hero level 10.",
   "level": 10
  },
  "brannoc_veteran": {
@@ -92,7 +92,7 @@
  "brannoc_exalted": {
   "hero": "brannoc",
   "name": "Exalted Brannoc",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "War-gold plate and a crimson cloak. Earned at hero level 10.",
   "level": 10
  },
  "tavra_veteran": {
@@ -104,7 +104,7 @@
  "tavra_exalted": {
   "hero": "tavra",
   "name": "Exalted Tavra",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Radiant white and gold, crowned with a halo. Earned at hero level 10.",
   "level": 10
  },
  "zizzik_veteran": {
@@ -116,7 +116,7 @@
  "zizzik_exalted": {
   "hero": "zizzik",
   "name": "Exalted Zizzik",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Starlit midnight robes with orbiting runes. Earned at hero level 10.",
   "level": 10
  },
  "seraphine_veteran": {
@@ -128,7 +128,7 @@
  "seraphine_exalted": {
   "hero": "seraphine",
   "name": "Exalted Seraphine",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Radiant white and gold, crowned with a halo. Earned at hero level 10.",
   "level": 10
  },
  "korga_veteran": {
@@ -140,7 +140,7 @@
  "korga_exalted": {
   "hero": "korga",
   "name": "Exalted Korga",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Moonsilver leathers; a spirit-light on the companion. Earned at hero level 10.",
   "level": 10
  },
  "fenna_veteran": {
@@ -152,7 +152,7 @@
  "fenna_exalted": {
   "hero": "fenna",
   "name": "Exalted Fenna",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Living bark and blossoms, softly glowing. Earned at hero level 10.",
   "level": 10
  },
  "murgo_veteran": {
@@ -164,19 +164,19 @@
  "murgo_exalted": {
   "hero": "murgo",
   "name": "Exalted Murgo",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Living bark and blossoms, softly glowing. Earned at hero level 10.",
   "level": 10
  },
  "briar_veteran": {
   "hero": "briar",
-  "name": "Autumn Briar",
-  "desc": "Russet and gold, like the grove in its last warm week. Earned at hero level 5.",
+  "name": "Summerbloom Briar",
+  "desc": "Deep summer green, tucked with wildflowers. Earned at hero level 5.",
   "level": 5
  },
  "briar_exalted": {
   "hero": "briar",
   "name": "Exalted Briar",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Living bark and blossoms, softly glowing. Earned at hero level 10.",
   "level": 10
  },
  "morvane_veteran": {
@@ -188,7 +188,7 @@
  "morvane_exalted": {
   "hero": "morvane",
   "name": "Exalted Morvane",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Black and fel-green, under a crown of fel fire. Earned at hero level 10.",
   "level": 10
  },
  "grizzik_veteran": {
@@ -200,7 +200,7 @@
  "grizzik_exalted": {
   "hero": "grizzik",
   "name": "Exalted Grizzik",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Black and fel-green, under a crown of fel fire. Earned at hero level 10.",
   "level": 10
  },
  "xalthera_veteran": {
@@ -212,7 +212,7 @@
  "xalthera_exalted": {
   "hero": "xalthera",
   "name": "Exalted Xal'thera",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Black and fel-green, under a crown of fel fire. Earned at hero level 10.",
   "level": 10
  },
  "torvak_veteran": {
@@ -224,7 +224,7 @@
  "torvak_exalted": {
   "hero": "torvak",
   "name": "Exalted Torvak",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Storm-blue, crackling with lightning. Earned at hero level 10.",
   "level": 10
  },
  "bryn_veteran": {
@@ -236,19 +236,19 @@
  "bryn_exalted": {
   "hero": "bryn",
   "name": "Exalted Bryn",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Storm-blue, crackling with lightning. Earned at hero level 10.",
   "level": 10
  },
  "kaelo_veteran": {
   "hero": "kaelo",
   "name": "Earthcaller Kaelo",
-  "desc": "Deep ochre and stone, with magma in the runes. Earned at hero level 5.",
+  "desc": "Bright ochre robes with black ancestral markings. Earned at hero level 5.",
   "level": 5
  },
  "kaelo_exalted": {
   "hero": "kaelo",
   "name": "Exalted Kaelo",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Storm-white and silver, crackling with lightning. Earned at hero level 10.",
   "level": 10
  },
  "kessa_veteran": {
@@ -260,7 +260,7 @@
  "kessa_exalted": {
   "hero": "kessa",
   "name": "Exalted Kessa",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Moonsilver leathers; a spirit-light on the companion. Earned at hero level 10.",
   "level": 10
  },
  "drogg_veteran": {
@@ -272,7 +272,7 @@
  "drogg_exalted": {
   "hero": "drogg",
   "name": "Exalted Drogg",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Sun-gold armour; a spirit-glow on the bear. Earned at hero level 10.",
   "level": 10
  },
  "sylvi_veteran": {
@@ -284,7 +284,7 @@
  "sylvi_exalted": {
   "hero": "sylvi",
   "name": "Exalted Sylvi",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Moonsilver leathers; a spirit-light on the companion. Earned at hero level 10.",
   "level": 10
  },
  "hagra_veteran": {
@@ -296,7 +296,7 @@
  "hagra_exalted": {
   "hero": "hagra",
   "name": "Exalted Hagra",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "A lich-lord in bone and black, crowned with soulfire. Earned at hero level 10.",
   "level": 10
  },
  "gub_veteran": {
@@ -308,7 +308,7 @@
  "gub_exalted": {
   "hero": "gub",
   "name": "Exalted Gub",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "A lich-lord in bone and black, crowned with soulfire. Earned at hero level 10.",
   "level": 10
  },
  "morwen_veteran": {
@@ -320,7 +320,7 @@
  "morwen_exalted": {
   "hero": "morwen",
   "name": "Exalted Morwen",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "A lich-lord in bone and black, crowned with soulfire. Earned at hero level 10.",
   "level": 10
  },
  "pell_veteran": {
@@ -332,7 +332,7 @@
  "pell_exalted": {
   "hero": "pell",
   "name": "Exalted Pell",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Red velvet finery threaded with gold. Earned at hero level 10.",
   "level": 10
  },
  "brokka_veteran": {
@@ -344,7 +344,7 @@
  "brokka_exalted": {
   "hero": "brokka",
   "name": "Exalted Brokka",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Red velvet finery threaded with gold. Earned at hero level 10.",
   "level": 10
  },
  "lirael_veteran": {
@@ -356,7 +356,7 @@
  "lirael_exalted": {
   "hero": "lirael",
   "name": "Exalted Lirael",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Red velvet finery threaded with gold. Earned at hero level 10.",
   "level": 10
  },
  "dawnarchon_veteran": {
@@ -368,7 +368,7 @@
  "dawnarchon_exalted": {
   "hero": "dawnarchon",
   "name": "Exalted Archon",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Radiant white and gold, crowned with a halo. Earned at hero level 10.",
   "level": 10
  },
  "redwarlord_veteran": {
@@ -380,7 +380,7 @@
  "redwarlord_exalted": {
   "hero": "redwarlord",
   "name": "Exalted Warlord",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "War-gold plate and a crimson cloak. Earned at hero level 10.",
   "level": 10
  },
  "tempestavatar_veteran": {
@@ -392,7 +392,7 @@
  "tempestavatar_exalted": {
   "hero": "tempestavatar",
   "name": "Exalted Avatar",
-  "desc": "Radiant white and gold. Earned at hero level 10.",
+  "desc": "Starlit midnight robes with orbiting runes. Earned at hero level 10.",
   "level": 10
  }
 }

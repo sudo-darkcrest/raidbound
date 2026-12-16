@@ -82,11 +82,11 @@ CHANGE = {
  'kessa_gilded': 'her leathers become golden tan and sun-gold for the savanna hunt, with bronze buckles',
  'drogg_crimson': 'his furs become blood red and his armour plates blackened iron; the bear\'s harness straps turn black',
  'sylvi_ember': 'her hood and leathers become warm autumn orange and rust, with brown leather straps',
- 'hagra_gilded': 'her black robes stay black but every bone charm, skull and the necklace is gilded bright gold',
+ 'hagra_gilded': 'robes of rich tarnished gold with darker bronze folds, while her bone charms, skulls and necklace stay pale bone-white',
  'gub_gilded': 'his hood and robe become gaudy gold cloth with gold trim and little gold coins sewn on',
  'morwen_crimson': 'her gown becomes a deep blood red with black lace trim (keep her crown silver)',
  'pell_emerald': 'his doublet and cape become a rich emerald green with gold trim and his cap matches',
- 'pell_sapphire': 'his doublet and cape become a rich amethyst purple with silver trim and his cap matches',
+ 'pell_sapphire': 'his doublet and cape become a warm saffron yellow with rich brown trim and brass buttons, and his cap matches',
  'brokka_gilded': 'his harness and belts become gilded leather with gold studs, and the drum rim and straps turn gold',
  # ---- SpriteCook edits ----
  'briar_violet': 'her shawl and robes become deep violet and lilac, the moss on them tinted with tiny purple flowers',
@@ -120,9 +120,25 @@ VET = {
  'necromancer': 'bone white: off-white and pale grey robes with darker grey trim',
  'bard': 'midnight blue: a deep midnight blue outfit with silver trim',
 }
-EXA = 'radiant white and gold: gleaming white cloth or enamel with ornate gold trim and engraving, and a soft golden halo of light glowing behind the head'
+EXA_HOLY = 'radiant white and gold: gleaming white cloth or enamel with ornate gold trim and engraving, and a soft golden halo of light glowing behind the head'
+EXA = {  # Dec 16: each class's Exalted (level 10) look fits the class
+ 'paladin': EXA_HOLY, 'priest': EXA_HOLY,
+ 'warrior': 'polished war-gold plate and fittings with deep engraving, a long crimson cloak and crimson cloth, and a faint fiery glow around the figure',
+ 'ranger': 'moonsilver: pale silver-white leathers and fittings with silver leaf engraving, and a faint glowing spirit-light around any animal companion',
+ 'hunter': 'moonsilver: pale silver-white leathers and fittings with silver engraving, and a faint glowing spirit-light around any animal companion',
+ 'mage': 'starlit robes of deep midnight blue embroidered with tiny glowing silver stars, and a few small glowing runes orbiting the hands',
+ 'rogue': 'black and polished silver: black leathers with bright silver trim and buckles, and thin wisps of dark shadow trailing from the cloak',
+ 'druid': 'living bark and blossoms: clothing grown of smooth pale bark and fresh green leaves dotted with small white flowers, softly glowing green',
+ 'shaman': 'storm-blue: deep storm-blue cloth and leather with silver fittings, small arcs of blue lightning crackling around the hands and charms',
+ 'warlock': 'black and fel-green: black robes edged with glowing fel-green runes and burning sigils, and a small horned crown of green fel fire floating above the head',
+ 'necromancer': 'lich-lord: black robes over pieces of pale bone armour (bone pauldrons and a bone collar), and a crown of cold blue soulfire floating above the head',
+ 'bard': 'gold-thread finery: a performer\'s outfit of deep red velvet embroidered all over with gold thread, gold buttons, and a few glowing golden music notes in the air',
+}
 VET_OVERRIDE = {  # heroes whose own colours already match their class look
  'lirael': 'silver and pale grey robes with darker grey trim',
+ 'snix': 'nightshade: deep violet leathers and hood with bright poison-green trim and stitching',
+ 'kaelo': 'bright ochre-yellow robes with black ancestral markings and black trim',
+ 'briar': 'deep summer green: her shawl and robes in rich leaf green, embroidered and tucked with small bright wildflowers (yellow, white and pink)',
 }
 
 def prompt(sid, hero, cls, level, suffix):
@@ -130,11 +146,18 @@ def prompt(sid, hero, cls, level, suffix):
     if not h: return None
     who, garb, keep = h
     if level == 'veteran': ch = VET_OVERRIDE.get(hero) or VET.get(cls)
-    elif level == 'exalted': ch = EXA
+    elif level == 'exalted': ch = EXA_OVERRIDE.get(hero) or EXA.get(cls, EXA_HOLY)
     else: ch = CHANGE.get(sid)
     if not ch: return None
     return (f'Repaint the attached picture exactly as an alternate colour version of the same card. It shows {who}. '
             f'Keep the same pose, body, composition, lighting and background with its colours unchanged. '
-            f'Change only {garb}, to {ch}. Keep {keep} exactly as painted.' + FIX.get(hero, '') +
+            + (f'Change only {garb}: {ch}. ' if ch.startswith(('his ', 'her ', 'every ', 'its ')) else f'Change only {garb}, to {ch}. ') + f'Keep {keep} exactly as painted.' + FIX.get(hero, '') +
             ' Correct anatomy: exactly two arms, two hands and two legs; anything held stays firmly in the same hand. '
             'Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + suffix)
+
+EXA_OVERRIDE = {  # heroes whose own colours already match their class's Exalted look
+ 'drogg': 'sun-gold: bright gold armour plates and fittings, tan-gold furs, and a faint glowing spirit-light around the bear (the bear keeps its brown fur)',
+ 'kaelo': 'storm-white: robes of white and pale silver-grey with silver fittings and the markings in pale blue, and small arcs of blue lightning crackling around his hands and totem',
+}
+# painted skins the user wants repainted with the new look (they stay in the game until then)
+REPAINT = {'morvane_exalted', 'xalthera_exalted'}

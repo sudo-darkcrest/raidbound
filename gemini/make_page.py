@@ -74,7 +74,7 @@ for sid, sk in skins.items():
 # Dec 15: detailed prompts for every skin that is still a recolour or a SpriteCook edit (gemini/skin_prompts.py)
 import skin_prompts as SP, os as _os
 _tt = json.load(open(root / 'gemini/art_tiers.json')); _SC = set(x for k in ('2_credit_edit', '9_credit_edit') for x in _tt.get(k, []))
-def mine(sid): return _os.path.exists(root / f'skins/painted/{sid}.webp') and ('skin_' + sid) not in _SC  # the user's own painting
+def mine(sid): return _os.path.exists(root / f'skins/painted/{sid}.webp') and ('skin_' + sid) not in _SC and sid not in SP.REPAINT  # the user's own painting
 for it in items:
     if it.get('sec') != SKIN_SEC: continue
     sid = it['file'][5:-4]
@@ -86,7 +86,7 @@ EXALT_LOOK = ('Turn them into their Exalted form: all their armour and metal bec
 for sid, sk in lvl_skins.items():
     h = sk['hero']; lv = sk['level']
     look = EXALT_LOOK if lv == 10 else 'Change only their clothing, armour, trim and accessories: ' + sk['desc'].replace(' Earned at hero level 5.', '') + ' '
-    items.append(dict(sec=EXA_SEC if lv == 10 else VET_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'] + f' (hero level {lv})', have=('skin_' + sid) in in_game,
+    items.append(dict(sec=EXA_SEC if lv == 10 else VET_SEC, file='skin_' + sid + '.png', refs='hero_' + h, title=sk['name'] + f' (hero level {lv})', have=('skin_' + sid) in in_game and mine(sid),
                       refnote='your own painting of this hero (shown here); the game shows a recolour of it for now',
                       prompt=(None if mine(sid) else SP.prompt(sid, h, hinfo.get(h, {}).get('cls'), 'exalted' if lv == 10 else 'veteran', SUFFIX)) or SAME.format(who=hname(h)) + look + keep(h) + ' Keep the same painted fantasy card-art style with dark ink outlines and rich colour.' + SUFFIX))
 for h in HEROES:
