@@ -350,7 +350,7 @@
       const list = DK.list(), heroes = Object.values(H).filter(x => U.heroOpen(x.id));
       if (!newHero || !U.heroOpen(newHero)) newHero = heroes[0].id;
       const tile = d => { const hh = H[d.hero], inUse = save.deckUse[d.hero] === d.id, ok = DK.ready(d), q = d.lands.filter(id => C[id] && C[id].type !== 'land').length;
-        return `<div class="decktile ${inUse ? 'inuse' : ''}" data-deck="${d.id}"><img alt="" src="${U.cardArt(d.hero)}"><div class="dbody">
+        return `<div class="decktile ${inUse ? 'inuse' : ''}" data-deck="${d.id}"><img class="zoomhero" data-zoomhero="${d.hero}" title="Show the hero card" alt="" src="${U.cardArt(d.hero)}"><div class="dbody">
           <input class="decknamein" maxlength="30" value="${esc(d.name)}" aria-label="Deck name" title="Click to rename">
           <div class="sub">${esc(hh.name)} · ${RB.CLASSES[hh.cls].name}</div>
           <div class="sub">${ok ? `<span class="okmsg">Ready</span> · ${RB.DECK_SIZE} cards` : `<span class="warnmsg">Not ready</span> · ${d.cards.length} of ${RB.DECK_SIZE} cards`} · ${d.lands.length - q} lands, ${q} quests & locations</div>

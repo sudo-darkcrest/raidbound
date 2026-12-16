@@ -1828,6 +1828,11 @@ b.ptitle { font-style: normal; }
 .daily .acts { display: flex; justify-content: center; }
 @media (max-width: 600px) { .ddie { width: 88px; height: 88px; } .dgrid i { font-size: .72rem; } .dgrid i b { font-size: .5rem; } .dprize { min-width: 0; } }
 
+/* hero cards zoom like other cards (Dec 16) */
+.hdetail .hcard .card[data-hero], .zoomhero { cursor: zoom-in; }
+.hdetail .hcard::after { content: 'Click the card to see it large'; display: block; text-align: center; font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+@media (max-width: 760px) { .hdetail .hcard { display: block; } .hdetail .hcard .card { --cw: 150px; margin: 0 auto; } .hdetail .hcard::after { content: 'Tap the card to see it large'; } }
+
 </style>
 </head>
 <body>
@@ -11480,7 +11485,7 @@ b.ptitle { font-style: normal; }
   // #164: arrows, arrow keys or a swipe step through the other cards on the same screen
   U.zoomCard = function (id, opts) {
     opts = opts || {};
-    if (!id || !(RB.CARDS[id] || RB.TOKENS[id] || RB.BOSSCARDS[id])) return;
+    if (!id || !(RB.CARDS[id] || RB.TOKENS[id] || RB.BOSSCARDS[id] || RB.HEROES[id])) return; // heroes too (Dec 16)
     U.hidePreview(); U.closeZoom();
     const list = opts.list && opts.list.length ? opts.list : [{ id, holo: !!opts.holo }];
     let i = opts.index != null ? opts.index : Math.max(0, list.findIndex(x => x.id === id));
@@ -11491,7 +11496,7 @@ b.ptitle { font-style: normal; }
     const wrap = z.querySelector('.zwrap'), hint = z.querySelector('.zhint'); z.style.setProperty('--zw', Math.round(w / 2) + 'px');
     const show = (k, dir) => {
       i = (k + list.length) % list.length;
-      wrap.innerHTML = U.cardHTML(list[i].id, { holo: !!list[i].holo });
+      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
       wrap.classList.remove('sl', 'sr'); void wrap.offsetWidth; if (dir) wrap.classList.add(dir > 0 ? 'sl' : 'sr');
       hint.textContent = many ? `${i + 1} of ${list.length} · ${U.isPhone() ? 'swipe for more · tap outside to close' : 'arrow keys or the arrows for more · click outside to close'}` : `${U.isPhone() ? 'Tap' : 'Click'} anywhere to close`;
     };
@@ -11509,6 +11514,14 @@ b.ptitle { font-style: normal; }
   U.closeZoom = () => { const z = document.querySelector('.cardzoom'); if (z) z.remove(); };
   if (typeof document !== 'undefined') {
     const ZOOM_AT = '.colpool .card, .shopcard .card, .flip.on .card, .slot .zoombtn, .sparerow img, .sparerow .sn';
+    // hero cards (Heroes page, Collection decks): click to see them large and step through every hero
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('.hcard .card[data-hero], .zoomhero'); if (!t || document.querySelector('.cardzoom')) return;
+      const id = t.dataset.hero || t.dataset.zoomhero; if (!id) return;
+      e.stopPropagation(); e.preventDefault();
+      const all = Object.keys(RB.HEROES);
+      U.zoomCard(id, { list: all.map(h => ({ id: h })), index: all.indexOf(id) });
+    }, true);
     // the cards to step through: everything shown in the same grid, in order
     const siblings = t => {
       const host = t.closest('.colpool, .pool, .shopgrid, .craftgrid, .packcards, .sparerows'); if (!host) return null;
@@ -12419,7 +12432,7 @@ b.ptitle { font-style: normal; }
       const list = DK.list(), heroes = Object.values(H).filter(x => U.heroOpen(x.id));
       if (!newHero || !U.heroOpen(newHero)) newHero = heroes[0].id;
       const tile = d => { const hh = H[d.hero], inUse = save.deckUse[d.hero] === d.id, ok = DK.ready(d), q = d.lands.filter(id => C[id] && C[id].type !== 'land').length;
-        return `<div class="decktile ${inUse ? 'inuse' : ''}" data-deck="${d.id}"><img alt="" src="${U.cardArt(d.hero)}"><div class="dbody">
+        return `<div class="decktile ${inUse ? 'inuse' : ''}" data-deck="${d.id}"><img class="zoomhero" data-zoomhero="${d.hero}" title="Show the hero card" alt="" src="${U.cardArt(d.hero)}"><div class="dbody">
           <input class="decknamein" maxlength="30" value="${esc(d.name)}" aria-label="Deck name" title="Click to rename">
           <div class="sub">${esc(hh.name)} · ${RB.CLASSES[hh.cls].name}</div>
           <div class="sub">${ok ? `<span class="okmsg">Ready</span> · ${RB.DECK_SIZE} cards` : `<span class="warnmsg">Not ready</span> · ${d.cards.length} of ${RB.DECK_SIZE} cards`} · ${d.lands.length - q} lands, ${q} quests & locations</div>

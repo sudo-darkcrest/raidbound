@@ -296,7 +296,7 @@
   // #164: arrows, arrow keys or a swipe step through the other cards on the same screen
   U.zoomCard = function (id, opts) {
     opts = opts || {};
-    if (!id || !(RB.CARDS[id] || RB.TOKENS[id] || RB.BOSSCARDS[id])) return;
+    if (!id || !(RB.CARDS[id] || RB.TOKENS[id] || RB.BOSSCARDS[id] || RB.HEROES[id])) return; // heroes too (Dec 16)
     U.hidePreview(); U.closeZoom();
     const list = opts.list && opts.list.length ? opts.list : [{ id, holo: !!opts.holo }];
     let i = opts.index != null ? opts.index : Math.max(0, list.findIndex(x => x.id === id));
@@ -307,7 +307,7 @@
     const wrap = z.querySelector('.zwrap'), hint = z.querySelector('.zhint'); z.style.setProperty('--zw', Math.round(w / 2) + 'px');
     const show = (k, dir) => {
       i = (k + list.length) % list.length;
-      wrap.innerHTML = U.cardHTML(list[i].id, { holo: !!list[i].holo });
+      wrap.innerHTML = RB.HEROES[list[i].id] && !RB.CARDS[list[i].id] ? U.heroCardHTML(list[i].id) : U.cardHTML(list[i].id, { holo: !!list[i].holo });
       wrap.classList.remove('sl', 'sr'); void wrap.offsetWidth; if (dir) wrap.classList.add(dir > 0 ? 'sl' : 'sr');
       hint.textContent = many ? `${i + 1} of ${list.length} · ${U.isPhone() ? 'swipe for more · tap outside to close' : 'arrow keys or the arrows for more · click outside to close'}` : `${U.isPhone() ? 'Tap' : 'Click'} anywhere to close`;
     };
@@ -325,6 +325,14 @@
   U.closeZoom = () => { const z = document.querySelector('.cardzoom'); if (z) z.remove(); };
   if (typeof document !== 'undefined') {
     const ZOOM_AT = '.colpool .card, .shopcard .card, .flip.on .card, .slot .zoombtn, .sparerow img, .sparerow .sn';
+    // hero cards (Heroes page, Collection decks): click to see them large and step through every hero
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('.hcard .card[data-hero], .zoomhero'); if (!t || document.querySelector('.cardzoom')) return;
+      const id = t.dataset.hero || t.dataset.zoomhero; if (!id) return;
+      e.stopPropagation(); e.preventDefault();
+      const all = Object.keys(RB.HEROES);
+      U.zoomCard(id, { list: all.map(h => ({ id: h })), index: all.indexOf(id) });
+    }, true);
     // the cards to step through: everything shown in the same grid, in order
     const siblings = t => {
       const host = t.closest('.colpool, .pool, .shopgrid, .craftgrid, .packcards, .sparerows'); if (!host) return null;

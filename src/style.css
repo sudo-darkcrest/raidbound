@@ -1806,3 +1806,8 @@ b.ptitle { font-style: normal; }
 .dlegend span { color: var(--c); } .dlegend small { color: var(--muted); }
 .daily .acts { display: flex; justify-content: center; }
 @media (max-width: 600px) { .ddie { width: 88px; height: 88px; } .dgrid i { font-size: .72rem; } .dgrid i b { font-size: .5rem; } .dprize { min-width: 0; } }
+
+/* hero cards zoom like other cards (Dec 16) */
+.hdetail .hcard .card[data-hero], .zoomhero { cursor: zoom-in; }
+.hdetail .hcard::after { content: 'Click the card to see it large'; display: block; text-align: center; font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+@media (max-width: 760px) { .hdetail .hcard { display: block; } .hdetail .hcard .card { --cw: 150px; margin: 0 auto; } .hdetail .hcard::after { content: 'Tap the card to see it large'; } }
